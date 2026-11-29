@@ -87,7 +87,7 @@ ${g ? `<h2>${esc(g.name)} genelindeki ${g.oeds.length} OED</h2><ul>${g.oeds.map(
 <p>Haritada olmayan bir cihaz biliyorsanız fotoğrafıyla ekleyin; onaylandıktan sonra haritada görünür. Her OED'nin paylaşılabilir bir sayfası ve cihazın yanına asılabilecek QR kodlu afişi vardır.</p>
 <h2>Sık sorulan sorular</h2>${faqHtml}
 <p>OED noktaları: ${cityLinks}</p>
-<p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a></p>`;
+<p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a> · <a href="https://www.instagram.com/basoftworks/" rel="noopener">Instagram</a></p>`;
 urls.push(page({
   path: '/',
   title: 'En Yakın OED – En Yakın Şok Cihazı (Defibrilatör) Haritası',

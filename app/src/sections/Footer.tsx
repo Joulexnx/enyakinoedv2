@@ -172,6 +172,21 @@ export function Footer() {
               ·
             </span>
 
+            <a
+              href="https://www.instagram.com/basoftworks/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram"
+              className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            >
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+              Instagram
+            </a>
+
+            <span className="text-xs text-[var(--text-muted)]">
+              ·
+            </span>
+
             <button
               onClick={() => setModal('terms')}
               className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
