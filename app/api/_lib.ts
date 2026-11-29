@@ -78,7 +78,7 @@ export async function storageList(bucket: string, prefix: string): Promise<strin
     body: JSON.stringify({ prefix, limit: 100 }),
   });
   if (!res.ok) return [];
-  const rows: any[] = await res.json();
+  const rows = (await res.json()) as any[];
   return rows.filter((r) => r?.name).map((r) => `${prefix}/${r.name}`);
 }
 
