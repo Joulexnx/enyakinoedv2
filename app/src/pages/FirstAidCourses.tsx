@@ -2237,7 +2237,7 @@ export default function FirstAidCourses() {
                     </div>
 
                     <h2 className="mt-4 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">
-                      Eğitim merkezinizi
+                      Eğitim merkezinizi{' '}
                       <br className="hidden sm:block" />
                       En Yakın OED'de listeleyin
                     </h2>
