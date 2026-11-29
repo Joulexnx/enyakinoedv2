@@ -8,6 +8,8 @@ import {
 
 interface HeroSectionProps {
   onRequestLocation: () => void;
+  onOpenEmergency: () => void;
+  oedCount: number;
 }
 
 const containerVariants = {
@@ -46,6 +48,8 @@ const itemVariants = {
 
 export function HeroSection({
   onRequestLocation,
+  onOpenEmergency,
+  oedCount,
 }: HeroSectionProps) {
   return (
     <section className="pt-32 sm:pt-36 pb-12 sm:pb-16 px-4 sm:px-6">
@@ -100,25 +104,25 @@ export function HeroSection({
               </button>
 
               {/* ACİL YARDIM */}
-              <div
-                className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] cursor-not-allowed min-w-[165px]"
-                aria-disabled="true"
+              <button
+                type="button"
+                onClick={onOpenEmergency}
+                className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[var(--accent-red)]/40 bg-[var(--accent-red-light)] text-left min-w-[165px] hover:-translate-y-0.5 hover:border-[var(--accent-red)] transition-all duration-200"
               >
-                <div className="w-9 h-9 rounded-lg bg-[var(--accent-red-light)] flex items-center justify-center flex-shrink-0">
-                  <Siren className="w-4 h-4 text-[var(--accent-red)]" />
+                <div className="w-9 h-9 rounded-lg bg-[var(--accent-red)] flex items-center justify-center flex-shrink-0">
+                  <Siren className="w-4 h-4 text-white" />
                 </div>
 
                 <div className="flex flex-col">
                   <span className="text-xs font-semibold text-[var(--text-primary)]">
-                    Acil Yardım
+                    Acil Durum Modu
                   </span>
 
-                  <span className="flex items-center gap-1 text-[10px] text-[var(--text-muted)] mt-0.5">
-                    <LockKeyhole className="w-3 h-3" />
-                    Yakında Aktif
+                  <span className="text-[10px] text-[var(--text-secondary)] mt-0.5">
+                    112 · en yakın OED · masaj ritmi
                   </span>
                 </div>
-              </div>
+              </button>
 
               {/* GÖNÜLLÜ */}
               <div
@@ -155,7 +159,7 @@ export function HeroSection({
 
               <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
                 <span>📍</span>
-                 86 OED Noktası
+                {oedCount} OED Noktası
               </span>
 
               <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">

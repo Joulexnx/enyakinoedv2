@@ -20,6 +20,7 @@ import {
 import { useInView } from '@/hooks/useInView';
 import type { UserLocation, OEDLocation } from '@/types';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
+import { getStatusLabel, STATUS_HINT } from '@/lib/oed-status';
 import L from 'leaflet';
 
 interface MapSectionProps {
@@ -782,19 +783,18 @@ export function MapSection({
                                 <span
                                   className={`w-2 h-2 rounded-full ${
                                     oed.status === 'available'
-                                      ? 'bg-emerald-500'
+                                      ? 'bg-blue-500'
                                       : oed.status === 'in-use'
                                         ? 'bg-amber-500'
                                         : 'bg-slate-400'
                                   }`}
                                 />
 
-                                <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                                  {oed.status === 'available'
-                                    ? 'Müsait'
-                                    : oed.status === 'in-use'
-                                      ? 'Kullanımda'
-                                      : 'Durum bilinmiyor'}
+                                <span
+                                  title={STATUS_HINT}
+                                  className="text-[11px] font-semibold text-[var(--text-secondary)]"
+                                >
+                                  {getStatusLabel(oed.status)}
                                 </span>
                               </div>
 

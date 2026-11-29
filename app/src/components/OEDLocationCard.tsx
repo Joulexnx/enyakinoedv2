@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Navigation, AlertTriangle } from 'lucide-react';
 import type { OEDLocation } from '@/types';
+import { getStatusLabel, STATUS_HINT } from '@/lib/oed-status';
 
 interface OEDCardProps {
   oed: OEDLocation;
@@ -10,12 +11,12 @@ interface OEDCardProps {
 export function OEDLocationCard({ oed, index }: OEDCardProps) {
   const isAvailable = oed.status === 'available';
   const statusColor = isAvailable
-    ? 'bg-[var(--accent-green)]'
+    ? 'bg-[var(--accent-blue)]'
     : oed.status === 'in-use'
       ? 'bg-[var(--accent-amber)]'
       : 'bg-[var(--text-muted)]';
 
-  const statusText = isAvailable ? 'Müsait' : oed.status === 'in-use' ? 'Kullanımda' : 'Bilinmiyor';
+  const statusText = getStatusLabel(oed.status);
 
   const formatDistance = (d?: number) => {
     if (!d) return '';
@@ -43,9 +44,7 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
         <div className="flex items-start gap-3">
           <div className="mt-1">
             <span
-              className={`block w-2.5 h-2.5 rounded-full ${statusColor} ${
-                isAvailable ? 'status-pulse' : ''
-              }`}
+              className={`block w-2.5 h-2.5 rounded-full ${statusColor}`}
             />
           </div>
 
@@ -72,9 +71,10 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
           )}
 
           <span
+            title={STATUS_HINT}
             className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
               isAvailable
-                ? 'bg-[var(--accent-green-light)] text-[var(--accent-green)]'
+                ? 'bg-[var(--accent-blue-light)] text-[var(--accent-blue)]'
                 : 'bg-[var(--accent-amber-light)] text-[var(--accent-amber)]'
             }`}
           >

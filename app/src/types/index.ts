@@ -5,8 +5,16 @@ export interface OEDLocation {
   lat: number;
   lng: number;
   distance?: number;
+  /**
+   * 'available' = kayıtlı ve kamuya açık nokta. Cihazın anlık durumu (kullanımda / arızalı)
+   * takip edilmediği için arayüzde "Müsait" olarak gösterilmez.
+   */
   status: 'available' | 'in-use' | 'unknown';
   hours: string;
+  /** Konum yaklaşık ise ya da erişimle ilgili uyarı varsa gösterilir */
+  note?: string;
+  /** Veri kaynağı (ör. 'OpenStreetMap'); boşsa kendi doğrulamamız */
+  source?: string;
 }
 
 export interface UserLocation {
