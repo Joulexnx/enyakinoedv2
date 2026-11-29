@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { HeartHandshake, BellRing, MapPin, CheckCircle2 } from 'lucide-react';
 import { VolunteerModal } from '@/components/VolunteerModal';
 import { VolunteerCard } from '@/components/VolunteerCard';
-import { getStoredVolunteer, leaveVolunteering, sendTestNotification } from '@/lib/volunteerApi';
+import { getStoredVolunteer, leaveVolunteering, sendTestNotification, verifyStoredVolunteer } from '@/lib/volunteerApi';
 import type { UserLocation } from '@/types';
 
 interface VolunteerSectionProps {
@@ -18,10 +18,17 @@ export function VolunteerSection({ userLocation }: VolunteerSectionProps) {
 
   useEffect(() => {
     const onReg = () => setRegistered(true);
+    const onCleared = () => setRegistered(false);
     window.addEventListener('volunteer-registered', onReg);
+    window.addEventListener('volunteer-cleared', onCleared);
+    // Cihazdaki kayıt sunucuda silinmişse (ör. panelden) "kayıtlı" göstermeyelim
+    if (getStoredVolunteer()) verifyStoredVolunteer().then((ok) => !ok && setRegistered(false));
     // #gonullu ile doğrudan formu aç (ör. menüden)
     if (window.location.hash === '#gonullu-ol') setOpen(true);
-    return () => window.removeEventListener('volunteer-registered', onReg);
+    return () => {
+      window.removeEventListener('volunteer-registered', onReg);
+      window.removeEventListener('volunteer-cleared', onCleared);
+    };
   }, []);
 
   const leave = async () => {
@@ -31,7 +38,7 @@ export function VolunteerSection({ userLocation }: VolunteerSectionProps) {
       await leaveVolunteering();
       setRegistered(false);
     } catch {
-      window.alert("Şu anda işlem yapılamadı, lütfen tekrar deneyin.");
+      window.alert(t("Şu anda işlem yapılamadı. İnternet bağlantını kontrol edip tekrar dene."));
     } finally {
       setLeaving(false);
     }
