@@ -190,7 +190,7 @@ urls.push(page({
   path: '/basin',
   title: 'Basın Kiti: Logo, Görseller ve Bilgiler | En Yakın OED',
   description: 'En Yakın OED basın kiti: logo, ekran görüntüleri, kısa tanıtım metni ve rakamlar. Haberlerinizde serbestçe kullanabilirsiniz.',
-  body: `<p><a href="/">Ana Sayfa</a></p><h1>En Yakın OED basın kiti</h1><p>${esc(PRESS_TEXT)}</p><ul><li>${total} kayıtlı OED noktası</li><li>${groups.length} ilde kapsama</li><li>Türkçe, İngilizce, Arapça</li><li>Ücretsiz, reklamsız</li></ul><p><a href="/icon.svg">Logo (SVG)</a> · <a href="/logo-512.png">Logo (PNG)</a> · <a href="/og-image.png">Kapak görseli</a></p><p>İletişim: <a href="https://www.instagram.com/basoftworks/" rel="noopener">Instagram @basoftworks</a></p>`,
+  body: `<p><a href="/">Ana Sayfa</a></p><h1>En Yakın OED basın kiti</h1><p>${esc(PRESS_TEXT)}</p><ul><li>${total} kayıtlı OED noktası</li><li>${groups.length} ilde kapsama</li><li>Türkçe, İngilizce, Arapça</li><li>Ücretsiz, reklamsız</li></ul><p><a href="/icon.svg">Logo (SVG)</a> · <a href="/logo-512.png">Logo (PNG)</a> · <a href="/og-image.png">Kapak görseli</a></p><p>İletişim: <a href="mailto:enyakinoed@gmail.com">enyakinoed@gmail.com</a> · <a href="https://www.instagram.com/basoftworks/" rel="noopener">Instagram @basoftworks</a></p>`,
 }));
 
 // ---- Diğer sayfalar (yalnızca başlık/açıklama; içerik React'te)

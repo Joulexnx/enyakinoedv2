@@ -1,6 +1,6 @@
 import { t } from '@/i18n';
 import { useEffect, useState } from 'react';
-import { Download, Copy, Check, Instagram } from 'lucide-react';
+import { Download, Copy, Check, Instagram, Mail } from 'lucide-react';
 import { HeaderBar } from '@/sections/HeaderBar';
 import { OED_LOCATIONS } from '@/data/oed-locations';
 import { PRESS_TEXT } from '@/data/press';
@@ -107,10 +107,15 @@ export default function PressPage() {
 
         <section className={`${card} mt-6 p-6`}>
           <h2 className="text-xl font-extrabold">{t("İletişim")}</h2>
-          <p className="mt-2 text-[var(--text-secondary)]">{t("Röportaj, veri ve iş birliği talepleri için bize Instagram'dan yazabilirsiniz.")}</p>
-          <a href="https://www.instagram.com/basoftworks/" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--accent-red)] px-5 font-bold text-white">
-            <Instagram className="h-5 w-5" /> @basoftworks
-          </a>
+          <p className="mt-2 text-[var(--text-secondary)]">{t("Röportaj, veri ve iş birliği talepleri için bize e-posta ya da Instagram'dan ulaşabilirsiniz.")}</p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <a href="mailto:enyakinoed@gmail.com" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--accent-red)] px-5 font-bold text-white">
+              <Mail className="h-5 w-5" /> enyakinoed@gmail.com
+            </a>
+            <a href="https://www.instagram.com/basoftworks/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center gap-2 rounded-xl px-5 font-bold ring-[1.5px] ring-inset ring-[var(--border-subtle)]">
+              <Instagram className="h-5 w-5" /> @basoftworks
+            </a>
+          </div>
         </section>
       </main>
     </div>
