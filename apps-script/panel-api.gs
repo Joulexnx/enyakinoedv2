@@ -4,10 +4,10 @@
  * KURULUM (bir kez):
  * 1) Yeni bir Google E-Tablo aç: "En Yakın OED Panel". Uzantılar → Apps Script.
  * 2) Bu dosyanın tamamını yapıştır, kaydet.
- * 3) Proje Ayarları (⚙) → Komut dosyası özellikleri → şu ikisini ekle:
- *      SECRET       = uzun, rastgele bir metin (Vercel'deki APPS_SCRIPT_SECRET ile AYNI)
- *      KURS_SHEET_ID = kurs başvurularının olduğu E-Tablo'nun kimliği
- *                      (adres çubuğundaki /d/ ile /edit arasındaki kısım)
+ * 3) Üstteki işlev listesinden "kurulum"u seçip Çalıştır'a bas, Google izinlerini onayla.
+ *    Bu; OED tablosunu, fotoğraf klasörünü ve gizli SECRET değerini oluşturur.
+ *    SECRET'i Proje Ayarları (⚙) → Komut dosyası özellikleri'nden kopyalayıp
+ *    Vercel'e APPS_SCRIPT_SECRET olarak gir.
  * 4) Dağıt → Yeni dağıtım → Tür: Web uygulaması
  *      Yürüten: Ben   |   Erişimi olan: Herkes
  *    Çıkan /exec ile biten adresi Vercel'e APPS_SCRIPT_URL olarak gir.
@@ -22,6 +22,9 @@ var OED_HEADERS = [
   'Enlem', 'Boylam', 'Konum Doğruluğu (m)', 'Bulan Kişi', 'Fotoğraf', 'Not'
 ];
 var PHOTO_FOLDER = 'En Yakın OED Fotoğrafları';
+// "En Yakın OED - Kurs Başvuruları" tablosu (gizli değil; erişim yine Google izinlerine bağlı)
+var KURS_SHEET_ID = '1ik7r6nGITRU7o_w5hIN3RX23jALgJzdIUwkxEe2g9QI';
+var KURS_SHEET_NAME = 'Sayfa1';
 
 function props_() { return PropertiesService.getScriptProperties(); }
 
@@ -129,9 +132,9 @@ function updateOed_(d) {
 /* ---------------- Kurs merkezleri (mevcut tablo) ---------------- */
 
 function courseSheet_() {
-  var id = props_().getProperty('KURS_SHEET_ID');
-  if (!id) throw new Error('KURS_SHEET_ID tanımlı değil');
-  return SpreadsheetApp.openById(id).getSheets()[0];
+  var id = props_().getProperty('KURS_SHEET_ID') || KURS_SHEET_ID;
+  var ss = SpreadsheetApp.openById(id);
+  return ss.getSheetByName(KURS_SHEET_NAME) || ss.getSheets()[0];
 }
 
 function listCourses_() {
@@ -172,6 +175,18 @@ function doPost(e) {
   } catch (err) {
     return json_({ success: false, error: String(err && err.message || err) });
   }
+}
+
+/** Bir kez çalıştırılır: izinleri ister, tabloyu/klasörü ve SECRET'i oluşturur. */
+function kurulum() {
+  oedSheet_();
+  photoFolder_();
+  courseSheet_().getLastRow();
+  var p = props_();
+  if (!p.getProperty('SECRET')) {
+    p.setProperty('SECRET', Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''));
+  }
+  Logger.log('Kurulum tamam. SECRET, Proje Ayarları → Komut dosyası özellikleri altında.');
 }
 
 function doGet() {

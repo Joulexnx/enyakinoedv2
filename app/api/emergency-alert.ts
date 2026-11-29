@@ -16,7 +16,7 @@ export default async function handler(req: any, res: any) {
   if (b.confirmed112 !== true) return res.status(400).json({ error: "Önce 112'yi aradığınızı onaylayın." });
   if (!inTurkey(lat, lng)) return res.status(400).json({ error: 'Konum alınamadı.' });
 
-  const restKey = process.env.ONESIGNAL_REST_API_KEY;
+  const restKey = (process.env.ONESIGNAL_REST_API_KEY || process.env.ONESIGNAL_API_KEY);
   if (!restKey) return res.status(500).json({ error: 'Bildirim servisi yapılandırılmamış.' });
 
   const hash = clientHash(req);
