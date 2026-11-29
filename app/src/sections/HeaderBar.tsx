@@ -13,6 +13,9 @@ import {
   GraduationCap,
   ShieldCheck,
   ChevronRight,
+  ClipboardCheck,
+  Newspaper,
+  BookHeart,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '@/hooks/useTheme';
@@ -128,11 +131,12 @@ export function HeaderBar() {
           </button>
 
           {/* DESKTOP CENTER */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label={t("Ana menü")}>
+          <nav className="hidden xl:flex items-center gap-0.5" aria-label={t("Ana menü")}>
             {[
               [t("Harita"), () => scrollToSection('oed-map')],
               [t("Ne yapmalı?"), () => scrollToSection('tyd')],
-              [t("Bilgi"), () => scrollToSection('information')],
+              [t("Rehberler"), () => goTo('/rehber')],
+              [t("İlk yardım testi"), () => goTo('/ilk-yardim-testi')],
               [t("Gönüllü ol"), () => (window.location.pathname === '/' ? scrollToSection('gonullu') : goTo('/#gonullu'))],
               [t("İlk yardım kursları"), () => goTo('/ilk-yardim-kurslari')],
             ].map(([label, action]) => (
@@ -140,8 +144,10 @@ export function HeaderBar() {
                 key={label as string}
                 type="button"
                 onClick={action as () => void}
-                className={`px-3 py-2 rounded-[10px] text-[15px] font-medium transition-colors ${
-                  label === t("İlk yardım kursları") && window.location.pathname.startsWith('/ilk-yardim-kurslari')
+                className={`whitespace-nowrap px-3 py-2 rounded-[10px] text-[15px] font-medium transition-colors ${
+                  (label === t("İlk yardım kursları") && window.location.pathname.startsWith('/ilk-yardim-kurslari')) ||
+                  (label === t("Rehberler") && window.location.pathname.startsWith('/rehber')) ||
+                  (label === t("İlk yardım testi") && window.location.pathname.startsWith('/ilk-yardim-testi'))
                     ? 'text-[var(--text-primary)] bg-[var(--bg-sunken)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
                 }`}
@@ -385,7 +391,37 @@ export function HeaderBar() {
                         goTo('/ilk-yardim-kurslari')
                       }
                     />
+
+                    {/* REHBERLER */}
+                    <MenuItem
+                      icon={<BookHeart className="w-[18px] h-[18px]" />}
+                      title={t("İlk Yardım Rehberleri")}
+                      description={t("Kalp masajı, OED, Heimlich: resimli, adım adım")}
+                      onClick={() => goTo('/rehber')}
+                    />
+
+                    {/* TEST */}
+                    <MenuItem
+                      icon={<ClipboardCheck className="w-[18px] h-[18px]" />}
+                      title={t("İlk Yardım Testi")}
+                      description={t("10 soruda kendini dene, sonucunu paylaş")}
+                      onClick={() => goTo('/ilk-yardim-testi')}
+                    />
                   </div>
+
+                  <div className="my-6 h-px bg-[var(--border-subtle)]" />
+
+                  {/* KURUMSAL */}
+                  <div className="px-3 mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    {t("Kurumsal")}
+                  </div>
+
+                  <MenuItem
+                    icon={<Newspaper className="w-[18px] h-[18px]" />}
+                    title={t("Basın Kiti")}
+                    description={t("Logo, görseller, tanıtım metni ve rakamlar")}
+                    onClick={() => goTo('/basin')}
+                  />
 
                   <div className="my-6 h-px bg-[var(--border-subtle)]" />
 

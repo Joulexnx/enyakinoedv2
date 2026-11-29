@@ -21,6 +21,7 @@ import AdminPanel from '@/pages/AdminPanel';
 import CallResponse from '@/pages/CallResponse';
 import OedPage from '@/pages/OedPage';
 import { FaqSection } from '@/sections/FaqSection';
+import { LearnSection } from '@/sections/LearnSection';
 import { CityOedList } from '@/sections/CityOedList';
 import GuidePage from '@/pages/GuidePage';
 import QuizPage from '@/pages/QuizPage';
@@ -109,6 +110,8 @@ function HomePage({ city }: { city?: CityGroup }) {
         <TYDGuide onOpenEmergency={() => setEmergencyOpen(true)} />
 
         <VolunteerSection userLocation={userLocation} />
+
+        <LearnSection />
 
         <FaqSection />
       </main>
