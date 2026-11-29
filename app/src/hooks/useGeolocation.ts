@@ -46,6 +46,7 @@ function useApprovedOeds(): OEDLocation[] {
             hours: String(o.hours || 'Saat bilgisi yok'),
             note: o.location ? `Konum: ${o.location}` : undefined,
             source: 'Gönüllü bildirimi',
+            ref: o.id ? String(o.id) : undefined,
           }));
         setExtra(list);
       })
@@ -94,9 +95,16 @@ export function useGeolocation() {
     );
   }, []);
 
+  /** Konum izni olmadan: adresle bulunan noktayı arama merkezi yap */
+  const setManualLocation = useCallback((lat: number, lng: number, label: string) => {
+    setUserLocation({ lat, lng, label });
+    setStatus('granted');
+  }, []);
+
   return {
     status,
     userLocation,
+    setManualLocation,
     nearestDistance,
     walkingTime,
     sortedOEDs,

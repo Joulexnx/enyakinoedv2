@@ -19,6 +19,7 @@ import FirstAidCourses from '@/pages/FirstAidCourses';
 import CourseCenterManagement from '@/pages/CourseCenterManagement';
 import AdminPanel from '@/pages/AdminPanel';
 import CallResponse from '@/pages/CallResponse';
+import OedPage from '@/pages/OedPage';
 
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { EmergencyMode } from '@/components/EmergencyMode';
@@ -31,6 +32,7 @@ function HomePage() {
     userLocation,
     sortedOEDs,
     requestLocation,
+    setManualLocation,
   } = useGeolocation();
 
   // #acil ile doğrudan açılabilir (ör. ana ekran kısayolu)
@@ -64,6 +66,8 @@ function HomePage() {
           onOpenEmergency={() => setEmergencyOpen(true)}
           oedLocations={sortedOEDs}
           geolocationStatus={status}
+          userLocation={userLocation}
+          onPickAddress={setManualLocation}
         />
 
         <MapSection
@@ -106,6 +110,7 @@ export default function App() {
     window.location.pathname.replace(/\/+$/, '') || '/';
 
   const callMatch = path.match(/^\/cagri\/([0-9a-f-]{36})$/i);
+  const oedMatch = path.match(/^\/oed\/([^/]+)$/);
 
   const isManagementPage =
     path === '/kurs-merkezi-yonetim' || path === '/panel' || Boolean(callMatch);
@@ -124,6 +129,9 @@ export default function App() {
 
       ) : callMatch ? (
         <CallResponse callId={callMatch[1]} />
+
+      ) : oedMatch ? (
+        <OedPage slug={oedMatch[1]} />
 
       ) : isManagementPage ? (
         <CourseCenterManagement />
