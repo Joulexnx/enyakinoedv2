@@ -82,7 +82,7 @@ export function initOneSignal(): Promise<void> {
   webInitPromise = WebOneSignal.init({
     appId: ONESIGNAL_APP_ID,
     allowLocalhostAsSecureOrigin: true,
-    serviceWorkerPath: '/OneSignalSDKWorker.js',
+    serviceWorkerPath: '/sw.js',
     serviceWorkerUpdaterPath:
       '/OneSignalSDKUpdaterWorker.js',
 
