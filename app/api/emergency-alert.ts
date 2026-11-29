@@ -72,8 +72,23 @@ export default async function handler(req: any, res: any) {
         }),
       });
       const out: any = await r.json().catch(() => ({}));
-      if (!r.ok || out?.errors) error = JSON.stringify(out?.errors || out).slice(0, 300);
       onesignalId = out?.id || null;
+      const invalid: string[] = Array.isArray(out?.errors?.invalid_player_ids) ? out.errors.invalid_player_ids : [];
+      if (invalid.length) {
+        // Geçersiz/eskimiş abonelikleri temizle; kalanlara bildirim yine gitti
+        await sb(`volunteers?player_id=in.(${invalid.map((x) => `"${x}"`).join(',')})`, {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ player_id: null }),
+        }).catch(() => {});
+        targets = targets.filter((t) => !invalid.includes(t.id));
+      }
+      const otherErrors = out?.errors && !Array.isArray(out.errors) ? Object.keys(out.errors).filter((k) => k !== 'invalid_player_ids') : out?.errors;
+      const noneSubscribed = Array.isArray(out?.errors) && out.errors.some((m: string) => /not subscribed/i.test(String(m)));
+      if (noneSubscribed) targets = [];
+      if (!noneSubscribed && (!r.ok || (Array.isArray(otherErrors) ? otherErrors.length : otherErrors))) {
+        error = JSON.stringify(out?.errors || out).slice(0, 300);
+      }
     }
 
     await sb('emergency_calls', {

@@ -235,7 +235,7 @@ export function HeaderBar() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={closeMenu}
-              className="fixed inset-0 z-[55] bg-black/40 backdrop-blur-sm"
+              className="fixed inset-0 z-[10000] bg-black/40 backdrop-blur-sm"
             />
 
             {/* PANEL */}
@@ -266,9 +266,9 @@ export function HeaderBar() {
                   number
                 ],
               }}
-              className="fixed top-0 right-0 bottom-0 z-[58] w-[min(390px,88vw)] bg-[var(--bg-card)] border-l border-[var(--border-subtle)] shadow-[-20px_0_60px_rgba(0,0,0,0.18)]"
+              className="fixed top-0 right-0 bottom-0 z-[10001] h-[100dvh] w-[min(390px,88vw)] bg-[var(--bg-card)] border-l border-[var(--border-subtle)] shadow-[-20px_0_60px_rgba(0,0,0,0.18)]"
             >
-              <div className="h-full flex flex-col">
+              <div className="h-full flex flex-col overflow-y-auto overscroll-contain pb-[max(12px,env(safe-area-inset-bottom))]">
 
                 {/* PANEL HEADER */}
                 <div className="h-[72px] px-5 sm:px-6 flex items-center justify-between border-b border-[var(--border-subtle)]">
@@ -302,7 +302,7 @@ export function HeaderBar() {
                 </div>
 
                 {/* MENU ITEMS */}
-                <nav className="flex-1 overflow-y-auto px-4 py-5">
+                <nav className="flex-1 px-4 py-5">
 
                   <div className="px-3 mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                     Navigasyon

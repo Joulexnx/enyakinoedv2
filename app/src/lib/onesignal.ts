@@ -181,3 +181,25 @@ export async function requestOneSignalPermission(): Promise<string | null> {
     return null
   }
 }
+/**
+ * İzin penceresi AÇMADAN mevcut abonelik kimliğini döndürür (izin zaten verilmişse).
+ * Gönüllü konumu güncellenirken arka planda kullanılır; kimlik sonradan oluşsa da kaydedilir.
+ */
+export async function getOneSignalSubscriptionId(): Promise<string | null> {
+  try {
+    if (Capacitor.isNativePlatform()) {
+      await initOneSignal()
+      return (await NativeOneSignal.User.pushSubscription.getIdAsync()) || null
+    }
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return null
+    await initOneSignal()
+    for (let i = 0; i < 10; i++) {
+      const id = WebOneSignal.User.PushSubscription.id
+      if (id) return id
+      await new Promise((r) => setTimeout(r, 500))
+    }
+    return null
+  } catch {
+    return null
+  }
+}
