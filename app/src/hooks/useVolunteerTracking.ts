@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { getStoredVolunteer, sendVolunteerLocation } from '@/lib/volunteerApi';
+import { getOneSignalSubscriptionId } from '@/lib/onesignal';
 
 const MIN_INTERVAL_MS = 3 * 60_000; // en sık 3 dakikada bir
 const MIN_MOVE_M = 150; // ya da 150 m'den fazla hareket edince
@@ -21,6 +22,8 @@ export function useVolunteerTracking() {
     let watchId: number | null = null;
     let last: { lat: number; lng: number; at: number } | null = null;
     let sending = false;
+    let playerId: string | null = null;
+    let playerChecked = false;
 
     const start = () => {
       if (!getStoredVolunteer() || !navigator.geolocation || watchId !== null) return;
@@ -31,7 +34,12 @@ export function useVolunteerTracking() {
           if (sending || (last && now - last.at < MIN_INTERVAL_MS && moved < MIN_MOVE_M)) return;
           sending = true;
           try {
-            await sendVolunteerLocation(coords.latitude, coords.longitude);
+            // Bildirim kimliği kayıtta alınamadıysa burada arka planda yakalanır
+            if (!playerChecked || !playerId) {
+              playerId = await getOneSignalSubscriptionId();
+              playerChecked = true;
+            }
+            await sendVolunteerLocation(coords.latitude, coords.longitude, playerId);
             last = { lat: coords.latitude, lng: coords.longitude, at: now };
           } catch (e) {
             console.warn('Gönüllü konumu güncellenemedi:', e);

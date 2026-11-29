@@ -77,6 +77,10 @@ export default async function handler(req: any, res: any) {
         }),
       });
       const out: any = await r.json().catch(() => ({}));
+      if (Array.isArray(out?.errors?.invalid_player_ids) && out.errors.invalid_player_ids.length) {
+        await sb(`volunteers?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ player_id: null }) }).catch(() => {});
+        return res.status(400).json({ error: 'Bu cihazın bildirim aboneliği geçersiz. Sayfayı yenileyip bildirim izni verin.' });
+      }
       if (!r.ok || out?.errors) {
         console.error('Test bildirimi hatası:', JSON.stringify(out).slice(0, 300));
         return res.status(502).json({ error: 'Test bildirimi gönderilemedi.' });
