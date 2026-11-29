@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { motion } from 'framer-motion';
 import { Navigation, AlertTriangle, QrCode } from 'lucide-react';
 import { oedPath } from '@/lib/oedLink';
@@ -101,14 +102,14 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
           className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent-red)] hover:underline"
         >
           <Navigation className="w-3.5 h-3.5" />
-          Yol Tarifi
+          {t("Yol Tarifi")}
         </button>
         <a
           href={oedPath(oed)}
           className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline"
         >
           <QrCode className="w-3.5 h-3.5" />
-          Sayfası / QR
+          {t("Sayfası / QR")}
         </a>
       </div>
     </motion.div>

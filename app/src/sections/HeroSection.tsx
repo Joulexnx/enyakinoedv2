@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { motion } from 'framer-motion';
 import { MapPin, Navigation, Loader2, GraduationCap, HeartPulse } from 'lucide-react';
 import type { GeolocationStatus, OEDLocation, UserLocation } from '@/types';
@@ -45,31 +46,30 @@ export function HeroSection({
         {/* SOL */}
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
           <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)] mb-3.5">
-            Ani kalp durması · Her dakika önemli
+            {t("Ani kalp durması · Her dakika önemli")}
           </p>
 
           <h1 className="text-[2.1rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.08] tracking-[-0.02em] text-[var(--text-primary)]">
-            Birisi yere yığıldıysa
+            {t("Birisi yere yığıldıysa")}
             <br />
-            <span className="text-[var(--accent-red)]">önce 112, sonra OED.</span>
+            <span className="text-[var(--accent-red)]">{t("önce 112, sonra OED.")}</span>
           </h1>
 
           <p className="mt-4 mb-7 max-w-[34em] text-base sm:text-lg leading-relaxed text-[var(--text-muted)]">
-            Türkiye'de size en yakın otomatik eksternal defibrilatörü (OED) saniyeler içinde bulun. Erken kalp masajı ve
-            OED, hayatta kalma şansını iki-üç katına çıkarabilir.
+            {t("Türkiye'de size en yakın otomatik eksternal defibrilatörü (OED) saniyeler içinde bulun. Erken kalp masajı ve OED, hayatta kalma şansını iki-üç katına çıkarabilir.")}
           </p>
 
           {/* ACİL DURUM */}
           <button
             type="button"
             onClick={onOpenEmergency}
-            className="group relative w-full sm:max-w-[460px] flex flex-col items-start gap-0.5 rounded-[20px] bg-[var(--accent-red)] pl-[62px] pr-6 pt-5 pb-[18px] text-left text-white shadow-[0_10px_30px_rgba(215,38,61,0.35)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
+            className="group relative w-full sm:max-w-[460px] flex flex-col items-start gap-0.5 rounded-[20px] bg-[var(--accent-red)] ps-[62px] pe-6 pt-5 pb-[18px] text-start text-white shadow-[0_10px_30px_rgba(215,38,61,0.35)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
           >
-            <span className="absolute left-[26px] top-1/2 -mt-[9px] h-[18px] w-[18px] rounded-full bg-white" aria-hidden="true">
+            <span className="absolute start-[26px] top-1/2 -mt-[9px] h-[18px] w-[18px] rounded-full bg-white" aria-hidden="true">
               <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-70" />
             </span>
-            <span className="text-[1.3rem] sm:text-[1.45rem] font-extrabold tracking-[0.02em] leading-tight">ACİL DURUM MODU</span>
-            <span className="text-sm font-medium opacity-90">112 · en yakın OED · kalp masajı ritmi</span>
+            <span className="text-[1.3rem] sm:text-[1.45rem] font-extrabold tracking-[0.02em] leading-tight">{t("ACİL DURUM MODU")}</span>
+            <span className="text-sm font-medium opacity-90">{t("112 · en yakın OED · kalp masajı ritmi")}</span>
           </button>
 
           <div className="mt-4 flex flex-wrap gap-2.5">
@@ -80,20 +80,20 @@ export function HeroSection({
               className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 py-3 font-semibold text-[var(--bg-primary)] hover:opacity-90 disabled:opacity-60"
             >
               {geolocationStatus === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
-              En yakın OED'yi bul
+              {t("En yakın OED'yi bul")}
             </button>
             <button
               type="button"
               onClick={() => scrollTo('tyd')}
               className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-[var(--text-primary)] ring-[1.5px] ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-sunken)]"
             >
-              <HeartPulse className="h-4 w-4" /> Kalp masajı nasıl yapılır?
+              <HeartPulse className="h-4 w-4" /> {t("Kalp masajı nasıl yapılır?")}
             </button>
             <a
               href="/ilk-yardim-kurslari"
               className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-[var(--text-primary)] ring-[1.5px] ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-sunken)]"
             >
-              <GraduationCap className="h-4 w-4" /> İlk yardım kursu bul
+              <GraduationCap className="h-4 w-4" /> {t("İlk yardım kursu bul")}
             </a>
           </div>
         </motion.div>
@@ -108,7 +108,7 @@ export function HeroSection({
         >
           <div className="p-6 sm:p-7">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              {nearest ? (userLocation?.label ? `${userLocation.label} için en yakın OED` : 'Sana en yakın OED') : 'En yakın OED'}
+              {nearest ? (userLocation?.label ? t('{place} için en yakın OED', { place: userLocation.label }) : t("Sana en yakın OED")) : t("En yakın OED")}
             </p>
 
             {nearest ? (
@@ -120,13 +120,13 @@ export function HeroSection({
                     <b className="block text-[2rem] font-extrabold leading-none text-[var(--accent-red)]">
                       {formatDistance(nearest.distance!)}
                     </b>
-                    <span className="text-sm text-[var(--text-muted)]">kuş uçuşu</span>
+                    <span className="text-sm text-[var(--text-muted)]">{t("kuş uçuşu")}</span>
                   </div>
                   <div>
                     <b className="block text-[2rem] font-extrabold leading-none text-[var(--accent-red)]">
-                      {walkMin > 120 ? '–' : `${walkMin} dk`}
+                      {walkMin > 120 ? '–' : t('{m} dk', { m: walkMin })}
                     </b>
-                    <span className="text-sm text-[var(--text-muted)]">yürüyerek</span>
+                    <span className="text-sm text-[var(--text-muted)]">{t("yürüyerek")}</span>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2.5">
@@ -136,29 +136,29 @@ export function HeroSection({
                     rel="noopener noreferrer"
                     className="min-h-12 inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 font-semibold text-[var(--bg-primary)] hover:opacity-90"
                   >
-                    <Navigation className="h-4 w-4" /> Yol tarifi al
+                    <Navigation className="h-4 w-4" /> {t("Yol tarifi al")}
                   </a>
                   <button
                     type="button"
                     onClick={() => scrollTo('oed-map')}
                     className="min-h-12 rounded-xl px-5 font-semibold text-[var(--text-primary)] ring-[1.5px] ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-sunken)]"
                   >
-                    Haritada göster
+                    {t("Haritada göster")}
                   </button>
                 </div>
                 {nearest.distance! > 5000 && (
                   <p className="mt-4 text-sm text-[var(--text-muted)]">
-                    Kayıtlı en yakın cihaz uzakta. 112 operatörü yakındaki kayıtsız cihazları bilebilir.
+                    {t("Kayıtlı en yakın cihaz uzakta. 112 operatörü yakındaki kayıtsız cihazları bilebilir.")}
                   </p>
                 )}
               </>
             ) : (
               <p className="text-[var(--text-muted)]">
                 {geolocationStatus === 'denied'
-                  ? 'Konum izni verilmedi. Tarayıcı ayarlarından izin verebilir ya da haritadan bakabilirsin.'
+                  ? t("Konum izni verilmedi. Tarayıcı ayarlarından izin verebilir ya da haritadan bakabilirsin.")
                   : geolocationStatus === 'loading'
-                    ? 'Konumun alınıyor…'
-                    : 'Konumunu paylaş ya da bir adres yaz; en yakın cihazı ve yürüme süresini gösterelim.'}
+                    ? t("Konumun alınıyor…")
+                    : t("Konumunu paylaş ya da bir adres yaz; en yakın cihazı ve yürüme süresini gösterelim.")}
               </p>
             )}
             <div className="mt-4">
@@ -168,9 +168,9 @@ export function HeroSection({
 
           <dl className="grid grid-cols-3 border-t border-[var(--border-subtle)]">
             {[
-              ['Kayıtlı nokta', String(oedLocations.length)],
-              ['İl', String(cityCount)],
-              ['Hizmet', '7/24'],
+              [t("Kayıtlı nokta"), String(oedLocations.length)],
+              [t("İl"), String(cityCount)],
+              [t("Hizmet"), '7/24'],
             ].map(([label, value], i) => (
               <div key={label} className={`px-4 py-4 sm:px-5 ${i < 2 ? 'border-r border-[var(--border-subtle)]' : ''}`}>
                 <dt className="text-xs text-[var(--text-muted)]">{label}</dt>

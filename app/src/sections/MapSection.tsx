@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import {
   MapContainer,
@@ -531,16 +532,16 @@ export function MapSection({
           <div>
             <div className="inline-flex items-center gap-2 mb-2">
                             <span className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">
-                Türkiye OED Haritası
+                {t("Türkiye OED Haritası")}
               </span>
             </div>
 
             <h2 className="text-2xl sm:text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
-              OED Konumları
+              {t("OED Konumları")}
             </h2>
 
             <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-1">
-              Size en yakın otomatik eksternal defibrilatörü harita üzerinden bulun.
+              {t("Size en yakın otomatik eksternal defibrilatörü harita üzerinden bulun.")}
             </p>
           </div>
 
@@ -552,8 +553,8 @@ export function MapSection({
           >
             <LocateFixed className="w-4 h-4 text-[var(--accent-red)]" />
             {geolocationStatus === 'loading'
-              ? 'Konum alınıyor...'
-              : 'Konumumu Bul'}
+              ? t("Konum alınıyor...")
+              : t("Konumumu Bul")}
           </button>
         </div>
 
@@ -569,7 +570,7 @@ export function MapSection({
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 shadow-sm">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-500 ring-2 ring-blue-100" />
               <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-                Konumunuz
+                {t("Konumunuz")}
               </span>
             </div>
           )}
@@ -587,7 +588,7 @@ export function MapSection({
             <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 shadow-sm">
               <MapPin className="w-3.5 h-3.5 text-[var(--text-muted)]" />
               <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-                {oedLocations.length} OED noktası
+                {t('{n} OED noktası', { n: oedLocations.length })}
               </span>
             </div>
           )}
@@ -676,7 +677,7 @@ export function MapSection({
                         </div>
 
                         <p className="text-xs text-[var(--text-secondary)]">
-                          Yardım gerekiyor. En yakın OED noktasını kontrol edin.
+                          {t('Yardım gerekiyor. En yakın OED noktasını kontrol edin.')}
                         </p>
                       </div>
                     </Popup>
@@ -716,11 +717,11 @@ export function MapSection({
 
                             <div>
                               <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                                Sizin Konumunuz
+                                {t("Sizin Konumunuz")}
                               </h3>
 
                               <p className="text-[10px] text-[var(--text-muted)]">
-                                Mevcut konum
+                                {t("Mevcut konum")}
                               </p>
                             </div>
                           </div>
@@ -756,12 +757,12 @@ export function MapSection({
                               <div className="min-w-0">
                                 <div className="flex flex-wrap items-center gap-1.5 mb-1">
                                   <span className="text-[9px] uppercase tracking-[0.1em] font-bold text-red-600">
-                                    OED NOKTASI
+                                    {t("OED NOKTASI")}
                                   </span>
 
                                   {isNearest && (
                                     <span className="text-[9px] uppercase tracking-[0.06em] font-bold bg-[#d7263d] text-white rounded-full px-2 py-0.5">
-                                      En Yakın
+                                      {t("En Yakın")}
                                     </span>
                                   )}
                                 </div>
@@ -828,14 +829,14 @@ export function MapSection({
                               className="mt-3 w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#d7263d] text-white text-[11px] font-bold shadow-sm transition-all hover:bg-[#b3132a] hover:shadow-md active:scale-[0.98]"
                             >
                               <Navigation className="w-3.5 h-3.5" />
-                              Yol Tarifi Al
+                              {t("Yol Tarifi Al")}
                               <ExternalLink className="w-3 h-3 opacity-70" />
                             </button>
                             <a
                               href={oedPath(oed)}
                               className="mt-2 block text-center text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline"
                             >
-                              Cihaz sayfası · paylaş · QR
+                              {t("Cihaz sayfası · paylaş · QR")}
                             </a>
                           </div>
                         </div>
@@ -854,11 +855,11 @@ export function MapSection({
 
                     <div>
                       <p className="text-[10px] font-bold text-[var(--text-primary)]">
-                        Türkiye OED Haritası
+                        {t("Türkiye OED Haritası")}
                       </p>
 
                       <p className="text-[9px] text-[var(--text-muted)]">
-                        Yakınınızdaki noktaları keşfedin
+                        {t('Yakınınızdaki noktaları keşfedin')}
                       </p>
                     </div>
                   </div>

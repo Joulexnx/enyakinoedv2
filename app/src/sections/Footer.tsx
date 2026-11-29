@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -6,47 +7,43 @@ type ModalType = 'privacy' | 'terms' | null;
 
 const privacyContent = [
   {
-    title: '1. Toplanan Bilgiler',
-    text: 'En Yakın OED uygulaması, size en yakın OED cihazını bulmak için konum bilginizi kullanır. Konum bilgisi sadece cihazınızda işlenir ve sunucularımıza kaydedilmez.',
+    title: '1. Konum',
+    text: "En yakın OED'yi bulmak için konumunuz yalnızca tarayıcınızda kullanılır ve kaydedilmez. Gönüllü olarak kayıt olduysanız, yakındaki acil durumlarda size haber verebilmek için site açıkken yaklaşık konumunuz sunucumuzda tutulur.",
   },
   {
-    title: '2. Konum Verileri',
-    text: 'Konum bilginiz sadece OED cihazlarına olan mesafeyi hesaplamak için kullanılır. Bu bilgiler üçüncü taraflarla paylaşılmaz ve hiçbir şekilde saklanmaz.',
+    title: '2. Gönüllü bilgileri',
+    text: 'Gönüllülerin adı, telefonu ve bildirim kimliği herkese açık değildir; yalnızca en yakın gönüllüleri belirlemek için sunucuda kullanılır ve üçüncü kişilerle paylaşılmaz. "Gönüllülükten ayrıl" ile istediğiniz an ayrılabilirsiniz.',
   },
   {
-    title: '3. Çerezler',
-    text: 'Uygulama koyu mod tercihinizi ve panel açık/kapalı durumlarını localStorage\'da saklar. Bu veriler sadece tarayıcınızda bulunur.',
+    title: '3. Tarayıcı depolama',
+    text: 'Tema ve dil tercihiniz ile (gönüllüyseniz) cihaz kaydınız tarayıcınızın yerel depolamasında tutulur.',
   },
   {
-    title: '4. Güvenlik',
-    text: 'Kişisel bilgilerinizin güvenliği bizim için önemlidir. Verilerinizi korumak için uygun teknik ve idari önlemleri alıyoruz.',
-  },
-  {
-    title: '5. İletişim',
-    text: 'Gizlilik politikası hakkında sorularınız için uygulama üzerinden bizimle iletişime geçebilirsiniz.',
+    title: '4. Ayrıntılar',
+    text: 'Tüm ayrıntılar için Gizlilik Politikası sayfasına bakın.',
   },
 ];
 
 const termsContent = [
   {
     title: '1. Hizmet Kapsamı',
-    text: 'En Yakın OED, Ankara ilindeki Otomatik Eksternal Defibrilatör (OED) cihazlarının konumlarını gösteren bir bilgi platformudur. Bu uygulama profesyonel tıbbi hizmet yerine geçmez. Acil durumlarda önce 112 acil servisini arayınız.',
+    text: "En Yakın OED, Türkiye genelindeki otomatik eksternal defibrilatörlerin (OED) konumlarını gösteren ve ilk yardım bilen gönüllüleri acil durumlarda haberdar eden bir bilgi platformudur. Profesyonel tıbbi hizmetin yerini tutmaz. Acil durumlarda önce 112'yi arayın.",
   },
   {
-    title: '2. Kullanım Koşulları',
-    text: 'Uygulamayı kullanarak bu koşulları kabul etmiş olursunuz. Uygulamada yer alan bilgiler Sağlık Bakanlığı ve ilgili kurumların açık verilerinden sağlanmaktadır.',
+    title: '2. Veri Kaynakları',
+    text: 'Konumlar ekibimizin doğruladığı listeden, OpenStreetMap katkıcılarından ve kullanıcıların gönderip yönetim panelinde onaylanan bildirimlerden gelir.',
   },
   {
     title: '3. Sorumluluk Reddi',
-    text: 'En Yakın OED, uygulama üzerinden sağlanan bilgilerin kullanımından doğacak herhangi bir zarardan sorumlu değildir. OED kullanımı öncesinde mutlaka 112\'yi arayınız.',
+    text: "Cihazların anlık durumu (kullanımda, arızalı, kaldırılmış) takip edilmez. Bilgilerin kullanımından doğabilecek zararlardan En Yakın OED sorumlu tutulamaz. Gönüllüler 112'nin yerini tutmaz.",
   },
   {
-    title: '4. Bilgi Doğruluğu',
-    text: 'OED konum bilgileri en güncel haliyle sunulmaya çalışılsa da, cihazların taşınması veya kaldırılması durumunda bilgiler güncel olmayabilir.',
+    title: '4. Kötüye Kullanım',
+    text: 'Asılsız acil çağrı yapmak ve sahte OED bildirmek yasaktır; çağrılar kötüye kullanımı önlemek için kayıt altına alınır.',
   },
   {
     title: '5. Değişiklikler',
-    text: 'Bu kullanım koşulları zaman zaman güncellenebilir. Değişiklikler uygulamada yayınlandığı tarihten itibaren geçerlidir.',
+    text: 'Bu koşullar zaman zaman güncellenebilir. Değişiklikler sitede yayınlandığı tarihten itibaren geçerlidir.',
   },
 ];
 
@@ -150,15 +147,15 @@ export function Footer() {
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
 
           <p className="text-xs text-[var(--text-muted)] text-center sm:text-left">
-            &copy; 2026 En Yakın OED — Hayat kurtarmak için geliştirildi
+            &copy; 2026 En Yakın OED — {t('Hayat kurtarmak için geliştirildi')}
           </p>
 
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setModal('privacy')}
+              onClick={() => { window.location.href = '/gizlilik-politikasi'; }}
               className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
-              Gizlilik Politikası
+              {t('Gizlilik Politikası')}
             </button>
 
             <span className="text-xs text-[var(--text-muted)]">
@@ -169,7 +166,7 @@ export function Footer() {
               onClick={() => setModal('terms')}
               className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
-              Kullanım Koşulları
+              {t('Kullanım Koşulları')}
             </button>
           </div>
 

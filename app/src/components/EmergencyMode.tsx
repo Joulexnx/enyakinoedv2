@@ -1,3 +1,4 @@
+import { t, speechLang } from '@/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Phone, X, Navigation, Heart, Loader2, MapPin, Users } from 'lucide-react';
@@ -62,31 +63,31 @@ function LiveResponders({ callId, callerToken }: { callId: string; callerToken: 
     };
   }, [callId, callerToken]);
 
-  if (!list) return <p className="mt-3 flex items-center gap-2 text-sm text-[#e8c9cc]"><Loader2 className="h-4 w-4 animate-spin" /> Yanıtlar bekleniyor…</p>;
+  if (!list) return <p className="mt-3 flex items-center gap-2 text-sm text-[#e8c9cc]"><Loader2 className="h-4 w-4 animate-spin" /> {t("Yanıtlar bekleniyor…")}</p>;
   const coming = list.filter((r) => r.status === 'coming').length;
   const arrived = list.filter((r) => r.status === 'arrived').length;
   const oedComing = list.some((r) => r.role === 'oed');
   return (
     <div className="mt-3 space-y-2">
       <p className="text-lg font-extrabold">
-        {list.length === 0 ? 'Henüz yanıt yok…' : `${coming} gönüllü yolda${arrived ? `, ${arrived} vardı` : ''}`}
+        {list.length === 0 ? t("Henüz yanıt yok…") : t('{n} gönüllü yolda', { n: coming }) + (arrived ? t(', {n} vardı', { n: arrived }) : '')}
       </p>
       {list.map((r, i) => (
         <div key={i} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.08] px-3 py-2.5 text-sm">
           <span className="font-semibold">
-            {i + 1}. gönüllü · {r.role === 'oed' ? '⚡ OED getiriyor' : '🏃 olay yerine geliyor'}
+            {t('{i}. gönüllü', { i: i + 1 })} · {r.role === 'oed' ? t("⚡ OED getiriyor") : t("🏃 olay yerine geliyor")}
           </span>
           <span className="whitespace-nowrap font-bold">
-            {r.status === 'arrived' ? '✓ vardı' : r.etaMin != null ? `~${Math.max(1, r.etaMin)} dk` : 'yolda'}
+            {r.status === 'arrived' ? t("✓ vardı") : r.etaMin != null ? `~${t('{m} dk', { m: Math.max(1, r.etaMin) })}` : t("yolda")}
           </span>
         </div>
       ))}
       {!oedComing && (
         <p className="text-sm text-[#e8c9cc]">
-          OED getiren gönüllü yok: etraftakilerden birini en yakın OED'yi getirmeye gönder.
+          {t("OED getiren gönüllü yok: etraftakilerden birini en yakın OED'yi getirmeye gönder.")}
         </p>
       )}
-      {declined > 0 && <p className="text-xs text-[#d9a9ae]">{declined} gönüllü gelemeyeceğini bildirdi.</p>}
+      {declined > 0 && <p className="text-xs text-[#d9a9ae]">{t('{n} gönüllü gelemeyeceğini bildirdi.', { n: declined })}</p>}
     </div>
   );
 }
@@ -97,7 +98,7 @@ function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: Use
   const send = async () => {
     if (!userLocation) {
       onRequestLocation();
-      setState({ s: 'error', message: 'Gönüllüleri çağırmak için konumuna ihtiyaç var. Konum iznini verip tekrar dene.' });
+      setState({ s: 'error', message: t("Gönüllüleri çağırmak için konumuna ihtiyaç var. Konum iznini verip tekrar dene.") });
       return;
     }
     setState({ s: 'sending' });
@@ -117,7 +118,7 @@ function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: Use
         /* gizli sekme */
       }
     } catch (e) {
-      setState({ s: 'error', message: e instanceof Error ? e.message : 'Gönüllüler çağrılamadı.' });
+      setState({ s: 'error', message: e instanceof Error ? e.message : t("Gönüllüler çağrılamadı.") });
     }
   };
 
@@ -129,50 +130,50 @@ function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: Use
           onClick={() => setState({ s: 'confirm' })}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 font-extrabold text-[#140608]"
         >
-          <Users className="h-5 w-5" /> Yakındaki gönüllüleri çağır
+          <Users className="h-5 w-5" /> {t("Yakındaki gönüllüleri çağır")}
         </button>
       )}
       {state.s === 'confirm' && (
         <div>
-          <p className="font-bold">112'yi aradın mı?</p>
+          <p className="font-bold">{t("112'yi aradın mı?")}</p>
           <p className="mt-1 text-sm text-[#e8c9cc]">
-            Gönüllüler 112'nin yerini tutmaz. Yakınındaki ilk yardım bilen gönüllülere bildirim gönderilecek.
+            {t("Gönüllüler 112'nin yerini tutmaz. Yakınındaki ilk yardım bilen gönüllülere bildirim gönderilecek.")}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={send} className="flex-1 rounded-xl bg-white px-4 py-3 font-extrabold text-[#140608]">
-              Evet, aradım. Çağır
+              {t("Evet, aradım. Çağır")}
             </button>
             <a href="tel:112" className="flex-1 rounded-xl bg-[#ff2e46] px-4 py-3 text-center font-extrabold">
-              Önce 112'yi ara
+              {t("Önce 112'yi ara")}
             </a>
           </div>
         </div>
       )}
       {state.s === 'sending' && (
         <p className="flex items-center gap-2 text-[#e8c9cc]">
-          <Loader2 className="h-4 w-4 animate-spin" /> Gönüllülere haber veriliyor…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("Gönüllülere haber veriliyor…")}
         </p>
       )}
       {state.s === 'done' && (
         <div>
           <p className="font-semibold">
             {state.notified > 0
-              ? `✓ ${state.notified} gönüllüye bildirim gönderildi (yaklaşık ${state.radius >= 1000 ? state.radius / 1000 + ' km' : state.radius + ' m'} içinde). Kalp masajına devam et.`
-              : 'Yakınında şu an kayıtlı gönüllü yok. 112 ile iletişimde kal ve kalp masajına devam et.'}
+              ? t('✓ {n} gönüllüye bildirim gönderildi (yaklaşık {r} içinde). Kalp masajına devam et.', { n: state.notified, r: state.radius >= 1000 ? state.radius / 1000 + ' km' : state.radius + ' m' })
+              : t("Yakınında şu an kayıtlı gönüllü yok. 112 ile iletişimde kal ve kalp masajına devam et.")}
           </p>
           {state.notified > 0 && state.callId && state.callerToken && <LiveResponders callId={state.callId} callerToken={state.callerToken} />}
           {state.callId && state.callerToken && (
             <button
               type="button"
               onClick={async () => {
-                if (!window.confirm('Çağrıyı bitirmek istiyor musun? Gönüllüler artık yanıt veremez.')) return;
+                if (!window.confirm(t("Çağrıyı bitirmek istiyor musun? Gönüllüler artık yanıt veremez."))) return;
                 await fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'close', id: state.callId, callerToken: state.callerToken }) }).catch(() => {});
                 try { sessionStorage.removeItem(ACTIVE_CALL_KEY); } catch { /* yok say */ }
                 setState({ s: 'idle' });
               }}
               className="mt-3 text-sm font-bold text-[#e8c9cc] underline"
             >
-              Çağrıyı bitir (yardım geldi)
+              {t("Çağrıyı bitir (yardım geldi)")}
             </button>
           )}
         </div>
@@ -181,7 +182,7 @@ function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: Use
         <div>
           <p className="text-[#ffb3bb]">{state.message}</p>
           <button type="button" onClick={() => setState({ s: 'idle' })} className="mt-2 text-sm font-bold underline">
-            Tekrar dene
+            {t("Tekrar dene")}
           </button>
         </div>
       )}
@@ -208,9 +209,9 @@ function speak(text: string) {
     if (!synth) return;
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'tr-TR';
+    u.lang = speechLang;
     u.rate = 1.05;
-    const tr = synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith('tr'));
+    const tr = synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith(speechLang.slice(0, 2)));
     if (tr) u.voice = tr;
     synth.speak(u);
   } catch {
@@ -220,10 +221,10 @@ function speak(text: string) {
 
 /** Kaçıncı basıda ne söyleneceği. ~110/dk: 110 bası ≈ 1 dk, 220 ≈ 2 dk. */
 function voiceLine(n: number): string | null {
-  if (n === 30) return "Otuz. Eğitimliysen iki nefes ver, değilsen basmaya devam et.";
-  if (n === 110) return "Bir dakika. OED geldiyse hemen aç, pedleri çıplak göğse yapıştır.";
-  if (n % 220 === 0) return "İki dakika oldu. Yorulduysan yanındakiyle yer değiştir. OED geldiyse cihazın sesli talimatlarını izle.";
-  if (n % 30 === 0) return 'Otuz.';
+  if (n === 30) return t("Otuz. Eğitimliysen iki nefes ver, değilsen basmaya devam et.");
+  if (n === 110) return t("Bir dakika. OED geldiyse hemen aç, pedleri çıplak göğse yapıştır.");
+  if (n % 220 === 0) return t("İki dakika oldu. Yorulduysan yanındakiyle yer değiştir. OED geldiyse cihazın sesli talimatlarını izle.");
+  if (n % 30 === 0) return t("Otuz.");
   return null;
 }
 
@@ -290,7 +291,7 @@ function useCprMetronome() {
     runningRef.current = true;
     setRunning(true);
     nextRef.current = ctx.currentTime + 0.05;
-    if (voiceRef.current) speak('Göğsün ortasına iki elinle, güçlü ve hızlı bas. Sesin ritmine uy.');
+    if (voiceRef.current) speak(t("Göğsün ortasına iki elinle, güçlü ve hızlı bas. Sesin ritmine uy."));
 
     const schedule = () => {
       while (nextRef.current < ctx.currentTime + 0.12) {
@@ -373,13 +374,13 @@ export function EmergencyMode({
       <div className="mx-auto flex min-h-full max-w-[560px] flex-col gap-4 px-4 pb-8 pt-[max(16px,env(safe-area-inset-top))]">
         <div className="flex items-center justify-between">
           <h2 id="emergency-title" className="text-sm font-bold uppercase tracking-[0.12em] text-[#ff8a97]">
-            Acil durum
+            {t("Acil durum")}
           </h2>
           <button
             ref={closeRef}
             type="button"
             onClick={handleClose}
-            aria-label="Acil durum modunu kapat"
+            aria-label={t("Acil durum modunu kapat")}
             className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
           >
             <X className="h-5 w-5" />
@@ -391,22 +392,22 @@ export function EmergencyMode({
           className="flex items-center justify-center gap-3 rounded-[22px] bg-[#ff2e46] px-4 py-6 text-3xl font-extrabold shadow-[0_0_0_10px_rgba(255,46,70,0.15)]"
         >
           <Phone className="h-8 w-8" />
-          112'Yİ ARA
+          {t("112'Yİ ARA")}
         </a>
         <p className="text-center text-sm text-[#f3c3c8]">
-          Hoparlörü aç, operatörü dinle. Yanında biri varsa OED'yi getirmesini söyle.
+          {t("Hoparlörü aç, operatörü dinle. Yanında biri varsa OED'yi getirmesini söyle.")}
         </p>
 
         <div className="rounded-[18px] bg-white/[0.07] p-4" aria-live="polite">
           {nearest ? (
             <>
-              <p className="mb-1 text-xs font-bold uppercase tracking-[0.08em] text-[#ff8a97]">En yakın OED</p>
+              <p className="mb-1 text-xs font-bold uppercase tracking-[0.08em] text-[#ff8a97]">{t("En yakın OED")}</p>
               <p className="text-xl font-extrabold leading-tight">{nearest.name}</p>
               <p className="mb-3 mt-1 text-sm text-[#e8c9cc]">{nearest.address}</p>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="text-2xl font-extrabold">{formatDistance(nearest.distance!)}</span>
                 <span className="text-sm text-[#e8c9cc]">
-                  ~{Math.max(1, Math.ceil(nearest.distance! / WALK_MPS / 60))} dk yürüme
+                  ~{t('{m} dk yürüme', { m: Math.max(1, Math.ceil(nearest.distance! / WALK_MPS / 60)) })}
                 </span>
                 <a
                   href={`https://www.google.com/maps/dir/?api=1&destination=${nearest.lat},${nearest.lng}&travelmode=walking`}
@@ -414,32 +415,32 @@ export function EmergencyMode({
                   rel="noopener noreferrer"
                   className="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-3 font-extrabold text-[#140608]"
                 >
-                  <Navigation className="h-4 w-4" /> Yol tarifi
+                  <Navigation className="h-4 w-4" /> {t("Yol tarifi")}
                 </a>
               </div>
               {nearest.distance! > 1500 && (
                 <p className="mt-3 text-sm text-[#d9a9ae]">
-                  Kayıtlı cihaz uzak: OED'yi beklemeden kalp masajına başla, 112'ye yakındaki cihazı sor.
+                  {t("Kayıtlı cihaz uzak: OED'yi beklemeden kalp masajına başla, 112'ye yakındaki cihazı sor.")}
                 </p>
               )}
             </>
           ) : geolocationStatus === 'loading' ? (
             <p className="flex items-center gap-2 text-[#d9a9ae]">
-              <Loader2 className="h-4 w-4 animate-spin" /> Konumun alınıyor…
+              <Loader2 className="h-4 w-4 animate-spin" /> {t("Konumun alınıyor…")}
             </p>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
               <p className="text-[#d9a9ae]">
                 {geolocationStatus === 'denied'
-                  ? 'Konum izni verilmedi. En yakın OED için izin ver ya da 112\'ye sor.'
-                  : 'En yakın OED için konumuna ihtiyaç var.'}
+                  ? t("Konum izni verilmedi. En yakın OED için izin ver ya da 112'ye sor.")
+                  : t("En yakın OED için konumuna ihtiyaç var.")}
               </p>
               <button
                 type="button"
                 onClick={onRequestLocation}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-3 font-bold text-[#140608]"
               >
-                <MapPin className="h-4 w-4" /> Konumu dene
+                <MapPin className="h-4 w-4" /> {t("Konumu dene")}
               </button>
             </div>
           )}
@@ -463,12 +464,12 @@ export function EmergencyMode({
               aria-hidden="true"
             />
             <span className="px-6 text-center font-extrabold tracking-wide">
-              {running ? 'DURDUR' : 'KALP MASAJINI BAŞLAT'}
+              {running ? t("DURDUR") : t("KALP MASAJINI BAŞLAT")}
             </span>
           </button>
           <div className="text-center">
             <span className="block text-5xl font-extrabold tabular-nums leading-none">{count}</span>
-            <small className="text-[#e8c9cc]">bası · {BPM}/dk · göğsün ortası, 5–6 cm</small>
+            <small className="text-[#e8c9cc]">{t('bası · {bpm}/dk · göğsün ortası, 5–6 cm', { bpm: BPM })}</small>
           </div>
           <button
             type="button"
@@ -476,7 +477,7 @@ export function EmergencyMode({
             onClick={() => setVoice(!voice)}
             className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
           >
-            {voice ? '🔊 Sesli rehber açık' : '🔇 Sesli rehber kapalı'}
+            {voice ? t("🔊 Sesli rehber açık") : t("🔇 Sesli rehber kapalı")}
           </button>
         </div>
       </div>

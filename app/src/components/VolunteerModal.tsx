@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -230,11 +231,11 @@ export function VolunteerModal({
 
                 <div>
                   <h3 className="text-lg font-semibold text-[var(--text-primary)]">
-                    Gönüllü İlk Yardımcı Ol
+                    {t("Gönüllü İlk Yardımcı Ol")}
                   </h3>
 
                   <p className="text-xs text-[var(--text-muted)]">
-                    Hayat kurtarmak için gönüllü olun
+                    {t("Hayat kurtarmak için gönüllü olun")}
                   </p>
                 </div>
               </div>
@@ -259,7 +260,7 @@ export function VolunteerModal({
                     <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
                       <span className="flex items-center gap-1.5">
                         <User className="w-4 h-4 text-[var(--text-muted)]" />
-                        Ad Soyad
+                        {t("Ad Soyad")}
                       </span>
                     </label>
 
@@ -269,7 +270,7 @@ export function VolunteerModal({
                       onChange={(e) =>
                         setName(e.target.value)
                       }
-                      placeholder="Adınız ve soyadınız"
+                      placeholder={t("Adınız ve soyadınız")}
                       required
                       className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-red)] transition-all"
                     />
@@ -279,7 +280,7 @@ export function VolunteerModal({
                     <label className="block text-sm font-medium text-[var(--text-primary)] mb-1.5">
                       <span className="flex items-center gap-1.5">
                         <Phone className="w-4 h-4 text-[var(--text-muted)]" />
-                        Telefon Numarası
+                        {t("Telefon Numarası")}
                       </span>
                     </label>
 
@@ -300,7 +301,7 @@ export function VolunteerModal({
 
                     <div>
                       <p className="text-sm font-medium text-[var(--accent-red)]">
-                        Konumunuz
+                        {t("Konumunuz")}
                       </p>
 
                       <p className="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -310,7 +311,7 @@ export function VolunteerModal({
                             )}, ${userLocation.lng.toFixed(
                               4
                             )}`
-                          : 'Konum alınacak'}
+                          : t("Konum alınacak")}
                       </p>
                     </div>
                   </div>
@@ -322,7 +323,7 @@ export function VolunteerModal({
                       onChange={(e) => setCertified(e.target.checked)}
                       className="mt-0.5 w-4 h-4 accent-[var(--accent-red)]"
                     />
-                    <span>Geçerli bir ilk yardım sertifikam var.</span>
+                    <span>{t("Geçerli bir ilk yardım sertifikam var.")}</span>
                   </label>
 
                   <label className="flex items-start gap-3 text-sm text-[var(--text-secondary)] cursor-pointer">
@@ -334,9 +335,7 @@ export function VolunteerModal({
                       className="mt-0.5 w-4 h-4 accent-[var(--accent-red)]"
                     />
                     <span>
-                      Adımın, telefonumun ve site açıkken konumumun yalnızca yakındaki acil durumlarda bana haber vermek için
-                      işlenmesini kabul ediyorum (<a href="/gizlilik-politikasi" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--accent-red)] underline">gizlilik politikası</a>).
-                      Gönüllülük 112'nin yerini tutmaz.
+                      {t("Adımın, telefonumun ve site açıkken konumumun yalnızca yakındaki acil durumlarda bana haber vermek için işlenmesini kabul ediyorum (")}<a href="/gizlilik-politikasi" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--accent-red)] underline">{t("gizlilik politikası")}</a>{t("). Gönüllülük 112'nin yerini tutmaz.")}
                     </span>
                   </label>
 
@@ -346,10 +345,10 @@ export function VolunteerModal({
                     className="w-full py-3.5 rounded-xl bg-[var(--accent-red)] text-white font-semibold hover:bg-[var(--accent-red-hover)] disabled:opacity-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                   >
                     {loading && <Loader2 className="w-5 h-5 animate-spin" />}
-                    {loading ? 'Kaydediliyor…' : 'Gönüllü ol'}
+                    {loading ? t("Kaydediliyor…") : t("Gönüllü ol")}
                   </button>
                   <p className="text-xs text-center text-[var(--text-muted)]">
-                    Tarayıcı bildirim ve konum izni isteyecek; acil çağrıları alabilmek için ikisine de izin verin.
+                    {t("Tarayıcı bildirim ve konum izni isteyecek; acil çağrıları alabilmek için ikisine de izin verin.")}
                   </p>
                 </form>
               )}
@@ -431,13 +430,13 @@ export function VolunteerModal({
 
                   <div>
                     <h4 className="text-lg font-semibold text-[var(--text-primary)]">
-                      Kayıt başarılı! Teşekkürler, {name}.
+                      {t('Kayıt başarılı! Teşekkürler, {name}.', { name })}
                     </h4>
 
                     <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
                       Yakınınızda bir acil durum olduğunda bildirim alacaksınız.
                       Konumunuz yalnızca site açıkken güncellenir.
-                      {!pushOk && ' Bildirim izni verilmedi; almak için tarayıcı ayarlarından bu siteye bildirim izni verin.'}
+                      {!pushOk && t(" Bildirim izni verilmedi; almak için tarayıcı ayarlarından bu siteye bildirim izni verin.")}
                     </p>
                   </div>
 
@@ -445,7 +444,7 @@ export function VolunteerModal({
                     onClick={reset}
                     className="w-full py-3.5 rounded-xl bg-[var(--accent-red)] text-white font-semibold hover:bg-[var(--accent-red-hover)] disabled:opacity-50 active:scale-[0.98] transition-all"
                   >
-                    Tamam
+                    {t("Tamam")}
                   </button>
                 </div>
               )}
@@ -460,7 +459,7 @@ export function VolunteerModal({
 
                   <div>
                     <h4 className="text-lg font-semibold text-[var(--text-primary)]">
-                      Bir Hata Oluştu
+                      {t("Bir Hata Oluştu")}
                     </h4>
 
                     <p className="text-sm text-[var(--text-secondary)] mt-2">
@@ -476,14 +475,14 @@ export function VolunteerModal({
                       }
                       className="flex-1 py-3 rounded-xl bg-[var(--accent-red)] text-white font-medium hover:bg-[var(--accent-red-hover)] transition-all"
                     >
-                      Tekrar Dene
+                      {t("Tekrar Dene")}
                     </button>
 
                     <button
                       onClick={reset}
                       className="flex-1 py-3 rounded-xl border border-[var(--border)] text-[var(--text-muted)] font-medium hover:bg-[var(--border-subtle)] transition-all"
                     >
-                      Kapat
+                      {t("Kapat")}
                     </button>
                   </div>
                 </div>

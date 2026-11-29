@@ -1,3 +1,4 @@
+import { t, lang, setLang, LANGS, type Lang } from '@/i18n';
 import { useState, useEffect } from 'react';
 import {
   Phone,
@@ -111,36 +112,36 @@ export function HeaderBar() {
             type="button"
             onClick={() => goTo('/')}
             className="flex items-center gap-3 group"
-            aria-label="En Yakın OED ana sayfa"
+            aria-label={t("En Yakın OED ana sayfa")}
           >
             <img src="/icon.svg" alt="" width="40" height="40" className="w-10 h-10 flex-shrink-0 rounded-[12px]" />
 
             <div className="flex flex-col items-start leading-none">
               <span className="text-[17px] sm:text-[18px] font-bold tracking-tight text-[var(--text-primary)]">
-                En Yakın OED
+                {t("En Yakın OED")}
               </span>
 
               <span className="hidden sm:block mt-1 text-[10px] font-medium tracking-[0.16em] uppercase text-[var(--text-muted)]">
-                Türkiye OED Haritası
+                {t("Türkiye OED Haritası")}
               </span>
             </div>
           </button>
 
           {/* DESKTOP CENTER */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Ana menü">
+          <nav className="hidden lg:flex items-center gap-1" aria-label={t("Ana menü")}>
             {[
-              ['Harita', () => scrollToSection('oed-map')],
-              ['Ne yapmalı?', () => scrollToSection('tyd')],
-              ['Bilgi', () => scrollToSection('information')],
-              ['Gönüllü ol', () => (window.location.pathname === '/' ? scrollToSection('gonullu') : goTo('/#gonullu'))],
-              ['İlk yardım kursları', () => goTo('/ilk-yardim-kurslari')],
+              [t("Harita"), () => scrollToSection('oed-map')],
+              [t("Ne yapmalı?"), () => scrollToSection('tyd')],
+              [t("Bilgi"), () => scrollToSection('information')],
+              [t("Gönüllü ol"), () => (window.location.pathname === '/' ? scrollToSection('gonullu') : goTo('/#gonullu'))],
+              [t("İlk yardım kursları"), () => goTo('/ilk-yardim-kurslari')],
             ].map(([label, action]) => (
               <button
                 key={label as string}
                 type="button"
                 onClick={action as () => void}
                 className={`px-3 py-2 rounded-[10px] text-[15px] font-medium transition-colors ${
-                  label === 'İlk yardım kursları' && window.location.pathname.startsWith('/ilk-yardim-kurslari')
+                  label === t("İlk yardım kursları") && window.location.pathname.startsWith('/ilk-yardim-kurslari')
                     ? 'text-[var(--text-primary)] bg-[var(--bg-sunken)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
                 }`}
@@ -153,6 +154,22 @@ export function HeaderBar() {
           {/* RIGHT ACTIONS */}
           <div className="flex items-center gap-2">
 
+            {/* DİL */}
+            <label className="sr-only" htmlFor="lang-select">{t("Dil")}</label>
+            <select
+              id="lang-select"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+              className="h-10 rounded-xl border border-transparent bg-transparent px-1.5 text-sm font-bold text-[var(--text-secondary)] hover:border-[var(--border-subtle)] hover:bg-[var(--bg-sunken)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-red)]"
+              aria-label={t("Dil")}
+            >
+              {LANGS.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.short}
+                </option>
+              ))}
+            </select>
+
             {/* THEME */}
             <button
               type="button"
@@ -160,8 +177,8 @@ export function HeaderBar() {
               className="w-10 h-10 rounded-xl flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)] border border-transparent hover:border-[var(--border-subtle)] transition-all duration-200"
               aria-label={
                 theme === 'dark'
-                  ? 'Aydınlık mod'
-                  : 'Koyu mod'
+                  ? t("Aydınlık mod")
+                  : t("Koyu mod")
               }
             >
               {theme === 'dark' ? (
@@ -182,11 +199,11 @@ export function HeaderBar() {
               />
 
               <span className="hidden sm:inline">
-                112 Ara
+                {t("112 Ara")}
               </span>
 
               <span className="sm:hidden">
-                112
+                {t("112")}
               </span>
             </a>
 
@@ -203,8 +220,8 @@ export function HeaderBar() {
               }`}
               aria-label={
                 menuOpen
-                  ? 'Menüyü kapat'
-                  : 'Menüyü aç'
+                  ? t("Menüyü kapat")
+                  : t("Menüyü aç")
               }
               aria-expanded={menuOpen}
             >
@@ -282,11 +299,11 @@ export function HeaderBar() {
 
                     <div>
                       <div className="text-sm font-bold text-[var(--text-primary)]">
-                        En Yakın OED
+                        {t("En Yakın OED")}
                       </div>
 
                       <div className="text-[10px] text-[var(--text-muted)] mt-0.5">
-                        Menü
+                        {t("Menü")}
                       </div>
                     </div>
                   </div>
@@ -295,7 +312,7 @@ export function HeaderBar() {
                     type="button"
                     onClick={closeMenu}
                     className="w-9 h-9 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-primary)] transition-all"
-                    aria-label="Menüyü kapat"
+                    aria-label={t("Menüyü kapat")}
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -305,7 +322,7 @@ export function HeaderBar() {
                 <nav className="flex-1 px-4 py-5">
 
                   <div className="px-3 mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                    Navigasyon
+                    {t("Navigasyon")}
                   </div>
 
                   <div className="space-y-1">
@@ -315,8 +332,8 @@ export function HeaderBar() {
                       icon={
                         <Home className="w-[18px] h-[18px]" />
                       }
-                      title="Ana Sayfa"
-                      description="En Yakın OED ana sayfası"
+                      title={t("Ana Sayfa")}
+                      description={t("En Yakın OED ana sayfası")}
                       onClick={() => goTo('/')}
                     />
 
@@ -325,8 +342,8 @@ export function HeaderBar() {
                       icon={
                         <Map className="w-[18px] h-[18px]" />
                       }
-                      title="OED Haritası"
-                      description="Yakınınızdaki OED noktalarını keşfedin"
+                      title={t("OED Haritası")}
+                      description={t("Yakınınızdaki OED noktalarını keşfedin")}
                       onClick={() =>
                         scrollToSection('oed-map')
                       }
@@ -337,8 +354,8 @@ export function HeaderBar() {
                       icon={
                         <Activity className="w-[18px] h-[18px]" />
                       }
-                      title="Cihazlar"
-                      description="OED noktalarını listeleyin"
+                      title={t("Cihazlar")}
+                      description={t("OED noktalarını listeleyin")}
                       onClick={() =>
                         scrollToSection('nearby-oed')
                       }
@@ -349,8 +366,8 @@ export function HeaderBar() {
                       icon={
                         <BookOpen className="w-[18px] h-[18px]" />
                       }
-                      title="Bilgi"
-                      description="OED ve ilk yardım hakkında"
+                      title={t("Bilgi")}
+                      description={t("OED ve ilk yardım hakkında")}
                       onClick={() =>
                         scrollToSection('information')
                       }
@@ -361,8 +378,8 @@ export function HeaderBar() {
                       icon={
                         <GraduationCap className="w-[18px] h-[18px]" />
                       }
-                      title="İlk Yardım Kursları"
-                      description="İlk yardım eğitim merkezlerini keşfedin"
+                      title={t("İlk Yardım Kursları")}
+                      description={t("İlk yardım eğitim merkezlerini keşfedin")}
                       highlight
                       onClick={() =>
                         goTo('/ilk-yardim-kurslari')
@@ -374,15 +391,15 @@ export function HeaderBar() {
 
                   {/* YASAL */}
                   <div className="px-3 mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                    Yasal
+                    {t("Yasal")}
                   </div>
 
                   <MenuItem
                     icon={
                       <ShieldCheck className="w-[18px] h-[18px]" />
                     }
-                    title="Gizlilik Politikası"
-                    description="Veri ve gizlilik bilgilerimiz"
+                    title={t("Gizlilik Politikası")}
+                    description={t("Veri ve gizlilik bilgilerimiz")}
                     onClick={() =>
                       goTo('/gizlilik-politikasi')
                     }
@@ -403,12 +420,11 @@ export function HeaderBar() {
 
                       <div>
                         <div className="text-xs font-bold text-[var(--text-primary)]">
-                          Acil durumda
+                          {t("Acil durumda")}
                         </div>
 
                         <div className="text-[11px] leading-relaxed text-[var(--text-muted)] mt-1">
-                          Önce 112 Acil Çağrı
-                          Merkezi'ni arayın.
+                          {t("Önce 112 Acil Çağrı Merkezi'ni arayın.")}
                         </div>
 
                         <a
@@ -416,7 +432,7 @@ export function HeaderBar() {
                           onClick={closeMenu}
                           className="inline-flex items-center gap-1.5 mt-2 text-xs font-semibold text-[var(--accent-red)] hover:text-[var(--accent-red-hover)] transition-colors"
                         >
-                          112'yi Ara
+                          {t("112'yi Ara")}
                           <ChevronRight className="w-3.5 h-3.5" />
                         </a>
                       </div>
