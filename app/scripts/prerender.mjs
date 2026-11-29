@@ -215,5 +215,18 @@ writeFileSync(
     .map((p) => `  <url><loc>${SITE}${p}</loc><lastmod>${today}</lastmod><priority>${pri(p)}</priority></url>`)
     .join('\n')}\n</urlset>\n`
 );
-console.log(`prerender: ${urls.length} sayfa + sitemap.xml`);
+// ---- Yönetim paneli: ana ekrana "OED Panel" olarak eklensin (kendi manifest'i, kendi simgesi); aramada çıkmasın
+{
+  const h = tpl
+    .replace(/<title>[^<]*<\/title>/, '<title>OED Panel</title>')
+    .replace('<link rel="manifest" href="/manifest.json" />', '<link rel="manifest" href="/panel-manifest.json" />')
+    .replace(/<link rel="apple-touch-icon"[^>]*>/, '<link rel="apple-touch-icon" href="/panel-apple-touch.png" />')
+    .replace('<meta name="robots" content="index, follow, max-image-preview:large" />', '<meta name="robots" content="noindex, nofollow" />')
+    .replace('</head>', '<meta name="apple-mobile-web-app-title" content="OED Panel" />\n<meta name="apple-mobile-web-app-capable" content="yes" />\n</head>');
+  if (!h.includes('/panel-manifest.json')) throw new Error('panel manifest eklenemedi');
+  mkdirSync(join(dist, 'panel'), { recursive: true });
+  writeFileSync(join(dist, 'panel', 'index.html'), h);
+}
+
+console.log(`prerender: ${urls.length} sayfa + sitemap.xml + panel`);
 if (tooLong.length) console.warn(`uzun başlık/açıklama (${tooLong.length}):`, tooLong.slice(0, 10).join(', '));

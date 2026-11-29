@@ -229,3 +229,37 @@ export function hasSession(req: any): boolean {
     return false;
   }
 }
+
+/**
+ * Yönetim paneli bildirimleri: panelden "bu telefona bildirim gönder" diyen tüm cihazlara gider.
+ * Hata olsa bile asıl işlemi bozmaz (sessizce kaydeder).
+ */
+export async function notifyAdmins(n: { title: string; body: string; url?: string }) {
+  try {
+    const key = process.env.ONESIGNAL_REST_API_KEY || process.env.ONESIGNAL_API_KEY;
+    if (!key) return;
+    const rows = (await sb('admin_push_devices?select=subscription_id')) as { subscription_id: string }[];
+    const ids = rows.map((r) => r.subscription_id).filter(Boolean);
+    if (!ids.length) return;
+    const r = await fetch('https://api.onesignal.com/notifications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Key ${key}` },
+      body: JSON.stringify({
+        app_id: ONESIGNAL_APP_ID,
+        target_channel: 'push',
+        include_subscription_ids: ids,
+        headings: { tr: n.title, en: n.title },
+        contents: { tr: n.body, en: n.body },
+        url: `${SITE}${n.url || '/panel'}`,
+        ...NOTIFICATION_STYLE,
+      }),
+    });
+    const out: any = await r.json().catch(() => ({}));
+    const invalid: string[] = Array.isArray(out?.errors?.invalid_player_ids) ? out.errors.invalid_player_ids : [];
+    if (invalid.length) {
+      await sb(`admin_push_devices?subscription_id=in.(${invalid.map((x) => `"${x}"`).join(',')})`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).catch(() => {});
+    }
+  } catch (e: any) {
+    console.error('Yönetici bildirimi gönderilemedi:', e?.message);
+  }
+}

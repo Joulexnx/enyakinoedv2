@@ -1,5 +1,5 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
-import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
+import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OED_STATUSES = ['Beklemede', 'Onaylandı', 'Reddedildi'];
@@ -25,6 +25,33 @@ export default async function handler(req: any, res: any) {
 
     switch (b.action) {
       case 'me':
+        return res.status(200).json({ ok: true });
+
+      /* ---- Yönetici bildirimleri (bu cihaz) ---- */
+      case 'pushRegister': {
+        const id = String(b.subscriptionId || '');
+        if (!/^[0-9a-f-]{20,64}$/i.test(id)) return res.status(400).json({ error: 'Bildirim kimliği alınamadı.' });
+        await sb('admin_push_devices', {
+          method: 'POST',
+          headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: JSON.stringify({ subscription_id: id, label: String(b.label || '').slice(0, 80) || null }),
+        });
+        return res.status(200).json({ ok: true });
+      }
+      case 'pushStatus': {
+        const id = String(b.subscriptionId || '');
+        const rows = /^[0-9a-f-]{20,64}$/i.test(id) ? await sb(`admin_push_devices?select=subscription_id&subscription_id=eq.${id}`) : [];
+        const all = await sb('admin_push_devices?select=subscription_id');
+        return res.status(200).json({ registered: rows.length > 0, devices: all.length });
+      }
+      case 'pushUnregister': {
+        const id = String(b.subscriptionId || '');
+        if (!/^[0-9a-f-]{20,64}$/i.test(id)) return res.status(400).json({ error: 'Geçersiz kimlik.' });
+        await sb(`admin_push_devices?subscription_id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+        return res.status(200).json({ ok: true });
+      }
+      case 'pushTest':
+        await notifyAdmins({ title: 'Panel bildirimleri açık ✓', body: 'Acil çağrı, yeni gönüllü, OED önerisi ve kurs başvurusu geldiğinde buradan haber alacaksın.', url: '/panel' });
         return res.status(200).json({ ok: true });
 
       /* ---- OED önerileri (E-Tablo) ---- */

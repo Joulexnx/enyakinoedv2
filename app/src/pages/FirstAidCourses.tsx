@@ -1183,6 +1183,14 @@ function ListingApplicationModal({
         );
       }
 
+      // Yöneticiye "yeni başvuru" bildirimi (yönlendirmeden sonra da gitsin diye keepalive)
+      fetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'course', name: payload.centerName }),
+        keepalive: true,
+      }).catch(() => {});
+
       window.location.href = paymentUrl;
     } catch (submitError) {
       console.error(
