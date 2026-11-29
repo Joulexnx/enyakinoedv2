@@ -25,13 +25,13 @@ async function callApi(body: Record<string, unknown>) {
   return d;
 }
 
-function getPosition(): Promise<Pos | null> {
+function getPosition(timeout = 12000): Promise<Pos | null> {
   return new Promise((res) => {
     if (!navigator.geolocation) return res(null);
     navigator.geolocation.getCurrentPosition(
       (p) => res({ lat: p.coords.latitude, lng: p.coords.longitude }),
       () => res(null),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 }
+      { enableHighAccuracy: true, timeout, maximumAge: 60000 }
     );
   });
 }
@@ -81,7 +81,8 @@ export default function CallResponse({ callId }: { callId: string }) {
       setState('sending');
       setErr('');
       try {
-        const pos = me || (await getPosition());
+        // Yanıt gecikmesin: konum hazır değilse en fazla 4 sn beklenir, yoksa kayıtlı son konum kullanılır
+        const pos = me || (await getPosition(4000));
         if (pos && !me) setMe(pos);
         // Tahmini varış: önce rol bilinmediği için doğrudan mesafe; rol "oed" gelirse yeniden gönderilir
         const directEta = pos && incident ? minutes(dist(pos, incident)) : null;

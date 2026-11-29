@@ -21,6 +21,7 @@ import { useInView } from '@/hooks/useInView';
 import type { UserLocation, OEDLocation } from '@/types';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
 import { getStatusLabel, STATUS_HINT } from '@/lib/oed-status';
+import { oedPath } from '@/lib/oedLink';
 import L from 'leaflet';
 
 interface MapSectionProps {
@@ -830,6 +831,12 @@ export function MapSection({
                               Yol Tarifi Al
                               <ExternalLink className="w-3 h-3 opacity-70" />
                             </button>
+                            <a
+                              href={oedPath(oed)}
+                              className="mt-2 block text-center text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline"
+                            >
+                              Cihaz sayfası · paylaş · QR
+                            </a>
                           </div>
                         </div>
                       </Popup>

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { MapPin, Navigation, Loader2, GraduationCap, HeartPulse } from 'lucide-react';
-import type { GeolocationStatus, OEDLocation } from '@/types';
+import type { GeolocationStatus, OEDLocation, UserLocation } from '@/types';
+import { AddressSearch } from '@/components/AddressSearch';
 
 interface HeroSectionProps {
   onRequestLocation: () => void;
@@ -8,6 +9,8 @@ interface HeroSectionProps {
   /** Konum alındıysa mesafeye göre sıralı liste */
   oedLocations: OEDLocation[];
   geolocationStatus: GeolocationStatus;
+  userLocation: UserLocation | null;
+  onPickAddress: (lat: number, lng: number, label: string) => void;
 }
 
 const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
@@ -27,6 +30,8 @@ export function HeroSection({
   onOpenEmergency,
   oedLocations,
   geolocationStatus,
+  userLocation,
+  onPickAddress,
 }: HeroSectionProps) {
   const nearest = oedLocations[0]?.distance !== undefined ? oedLocations[0] : null;
   const cityCount = new Set(oedLocations.map((o) => cityOf(o.address)).filter(Boolean)).size;
@@ -103,7 +108,7 @@ export function HeroSection({
         >
           <div className="p-6 sm:p-7">
             <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              {nearest ? 'Sana en yakın OED' : 'En yakın OED'}
+              {nearest ? (userLocation?.label ? `${userLocation.label} için en yakın OED` : 'Sana en yakın OED') : 'En yakın OED'}
             </p>
 
             {nearest ? (
@@ -153,9 +158,12 @@ export function HeroSection({
                   ? 'Konum izni verilmedi. Tarayıcı ayarlarından izin verebilir ya da haritadan bakabilirsin.'
                   : geolocationStatus === 'loading'
                     ? 'Konumun alınıyor…'
-                    : 'Konumunu paylaş, sana en yakın cihazı ve yürüme süresini gösterelim.'}
+                    : 'Konumunu paylaş ya da bir adres yaz; en yakın cihazı ve yürüme süresini gösterelim.'}
               </p>
             )}
+            <div className="mt-4">
+              <AddressSearch onPick={onPickAddress} compact />
+            </div>
           </div>
 
           <dl className="grid grid-cols-3 border-t border-[var(--border-subtle)]">
