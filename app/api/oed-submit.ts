@@ -6,7 +6,11 @@ const MAX_PHOTO_B64 = 3_000_000; // ~2,2 MB (istemci zaten küçültüyor)
 export default async function handler(req: any, res: any) {
   if (!onlyPost(req, res)) return;
   const b = readBody(req);
-  const s = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
+  // E-Tablo formül enjeksiyonunu önle: =, +, -, @ ile başlayan metin formül olarak çalışmasın
+  const s = (v: unknown, n: number) => {
+    const t = String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+    return /^[=+\-@]/.test(t) ? `'${t}` : t;
+  };
 
   const name = s(b.name, 120);
   if (name.length < 3) return res.status(400).json({ error: 'Yer adını yazın.' });

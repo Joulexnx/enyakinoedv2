@@ -21,11 +21,16 @@ export default async function handler(req: any, res: any) {
 
   const hash = clientHash(req);
   try {
-    // Kötüye kullanım sınırları: aynı cihaz/ağ 10 dakikada 3, tüm sistem saatte 60 çağrı
+    // Kötüye kullanım sınırları: aynı cihaz/ağ 10 dk'da 3, aynı bölge 10 dk'da 4, tüm sistem saatte 200 çağrı
     if (!(await allow('emergency', hash, 3, 10))) {
       return res.status(429).json({ error: 'Kısa sürede çok fazla çağrı yapıldı. 112 ile iletişimde kalın.' });
     }
-    if (!(await allow('emergency-global', 'tum', 60, 60))) {
+    // Aynı ~500 m'lik bölgeden 10 dakikada en fazla 4 çağrı (farklı IP'lerle aynı yere taciz önlenir)
+    const area = `${Math.round(lat * 200)}_${Math.round(lng * 200)}`;
+    if (!(await allow('emergency-area', area, 4, 10))) {
+      return res.status(429).json({ error: 'Bu bölgedeki gönüllülere az önce haber verildi. 112 ile iletişimde kalın.' });
+    }
+    if (!(await allow('emergency-global', 'tum', 200, 60))) {
       return res.status(429).json({ error: 'Sistem şu an yoğun. 112 ile iletişimde kalın.' });
     }
 

@@ -60,7 +60,8 @@ export default async function handler(req: any, res: any) {
       if (!UUID.test(String(b.id)) || !UUID.test(String(b.token))) return res.status(400).json({ error: 'Geçersiz kayıt.' });
       if (!(await allow('test', hash, 3, 10))) return res.status(429).json({ error: 'Biraz bekleyip tekrar deneyin.' });
       const rows = await sb(`volunteers?select=player_id&id=eq.${b.id}&device_token=eq.${b.token}&limit=1`);
-      const playerId = rows?.[0]?.player_id;
+      if (!rows?.length) return res.status(403).json({ error: 'Kayıt doğrulanamadı.' });
+      const playerId = rows[0].player_id;
       if (!playerId) return res.status(400).json({ error: 'Bu cihazda bildirim izni yok. Tarayıcı ayarlarından izin verip sayfayı yenileyin.' });
       const key = (process.env.ONESIGNAL_REST_API_KEY || process.env.ONESIGNAL_API_KEY);
       if (!key) return res.status(500).json({ error: 'Bildirim servisi yapılandırılmamış.' });
