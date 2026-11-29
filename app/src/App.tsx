@@ -20,6 +20,8 @@ import CourseCenterManagement from '@/pages/CourseCenterManagement';
 import AdminPanel from '@/pages/AdminPanel';
 import CallResponse from '@/pages/CallResponse';
 import OedPage from '@/pages/OedPage';
+import CityPage from './pages/CityPage';
+import { FaqSection } from '@/sections/FaqSection';
 
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { EmergencyMode } from '@/components/EmergencyMode';
@@ -88,6 +90,8 @@ function HomePage() {
         <TYDGuide onOpenEmergency={() => setEmergencyOpen(true)} />
 
         <VolunteerSection userLocation={userLocation} />
+
+        <FaqSection />
       </main>
 
       <Footer />
@@ -111,6 +115,7 @@ export default function App() {
 
   const callMatch = path.match(/^\/cagri\/([0-9a-f-]{36})$/i);
   const oedMatch = path.match(/^\/oed\/([^/]+)$/);
+  const cityMatch = path.match(/^\/oed-noktalari(?:\/([a-z0-9-]+))?$/);
 
   const isManagementPage =
     path === '/kurs-merkezi-yonetim' || path === '/panel' || Boolean(callMatch);
@@ -132,6 +137,9 @@ export default function App() {
 
       ) : oedMatch ? (
         <OedPage slug={oedMatch[1]} />
+
+      ) : cityMatch ? (
+        <CityPage city={cityMatch[1]} />
 
       ) : isManagementPage ? (
         <CourseCenterManagement />

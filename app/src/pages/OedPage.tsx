@@ -7,7 +7,8 @@ import { Navigation, Share2, Printer, Clock3, MapPin, AlertTriangle, Loader2, Co
 import { OED_LOCATIONS } from '@/data/oed-locations';
 import { HeaderBar } from '@/sections/HeaderBar';
 import type { OEDLocation } from '@/types';
-import { oedUrl } from '@/lib/oedLink';
+import { oedUrl, oedPath } from '@/lib/oedLink';
+import { cityOf, citySlug } from '@/lib/cities';
 
 const pin = L.divIcon({
   className: '',
@@ -41,6 +42,15 @@ export default function OedPage({ slug }: { slug: string }) {
   }, [slug]);
 
   const url = useMemo(() => (oed ? oedUrl(oed) : ''), [oed]);
+  const nearby = useMemo(() => {
+    if (!oed) return [];
+    const R = 6371000, rad = Math.PI / 180;
+    return OED_LOCATIONS.filter((o) => o.id !== oed.id)
+      .map((o) => ({ o, d: R * Math.hypot((o.lng - oed.lng) * rad * Math.cos(((o.lat + oed.lat) / 2) * rad), (o.lat - oed.lat) * rad) }))
+      .filter((x) => x.d < 30000)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 6);
+  }, [oed]);
 
   useEffect(() => {
     if (!oed) return;
@@ -82,6 +92,13 @@ export default function OedPage({ slug }: { slug: string }) {
         <>
           {/* Ekran görünümü */}
           <main className="mx-auto max-w-[900px] px-4 sm:px-6 pt-[104px] sm:pt-[120px] pb-16 print:hidden">
+            {oed.id > 0 && (
+              <nav className="mb-3 text-sm text-[var(--text-muted)]" aria-label={t("Konum")}>
+                <a href="/" className="hover:underline">{t("Ana Sayfa")}</a><span className="mx-1.5">/</span>
+                <a href="/oed-noktalari" className="hover:underline">{t("OED noktaları")}</a><span className="mx-1.5">/</span>
+                <a href={`/oed-noktalari/${citySlug(cityOf(oed))}`} className="hover:underline">{cityOf(oed)}</a>
+              </nav>
+            )}
             <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">{t("Otomatik eksternal defibrilatör")}</p>
             <h1 className="mt-2 text-[2rem] sm:text-[2.6rem] font-extrabold leading-tight tracking-[-0.02em]">{oed.name}</h1>
             <p className="mt-2 flex items-start gap-2 text-[var(--text-muted)]"><MapPin className="mt-1 h-4 w-4 flex-shrink-0" /> {oed.address}</p>
@@ -118,6 +135,22 @@ export default function OedPage({ slug }: { slug: string }) {
             <p className="mt-6 rounded-2xl bg-[var(--accent-red-light)] px-5 py-4 text-sm font-semibold text-[var(--accent-red)]">
               {t("Biri yere yığıldıysa önce 112'yi arayın, sonra kalp masajına başlayın. OED'yi açınca sesli talimatları izleyin.")}
             </p>
+
+            {nearby.length > 0 && (
+              <section className="mt-8">
+                <h2 className="text-xl font-extrabold">{t("Yakındaki diğer OED'ler")}</h2>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {nearby.map(({ o, d }) => (
+                    <li key={o.id}>
+                      <a href={oedPath(o)} className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-3 hover:border-[var(--accent-red)]">
+                        <span className="min-w-0"><span className="block truncate font-semibold">{o.name}</span><span className="block truncate text-xs text-[var(--text-muted)]">{o.address}</span></span>
+                        <span className="flex-shrink-0 text-sm font-bold text-[var(--accent-red)]">{d < 1000 ? `${Math.round(d)} m` : `${(d / 1000).toFixed(1)} km`}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </main>
 
           {/* Yazdırılabilir afiş (A4) */}

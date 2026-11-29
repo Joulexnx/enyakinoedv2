@@ -3,3 +3,5 @@ Allow: /
 Disallow: /panel
 Disallow: /kurs-merkezi-yonetim
 Disallow: /api/
+
+Sitemap: https://www.enyakinoed.com.tr/sitemap.xml
