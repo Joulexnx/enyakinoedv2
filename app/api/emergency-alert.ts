@@ -56,6 +56,14 @@ export default async function handler(req: any, res: any) {
     let onesignalId: string | null = null;
     let error: string | null = null;
 
+    // Çağrı önce kaydedilir: kimliği bildirimdeki "Geliyorum" sayfasına, gizli anahtarı arayanın canlı durum ekranına gider
+    const [call] = await sb('emergency_calls?select=id,caller_token', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({ lat, lng, client_hash: hash, radius_m: radius, notified_count: 0 }),
+    });
+    const callUrl = `https://www.enyakinoed.com.tr/cagri/${call.id}`;
+
     if (targets.length) {
       const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
       const r = await fetch('https://api.onesignal.com/notifications', {
@@ -67,17 +75,20 @@ export default async function handler(req: any, res: any) {
           include_subscription_ids: targets.map((t) => t.id),
           headings: { tr: '🚨 Yakınında acil durum', en: '🚨 Emergency near you' },
           contents: {
-            tr: `Yaklaşık ${radius >= 1000 ? radius / 1000 + ' km' : radius + ' m'} içinde kalp masajı / OED yardımı gerekiyor. Konuma gitmek için dokun.`,
-            en: 'CPR / AED help is needed near you. Tap for directions.',
+            tr: `Yaklaşık ${radius >= 1000 ? radius / 1000 + ' km' : radius + ' m'} içinde kalp masajı / OED yardımı gerekiyor. Gelebiliyorsan "Geliyorum"a dokun.`,
+            en: "CPR / AED help is needed near you. Tap \"I'm coming\" if you can help.",
           },
-          url: mapsUrl,
+          url: callUrl,
           ...NOTIFICATION_STYLE,
           chrome_web_image: NOTIFICATION_BANNER,
           big_picture: NOTIFICATION_BANNER,
-          web_buttons: [{ id: 'yol', text: '🧭 Yol tarifi al', url: mapsUrl }],
-          buttons: [{ id: 'yol', text: 'Yol tarifi al' }],
+          web_buttons: [
+            { id: 'geliyorum', text: '✋ Geliyorum', url: `${callUrl}?yanit=geliyorum` },
+            { id: 'yol', text: '🧭 Yol tarifi', url: mapsUrl },
+          ],
+          buttons: [{ id: 'geliyorum', text: 'Geliyorum' }, { id: 'yol', text: 'Yol tarifi' }],
           require_interaction: true,
-          data: { latitude: lat, longitude: lng, type: 'emergency' },
+          data: { latitude: lat, longitude: lng, type: 'emergency', callId: call.id, url: callUrl },
           priority: 10,
           ttl: 900,
         }),
@@ -102,20 +113,17 @@ export default async function handler(req: any, res: any) {
       }
     }
 
-    await sb('emergency_calls', {
-      method: 'POST',
+    await sb(`emergency_calls?id=eq.${call.id}`, {
+      method: 'PATCH',
       headers: { Prefer: 'return=minimal' },
-      body: JSON.stringify({
-        lat, lng, client_hash: hash, radius_m: radius,
-        notified_count: error ? 0 : targets.length, onesignal_id: onesignalId, error,
-      }),
+      body: JSON.stringify({ radius_m: radius, notified_count: error ? 0 : targets.length, onesignal_id: onesignalId, error }),
     });
 
     if (error) {
       console.error('OneSignal hatası:', error);
       return res.status(502).json({ error: 'Bildirim gönderilemedi. 112 ile iletişimde kalın.' });
     }
-    return res.status(200).json({ notified: targets.length, radius });
+    return res.status(200).json({ notified: targets.length, radius, callId: call.id, callerToken: call.caller_token });
   } catch (e: any) {
     console.error('emergency-alert hatası:', e?.message);
     return res.status(500).json({ error: 'Gönüllüler şu anda çağrılamıyor. 112 ile iletişimde kalın.' });

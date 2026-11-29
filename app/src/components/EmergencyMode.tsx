@@ -17,12 +17,82 @@ type CallState =
   | { s: 'idle' }
   | { s: 'confirm' }
   | { s: 'sending' }
-  | { s: 'done'; notified: number; radius: number }
+  | { s: 'done'; notified: number; radius: number; callId?: string; callerToken?: string }
   | { s: 'error'; message: string };
 
 /** Yakındaki gönüllüleri çağırma kutusu. Gönüllülerin kim/nerede olduğu asla gösterilmez. */
+type Responder = { role: 'direct' | 'oed' | null; status: 'coming' | 'arrived'; etaMin: number | null };
+
+const ACTIVE_CALL_KEY = 'oed_active_call';
+function loadActiveCall(): CallState | null {
+  try {
+    const v = JSON.parse(sessionStorage.getItem(ACTIVE_CALL_KEY) || 'null');
+    // 2 saatten eski çağrı yeniden gösterilmez
+    return v && Date.now() - v.at < 2 * 3600_000 ? { s: 'done', notified: v.notified, radius: v.radius, callId: v.callId, callerToken: v.callerToken } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Çağrıdan sonra: kaç gönüllü yolda, görevleri ve tahmini varışları (5 sn'de bir yenilenir). */
+function LiveResponders({ callId, callerToken }: { callId: string; callerToken: string }) {
+  const [list, setList] = useState<Responder[] | null>(null);
+  const [declined, setDeclined] = useState(0);
+  useEffect(() => {
+    let stop = false;
+    let timer: number;
+    const tick = async () => {
+      try {
+        const r = await fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'status', id: callId, callerToken }) });
+        const d = await r.json();
+        if (!stop && r.ok) {
+          setList(d.responders || []);
+          setDeclined(d.declined || 0);
+          if (!d.open) return;
+        }
+      } catch {
+        /* ağ hatası: bir sonraki denemede */
+      }
+      if (!stop) timer = window.setTimeout(tick, 5000);
+    };
+    tick();
+    return () => {
+      stop = true;
+      window.clearTimeout(timer);
+    };
+  }, [callId, callerToken]);
+
+  if (!list) return <p className="mt-3 flex items-center gap-2 text-sm text-[#e8c9cc]"><Loader2 className="h-4 w-4 animate-spin" /> Yanıtlar bekleniyor…</p>;
+  const coming = list.filter((r) => r.status === 'coming').length;
+  const arrived = list.filter((r) => r.status === 'arrived').length;
+  const oedComing = list.some((r) => r.role === 'oed');
+  return (
+    <div className="mt-3 space-y-2">
+      <p className="text-lg font-extrabold">
+        {list.length === 0 ? 'Henüz yanıt yok…' : `${coming} gönüllü yolda${arrived ? `, ${arrived} vardı` : ''}`}
+      </p>
+      {list.map((r, i) => (
+        <div key={i} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.08] px-3 py-2.5 text-sm">
+          <span className="font-semibold">
+            {i + 1}. gönüllü · {r.role === 'oed' ? '⚡ OED getiriyor' : '🏃 olay yerine geliyor'}
+          </span>
+          <span className="whitespace-nowrap font-bold">
+            {r.status === 'arrived' ? '✓ vardı' : r.etaMin != null ? `~${Math.max(1, r.etaMin)} dk` : 'yolda'}
+          </span>
+        </div>
+      ))}
+      {!oedComing && (
+        <p className="text-sm text-[#e8c9cc]">
+          OED getiren gönüllü yok: etraftakilerden birini en yakın OED'yi getirmeye gönder.
+        </p>
+      )}
+      {declined > 0 && <p className="text-xs text-[#d9a9ae]">{declined} gönüllü gelemeyeceğini bildirdi.</p>}
+    </div>
+  );
+}
+
 function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: UserLocation | null; onRequestLocation: () => void }) {
-  const [state, setState] = useState<CallState>({ s: 'idle' });
+  const [state, setState] = useState<CallState>(() => loadActiveCall() || { s: 'idle' });
 
   const send = async () => {
     if (!userLocation) {
@@ -39,7 +109,13 @@ function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: Use
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(data?.error || `Gönüllüler çağrılamadı (sunucu kodu ${r.status}). 112 ile iletişimde kal.`);
-      setState({ s: 'done', notified: data.notified ?? 0, radius: data.radius ?? 0 });
+      const done: CallState = { s: 'done', notified: data.notified ?? 0, radius: data.radius ?? 0, callId: data.callId, callerToken: data.callerToken };
+      setState(done);
+      try {
+        sessionStorage.setItem(ACTIVE_CALL_KEY, JSON.stringify({ ...done, at: Date.now() }));
+      } catch {
+        /* gizli sekme */
+      }
     } catch (e) {
       setState({ s: 'error', message: e instanceof Error ? e.message : 'Gönüllüler çağrılamadı.' });
     }
@@ -78,11 +154,28 @@ function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: Use
         </p>
       )}
       {state.s === 'done' && (
-        <p className="font-semibold">
-          {state.notified > 0
-            ? `✓ ${state.notified} gönüllüye bildirim gönderildi (yaklaşık ${state.radius >= 1000 ? state.radius / 1000 + ' km' : state.radius + ' m'} içinde). Kalp masajına devam et.`
-            : 'Yakınında şu an kayıtlı gönüllü yok. 112 ile iletişimde kal ve kalp masajına devam et.'}
-        </p>
+        <div>
+          <p className="font-semibold">
+            {state.notified > 0
+              ? `✓ ${state.notified} gönüllüye bildirim gönderildi (yaklaşık ${state.radius >= 1000 ? state.radius / 1000 + ' km' : state.radius + ' m'} içinde). Kalp masajına devam et.`
+              : 'Yakınında şu an kayıtlı gönüllü yok. 112 ile iletişimde kal ve kalp masajına devam et.'}
+          </p>
+          {state.notified > 0 && state.callId && state.callerToken && <LiveResponders callId={state.callId} callerToken={state.callerToken} />}
+          {state.callId && state.callerToken && (
+            <button
+              type="button"
+              onClick={async () => {
+                if (!window.confirm('Çağrıyı bitirmek istiyor musun? Gönüllüler artık yanıt veremez.')) return;
+                await fetch('/api/call', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'close', id: state.callId, callerToken: state.callerToken }) }).catch(() => {});
+                try { sessionStorage.removeItem(ACTIVE_CALL_KEY); } catch { /* yok say */ }
+                setState({ s: 'idle' });
+              }}
+              className="mt-3 text-sm font-bold text-[#e8c9cc] underline"
+            >
+              Çağrıyı bitir (yardım geldi)
+            </button>
+          )}
+        </div>
       )}
       {state.s === 'error' && (
         <div>
@@ -108,8 +201,52 @@ function formatDistance(m: number) {
  * Kalp masajı ritim sayacı: Web Audio ile ileriye dönük zamanlama yapar,
  * böylece sekme yavaşlasa bile tıklar kaymaz. Ekranı açık tutmaya çalışır.
  */
+/** Sesli kalp masajı rehberi (tarayıcının Türkçe sesiyle). */
+function speak(text: string) {
+  try {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'tr-TR';
+    u.rate = 1.05;
+    const tr = synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith('tr'));
+    if (tr) u.voice = tr;
+    synth.speak(u);
+  } catch {
+    /* ses desteklenmiyor */
+  }
+}
+
+/** Kaçıncı basıda ne söyleneceği. ~110/dk: 110 bası ≈ 1 dk, 220 ≈ 2 dk. */
+function voiceLine(n: number): string | null {
+  if (n === 30) return "Otuz. Eğitimliysen iki nefes ver, değilsen basmaya devam et.";
+  if (n === 110) return "Bir dakika. OED geldiyse hemen aç, pedleri çıplak göğse yapıştır.";
+  if (n % 220 === 0) return "İki dakika oldu. Yorulduysan yanındakiyle yer değiştir. OED geldiyse cihazın sesli talimatlarını izle.";
+  if (n % 30 === 0) return 'Otuz.';
+  return null;
+}
+
 function useCprMetronome() {
   const [running, setRunning] = useState(false);
+  const [voice, setVoiceState] = useState(() => {
+    try {
+      return localStorage.getItem('cpr_voice') !== 'off';
+    } catch {
+      return true;
+    }
+  });
+  const voiceRef = useRef(voice);
+  const setVoice = (v: boolean) => {
+    voiceRef.current = v;
+    setVoiceState(v);
+    if (!v) window.speechSynthesis?.cancel();
+    try {
+      localStorage.setItem('cpr_voice', v ? 'on' : 'off');
+    } catch {
+      /* yok say */
+    }
+  };
   const [count, setCount] = useState(0);
   const [beat, setBeat] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -135,6 +272,7 @@ function useCprMetronome() {
   const stop = useCallback(() => {
     runningRef.current = false;
     setRunning(false);
+    window.speechSynthesis?.cancel();
     if (timerRef.current) window.clearInterval(timerRef.current);
     timerRef.current = null;
     wakeRef.current?.release().catch(() => {});
@@ -152,6 +290,7 @@ function useCprMetronome() {
     runningRef.current = true;
     setRunning(true);
     nextRef.current = ctx.currentTime + 0.05;
+    if (voiceRef.current) speak('Göğsün ortasına iki elinle, güçlü ve hızlı bas. Sesin ritmine uy.');
 
     const schedule = () => {
       while (nextRef.current < ctx.currentTime + 0.12) {
@@ -164,6 +303,8 @@ function useCprMetronome() {
           setBeat(true);
           window.setTimeout(() => setBeat(false), 110);
           navigator.vibrate?.(35);
+          const line = voiceRef.current ? voiceLine(n) : null;
+          if (line) speak(line);
         }, delay);
         nextRef.current += INTERVAL;
       }
@@ -180,7 +321,7 @@ function useCprMetronome() {
 
   useEffect(() => stop, [stop]);
 
-  return { running, count, beat, start, stop };
+  return { running, count, beat, start, stop, voice, setVoice };
 }
 
 export function EmergencyMode({
@@ -191,7 +332,7 @@ export function EmergencyMode({
   onRequestLocation,
   userLocation,
 }: EmergencyModeProps) {
-  const { running, count, beat, start, stop } = useCprMetronome();
+  const { running, count, beat, start, stop, voice, setVoice } = useCprMetronome();
   const closeRef = useRef<HTMLButtonElement>(null);
   const nearest = oedLocations[0]?.distance !== undefined ? oedLocations[0] : null;
 
@@ -329,6 +470,14 @@ export function EmergencyMode({
             <span className="block text-5xl font-extrabold tabular-nums leading-none">{count}</span>
             <small className="text-[#e8c9cc]">bası · {BPM}/dk · göğsün ortası, 5–6 cm</small>
           </div>
+          <button
+            type="button"
+            aria-pressed={voice}
+            onClick={() => setVoice(!voice)}
+            className="rounded-full bg-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/20"
+          >
+            {voice ? '🔊 Sesli rehber açık' : '🔇 Sesli rehber kapalı'}
+          </button>
         </div>
       </div>
     </div>,
