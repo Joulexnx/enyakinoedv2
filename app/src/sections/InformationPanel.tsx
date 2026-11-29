@@ -173,13 +173,14 @@ export function InformationPanel() {
       className="py-12 sm:py-16 bg-[var(--bg-primary)] px-4 sm:px-6 scroll-mt-24"
     >
       <div className="max-w-[1200px] mx-auto">
-        <div className="text-center mb-8">
-          <h2 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
-            Bilgi Merkezi
+        <div className="mb-8">
+          <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">Bilgi merkezi</p>
+          <h2 className="text-2xl sm:text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
+            OED hakkında bilmeniz gerekenler
           </h2>
 
-          <p className="text-sm text-[var(--text-secondary)] mt-1">
-            OED hakkında bilmeniz gerekenler
+          <p className="text-sm sm:text-base text-[var(--text-muted)] mt-1.5">
+            Cihazı tanıyın, ilk adımları bilin, acil anda sakin kalın.
           </p>
         </div>
 

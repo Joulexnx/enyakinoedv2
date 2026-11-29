@@ -1,6 +1,4 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Activity } from 'lucide-react';
+import { Play } from 'lucide-react';
 
 const tydSteps = [
   {
@@ -61,100 +59,62 @@ const tydSteps = [
   },
 ];
 
-export function TYDGuide() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [openStep, setOpenStep] = useState<number | null>(null);
+interface TYDGuideProps {
+  onOpenEmergency: () => void;
+}
 
+export function TYDGuide({ onOpenEmergency }: TYDGuideProps) {
   return (
-    <section className="py-12 sm:py-16 bg-[var(--bg-card)] px-4 sm:px-6 border-y border-[var(--border-subtle)]">
+    <section id="tyd" className="scroll-mt-20 py-12 sm:py-16 px-4 sm:px-6">
       <div className="max-w-[1200px] mx-auto">
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center justify-between p-5 rounded-2xl bg-[var(--bg-primary)] shadow-md hover:shadow-lg transition-all"
-        >
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-full bg-[var(--accent-red-light)] flex items-center justify-center">
-              <Activity className="w-6 h-6 text-[var(--accent-red)]" />
-            </div>
-            <div className="text-left">
-              <h2 className="text-lg sm:text-xl font-semibold text-[var(--text-primary)]">
-                Temel Yaşam Desteği (TYD) Rehberi
-              </h2>
-              <p className="text-sm text-[var(--text-secondary)] mt-0.5">
-                Acil durumda yapmanız gereken 8 adım
-              </p>
-            </div>
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">
+              Temel Yaşam Desteği (TYD)
+            </p>
+            <h2 className="text-2xl sm:text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
+              Biri yere yığıldığında: 8 adım
+            </h2>
           </div>
-          {isOpen ? (
-            <ChevronUp className="w-6 h-6 text-[var(--text-muted)] flex-shrink-0" />
-          ) : (
-            <ChevronDown className="w-6 h-6 text-[var(--text-muted)] flex-shrink-0" />
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={onOpenEmergency}
+            className="min-h-12 inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 font-semibold text-[var(--bg-primary)] hover:opacity-90"
+          >
+            <Play className="h-4 w-4" /> Masaj ritim sayacını aç
+          </button>
+        </div>
 
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
-              className="overflow-hidden"
+        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {tydSteps.map((item) => (
+            <li
+              key={item.step}
+              className="relative rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 pl-[68px]"
             >
-              <div className="mt-4 space-y-3">
-                {tydSteps.map((item) => (
-                  <div key={item.step} className="rounded-xl border border-[var(--border)] overflow-hidden">
-                    <button
-                      onClick={() => setOpenStep(openStep === item.step ? null : item.step)}
-                      className="w-full flex items-center gap-4 p-4 hover:bg-[var(--bg-primary)] transition-colors"
-                    >
-                      <span className={`w-8 h-8 rounded-full ${item.color} flex items-center justify-center text-sm font-bold flex-shrink-0`}>
-                        {item.step}
-                      </span>
-                      <div className="flex-1 text-left">
-                        <h3 className="text-sm font-semibold text-[var(--text-primary)]">{item.title}</h3>
-                      </div>
-                      {item.duration && (
-                        <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--accent-blue-light)] text-[var(--accent-blue)] flex-shrink-0">
-                          {item.duration}
-                        </span>
-                      )}
-                      {openStep === item.step ? (
-                        <ChevronUp className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" />
-                      )}
-                    </button>
+              <span
+                className={`absolute left-5 top-5 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold ${item.color}`}
+                aria-hidden="true"
+              >
+                {item.step}
+              </span>
+              <h3 className="text-[1.02rem] font-bold leading-snug text-[var(--text-primary)]">
+                <span className="sr-only">{item.step}. adım: </span>
+                {item.title}
+              </h3>
+              {item.duration && (
+                <span className="mt-1.5 inline-block rounded-full bg-[var(--bg-sunken)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+                  {item.duration}
+                </span>
+              )}
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{item.description}</p>
+            </li>
+          ))}
+        </ol>
 
-                    <AnimatePresence>
-                      {openStep === item.step && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="px-4 pb-4 pl-16">
-                            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                              {item.description}
-                            </p>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                ))}
-
-                <div className="p-4 rounded-xl bg-[var(--accent-red-light)]">
-                  <p className="text-sm font-medium text-[var(--accent-red)]">
-                    Unutmayın: 30 baskı + 2 nefes döngüsünü profesyonel yardım gelene kadar sürdürün!
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <p className="mt-4 rounded-2xl bg-[var(--accent-red-light)] px-5 py-4 text-sm font-semibold text-[var(--accent-red)]">
+          Unutmayın: 30 bası + 2 nefes döngüsünü profesyonel yardım gelene kadar sürdürün. Nefes vermekten çekiniyorsanız
+          yalnızca kalp masajı yapmak da hayat kurtarır.
+        </p>
       </div>
     </section>
   );

@@ -46,11 +46,12 @@ export function NearbyOEDList({
             ],
           }}
         >
-          <h2 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
+          <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">Liste</p>
+          <h2 className="text-2xl sm:text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
             Yakınımdaki OED'ler
           </h2>
 
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-1">
+          <p className="text-sm sm:text-base text-[var(--text-muted)] mt-1.5">
             Size en yakın cihazlar sıralı olarak listeleniyor
           </p>
         </motion.div>
