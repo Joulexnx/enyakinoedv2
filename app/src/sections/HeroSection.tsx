@@ -12,6 +12,8 @@ interface HeroSectionProps {
   geolocationStatus: GeolocationStatus;
   userLocation: UserLocation | null;
   onPickAddress: (lat: number, lng: number, label: string) => void;
+  /** Şehir sayfası: başlıkta şehir adı */
+  city?: string;
 }
 
 const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
@@ -33,6 +35,7 @@ export function HeroSection({
   geolocationStatus,
   userLocation,
   onPickAddress,
+  city,
 }: HeroSectionProps) {
   const nearest = oedLocations[0]?.distance !== undefined ? oedLocations[0] : null;
   const cityCount = new Set(oedLocations.map((o) => cityOf(o.address)).filter(Boolean)).size;
@@ -50,7 +53,7 @@ export function HeroSection({
           </p>
 
           <h1 className="text-[2.1rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.08] tracking-[-0.02em] text-[var(--text-primary)]">
-            {t("Birisi yere yığıldıysa")}
+            {city ? `${city} ${t("OED noktaları")}` : t("Birisi yere yığıldıysa")}
             <br />
             <span className="text-[var(--accent-red)]">{t("önce 112, sonra OED.")}</span>
           </h1>

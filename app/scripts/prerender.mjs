@@ -16,6 +16,7 @@ await build({
     contents: `export { OED_LOCATIONS } from './src/data/oed-locations';
 export { FAQ } from './src/data/faq';
 export { oedSlug } from './src/lib/oedLink';
+export { cityGroups } from './src/lib/cities';
 `,
     resolveDir: root,
     loader: 'ts',
@@ -27,7 +28,7 @@ export { oedSlug } from './src/lib/oedLink';
   alias: { '@': join(root, 'src') },
   logLevel: 'error',
 });
-const { OED_LOCATIONS, FAQ, oedSlug } = await import(pathToFileURL(tmp).href + `?t=${Date.now()}`);
+const { OED_LOCATIONS, FAQ, oedSlug, cityGroups } = await import(pathToFileURL(tmp).href + `?t=${Date.now()}`);
 rmSync(tmp);
 
 const tpl = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -61,17 +62,16 @@ const crumbs = (items) => ({
   itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),
 });
 const total = OED_LOCATIONS.length;
+const groups = cityGroups(OED_LOCATIONS);
+const cityLinks = groups.map((g) => `<a href="/oed-noktalari/${g.slug}">${esc(g.name)} OED noktaları</a>`).join(' · ');
 const urls = [];
 
 // ---- Ana sayfa
 const faqHtml = FAQ.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('');
-urls.push(page({
-  path: '/',
-  title: 'En Yakın OED – En Yakın Şok Cihazı (Defibrilatör) Haritası',
-  description: "Ani kalp durmasında en yakın OED'yi (AED / şok cihazı) saniyeler içinde bulun. Türkiye geneli harita, 112 ve sesli kalp masajı rehberi. Ücretsiz.",
-  body: `<h1>Birisi yere yığıldıysa önce 112, sonra en yakın OED</h1>
-<p>En Yakın OED, ani kalp durmasında size en yakın <strong>otomatik eksternal defibrilatörü (OED, AED, şok cihazı)</strong> saniyeler içinde bulan ücretsiz bir web uygulamasıdır. Türkiye genelinde ${total} kayıtlı noktayı haritada gösterir, yürüme süresini hesaplar ve tek dokunuşla yol tarifi verir. Uygulama indirmeden tarayıcıdan çalışır; Türkçe, İngilizce ve Arapça kullanılabilir.</p>
+const homeBody = (g) => `<h1>${g ? `${esc(g.name)} OED noktaları – önce 112, sonra OED` : 'Birisi yere yığıldıysa önce 112, sonra en yakın OED'}</h1>
+<p>En Yakın OED, ani kalp durmasında size en yakın <strong>otomatik eksternal defibrilatörü (OED, AED, şok cihazı)</strong> saniyeler içinde bulan ücretsiz bir web uygulamasıdır. ${g ? `${esc(g.name)} genelinde ${g.oeds.length}, Türkiye genelinde ${total} kayıtlı noktayı` : `Türkiye genelinde ${total} kayıtlı noktayı`} haritada gösterir, yürüme süresini hesaplar ve tek dokunuşla yol tarifi verir. Uygulama indirmeden tarayıcıdan çalışır; Türkçe, İngilizce ve Arapça kullanılabilir.</p>
 <p><a href="tel:112">Acil durumda hemen 112'yi arayın.</a></p>
+${g ? `<h2>${esc(g.name)} genelindeki ${g.oeds.length} OED</h2><ul>${g.oeds.map((o) => `<li><a href="/oed/${oedSlug(o)}">${esc(o.name)}</a> – ${esc(o.address)} · ${esc(o.hours)}</li>`).join('')}</ul>` : ''}
 <h2>En yakın OED'yi bulun</h2>
 <p>“En yakın OED'yi bul” düğmesine bastığınızda konumunuza en yakın cihazlar mesafeye göre sıralanır. Konum izni vermek istemezseniz adres, mahalle veya ilçe yazarak da arama yapabilirsiniz. Her cihazın açık olduğu saatler ve konum notları kendi sayfasında yer alır.</p>
 <h2>Acil durum modu ve sesli kalp masajı rehberi</h2>
@@ -81,8 +81,32 @@ urls.push(page({
 <h2>OED ekleyin</h2>
 <p>Haritada olmayan bir cihaz biliyorsanız fotoğrafıyla ekleyin; onaylandıktan sonra haritada görünür. Her OED'nin paylaşılabilir bir sayfası ve cihazın yanına asılabilecek QR kodlu afişi vardır.</p>
 <h2>Sık sorulan sorular</h2>${faqHtml}
-<p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a></p>`,
+<p>OED noktaları: ${cityLinks}</p>
+<p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a></p>`;
+urls.push(page({
+  path: '/',
+  title: 'En Yakın OED – En Yakın Şok Cihazı (Defibrilatör) Haritası',
+  description: "Ani kalp durmasında en yakın OED'yi (AED / şok cihazı) saniyeler içinde bulun. Türkiye geneli harita, 112 ve sesli kalp masajı rehberi. Ücretsiz.",
+  body: homeBody(null),
 }));
+
+// ---- Şehir sayfaları (ana sayfanın aynısı + şehir başlığı, haritası ve listesi)
+for (const g of groups) {
+  const path = `/oed-noktalari/${g.slug}`;
+  urls.push(page({
+    path,
+    title: `${g.name} OED Noktaları – En Yakın Şok Cihazı (Defibrilatör) | En Yakın OED`,
+    description: `${g.name} genelinde ${g.oeds.length} OED (AED / şok cihazı) noktası: ${g.oeds.slice(0, 3).map((o) => o.name.replace(/ OED$/, '')).join(', ')}… En yakın OED'yi bulun, yol tarifi alın.`,
+    ld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        crumbs([['Ana Sayfa', '/'], [`${g.name} OED noktaları`, path]]),
+        { '@type': 'ItemList', name: `${g.name} OED noktaları`, numberOfItems: g.oeds.length, itemListElement: g.oeds.map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/oed/${oedSlug(o)}`, name: o.name })) },
+      ],
+    },
+    body: homeBody(g),
+  }));
+}
 
 // ---- OED sayfaları
 const R = 6371000, rad = Math.PI / 180;
@@ -129,7 +153,7 @@ urls.push(page({
 }));
 
 // ---- sitemap.xml
-const pri = (p) => (p === '/' ? '1.0' : p.startsWith('/oed/') ? '0.6' : '0.5');
+const pri = (p) => (p === '/' ? '1.0' : p.startsWith('/oed-noktalari/') ? '0.8' : p.startsWith('/oed/') ? '0.6' : '0.5');
 writeFileSync(
   join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
