@@ -22,6 +22,9 @@ import CallResponse from '@/pages/CallResponse';
 import OedPage from '@/pages/OedPage';
 import { FaqSection } from '@/sections/FaqSection';
 import { CityOedList } from '@/sections/CityOedList';
+import GuidePage from '@/pages/GuidePage';
+import QuizPage from '@/pages/QuizPage';
+import PressPage from '@/pages/PressPage';
 import { cityGroups, type CityGroup } from '@/lib/cities';
 
 import { MobileBottomNav } from '@/components/MobileBottomNav';
@@ -131,6 +134,7 @@ export default function App() {
 
   const callMatch = path.match(/^\/cagri\/([0-9a-f-]{36})$/i);
   const oedMatch = path.match(/^\/oed\/([^/]+)$/);
+  const guideMatch = path.match(/^\/rehber(?:\/([a-z0-9-]+))?$/);
   const citySlugMatch = path.match(/^\/oed-noktalari\/([a-z0-9-]+)$/)?.[1];
   const city = citySlugMatch ? cityGroups().find((g) => g.slug === citySlugMatch) : undefined;
 
@@ -151,6 +155,15 @@ export default function App() {
 
       ) : callMatch ? (
         <CallResponse callId={callMatch[1]} />
+
+      ) : guideMatch ? (
+        <GuidePage slug={guideMatch[1]} />
+
+      ) : path === '/ilk-yardim-testi' ? (
+        <QuizPage />
+
+      ) : path === '/basin' ? (
+        <PressPage />
 
       ) : oedMatch ? (
         <OedPage slug={oedMatch[1]} />

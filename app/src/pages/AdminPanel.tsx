@@ -196,6 +196,26 @@ function VolunteersTab() {
     }
   };
 
+  const review = async (r: Row, cert_status: 'verified' | 'rejected') => {
+    setRows((rs) => (rs || []).map((x) => (x.id === r.id ? { ...x, cert_status, certified: cert_status === 'verified' ? true : x.certified } : x)));
+    try {
+      await api('updateVolunteer', { id: r.id, cert_status });
+    } catch (x) {
+      alert(x instanceof Error ? x.message : 'Güncellenemedi');
+      load();
+    }
+  };
+  const viewCert = async (r: Row) => {
+    const w = window.open('', '_blank');
+    try {
+      const { url } = await api('certUrl', { id: r.id });
+      if (w) w.location.href = url;
+    } catch (x) {
+      w?.close();
+      alert(x instanceof Error ? x.message : 'Açılamadı');
+    }
+  };
+
   const remove = async (r: Row) => {
     if (!window.confirm(`${r.name} adlı gönüllü kalıcı olarak silinsin mi? Bu geri alınamaz.`)) return;
     try {
@@ -219,7 +239,7 @@ function VolunteersTab() {
           <table className="w-full min-w-[720px] text-sm">
             <thead className="text-left text-[var(--text-muted)]">
               <tr className="border-b border-[var(--border-subtle)]">
-                <th className="p-3">Ad</th><th className="p-3">Telefon</th><th className="p-3">Sertifika</th><th className="p-3">Bildirim</th>
+                <th className="p-3">Ad</th><th className="p-3">Telefon</th><th className="p-3">Sertifika</th><th className="p-3">Yanıt</th><th className="p-3">Bildirim</th>
                 <th className="p-3">Son konum</th><th className="p-3">Bildirim alsın</th><th className="p-3"><span className="sr-only">Sil</span></th>
               </tr>
             </thead>
@@ -228,7 +248,20 @@ function VolunteersTab() {
                 <tr key={r.id} className="border-b border-[var(--border-subtle)] last:border-0 text-[var(--text-primary)]">
                   <td className="p-3 font-semibold">{r.name}</td>
                   <td className="p-3">{r.phone ? <a className="underline" href={`tel:${r.phone}`}>{r.phone}</a> : '–'}</td>
-                  <td className="p-3">{r.certified ? 'Var' : '–'}</td>
+                  <td className="p-3">
+                    {r.cert_status === 'verified' ? (
+                      <span className="font-semibold text-[var(--accent-green)]">✓ Doğrulandı</span>
+                    ) : r.cert_status === 'pending' ? (
+                      <span className="flex flex-wrap items-center gap-1.5">
+                        <button onClick={() => viewCert(r)} className="font-semibold underline">Belgeyi gör</button>
+                        <button onClick={() => review(r, 'verified')} className={`${btn} min-h-8 px-2.5 bg-[var(--accent-green-light)] text-[var(--accent-green)]`}>Onayla</button>
+                        <button onClick={() => review(r, 'rejected')} className={`${btn} min-h-8 px-2.5 bg-[var(--bg-sunken)] text-[var(--text-muted)]`}>Reddet</button>
+                      </span>
+                    ) : r.cert_status === 'rejected' ? (
+                      <span className="text-[var(--text-muted)]">Reddedildi</span>
+                    ) : r.certified ? 'Beyan (belge yok)' : '–'}
+                  </td>
+                  <td className="p-3 tabular-nums">{(r.call_responses || []).filter((c: any) => c.status !== 'declined').length || '–'}</td>
                   <td className="p-3">{r.player_id ? 'Açık' : <span className="text-[var(--text-muted)]">Kapalı</span>}</td>
                   <td className="p-3 text-[var(--text-muted)]">{fmtDate(r.updated_at)}</td>
                   <td className="p-3">

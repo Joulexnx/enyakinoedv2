@@ -1,7 +1,19 @@
 // Gönüllü kaydı, konum güncelleme ve ayrılma. Veritabanına yalnızca bu sunucu kodu yazar.
-import { NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, inTurkey, onlyPost, readBody, rpc, sb } from './_lib.js';
+import { Buffer } from 'node:buffer';
+import { NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, inTurkey, onlyPost, readBody, rpc, sb, storageUpload } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
+
+export const config = { api: { bodyParser: { sizeLimit: '4.5mb' } } };
+
+const CERT_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+
+/** id + cihaz anahtarı eşleşiyorsa gönüllü kaydını döndürür */
+async function ownVolunteer(b: any) {
+  if (!UUID.test(String(b.id)) || !UUID.test(String(b.token))) return null;
+  const rows = await sb(`volunteers?select=id,name,certified,cert_status,created_at&id=eq.${b.id}&device_token=eq.${b.token}&limit=1`);
+  return rows?.[0] || null;
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -88,6 +100,41 @@ export default async function handler(req: any, res: any) {
         return res.status(502).json({ error: 'Test bildirimi gönderilemedi.' });
       }
       return res.status(200).json({ ok: true });
+    }
+
+    if (b.action === 'me') {
+      // Gönüllünün kendi kartı: yanıt sayısı, rozet durumu
+      if (!(await allow('vol-me', hash, 60, 10))) return res.status(429).json({ error: 'Çok sık istek.' });
+      const v = await ownVolunteer(b);
+      if (!v) return res.status(403).json({ error: 'Kayıt doğrulanamadı.' });
+      const rs = (await sb(`call_responses?select=status,updated_at&volunteer_id=eq.${v.id}&status=in.(coming,arrived)&order=updated_at.desc&limit=500`)) as any[];
+      return res.status(200).json({
+        name: v.name,
+        since: v.created_at,
+        certStatus: v.cert_status,
+        responses: rs.length,
+        arrived: rs.filter((r) => r.status === 'arrived').length,
+        lastResponseAt: rs[0]?.updated_at || null,
+      });
+    }
+
+    if (b.action === 'cert') {
+      // İlk yardım sertifikası yükleme: panelde onaylanınca "doğrulanmış" rozeti
+      if (!(await allow('vol-cert', hash, 5, 60))) return res.status(429).json({ error: 'Çok fazla deneme. Bir saat sonra tekrar deneyin.' });
+      const v = await ownVolunteer(b);
+      if (!v) return res.status(403).json({ error: 'Kayıt doğrulanamadı.' });
+      const ext = CERT_TYPES[String(b.type)];
+      if (!ext || typeof b.file !== 'string') return res.status(400).json({ error: 'Sadece JPG, PNG, WEBP ya da PDF yükleyebilirsiniz.' });
+      const bytes = Uint8Array.from(Buffer.from(b.file, 'base64'));
+      if (bytes.length < 1000 || bytes.length > 3.2 * 1024 * 1024) return res.status(400).json({ error: 'Dosya en fazla 3 MB olabilir.' });
+      const path = `${v.id}/${Date.now()}.${ext}`;
+      await storageUpload('sertifikalar', path, bytes, String(b.type));
+      await sb(`volunteers?id=eq.${v.id}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ cert_path: path, cert_status: 'pending', cert_uploaded_at: new Date().toISOString(), cert_reviewed_at: null }),
+      });
+      return res.status(200).json({ certStatus: 'pending' });
     }
 
     return res.status(400).json({ error: 'Bilinmeyen işlem.' });

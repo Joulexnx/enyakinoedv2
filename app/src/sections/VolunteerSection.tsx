@@ -2,6 +2,7 @@ import { t } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { HeartHandshake, BellRing, MapPin, CheckCircle2 } from 'lucide-react';
 import { VolunteerModal } from '@/components/VolunteerModal';
+import { VolunteerCard } from '@/components/VolunteerCard';
 import { getStoredVolunteer, leaveVolunteering, sendTestNotification } from '@/lib/volunteerApi';
 import type { UserLocation } from '@/types';
 
@@ -80,6 +81,7 @@ export function VolunteerSection({ userLocation }: VolunteerSectionProps) {
                   {t("Bana test bildirimi gönder")}
                 </button>
                 {testMsg && <p className="w-full text-sm text-[var(--text-muted)]" aria-live="polite">{testMsg}</p>}
+                <div className="w-full"><VolunteerCard /></div>
               </div>
             ) : (
               <button

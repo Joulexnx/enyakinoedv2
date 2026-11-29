@@ -79,3 +79,51 @@ export async function sendTestNotification() {
   if (!v?.token) throw new Error('Bu cihazın kaydı eski. Gönüllülükten ayrılıp tekrar kayıt olun.');
   await post({ action: 'test', id: v.id, token: v.token });
 }
+
+export interface VolunteerStats {
+  name: string;
+  since: string;
+  certStatus: 'none' | 'pending' | 'verified' | 'rejected';
+  responses: number;
+  arrived: number;
+  lastResponseAt: string | null;
+}
+
+/** Bu cihazdaki gönüllünün kendi kartı (yanıt sayısı, rozet durumu) */
+export async function getVolunteerStats(): Promise<VolunteerStats> {
+  const v = getStoredVolunteer();
+  if (!v?.token) throw new Error('Kayıt bulunamadı.');
+  return post({ action: 'me', id: v.id, token: v.token });
+}
+
+/** Görseli küçültüp JPEG'e çevirir (en uzun kenar 1600 px); PDF olduğu gibi gider. */
+async function prepareCertFile(file: File): Promise<{ type: string; base64: string }> {
+  const toB64 = (blob: Blob) =>
+    new Promise<string>((ok, fail) => {
+      const r = new FileReader();
+      r.onload = () => ok(String(r.result).split(',')[1] || '');
+      r.onerror = () => fail(r.error);
+      r.readAsDataURL(blob);
+    });
+  if (file.type === 'application/pdf') {
+    if (file.size > 3 * 1024 * 1024) throw new Error('PDF en fazla 3 MB olabilir.');
+    return { type: file.type, base64: await toB64(file) };
+  }
+  if (!file.type.startsWith('image/')) throw new Error('Fotoğraf ya da PDF seçin.');
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise<Blob>((ok, fail) => c.toBlob((b) => (b ? ok(b) : fail(new Error('Görsel işlenemedi.'))), 'image/jpeg', 0.85));
+  return { type: 'image/jpeg', base64: await toB64(blob) };
+}
+
+/** İlk yardım sertifikası yükle; yönetici onaylayınca "doğrulanmış" rozeti */
+export async function uploadCertificate(file: File) {
+  const v = getStoredVolunteer();
+  if (!v?.token) throw new Error('Kayıt bulunamadı.');
+  const { type, base64 } = await prepareCertFile(file);
+  return post({ action: 'cert', id: v.id, token: v.token, type, file: base64 });
+}

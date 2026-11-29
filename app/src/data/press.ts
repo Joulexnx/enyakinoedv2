@@ -1,0 +1,3 @@
+// Basın kiti tanıtım metni: /basin sayfası ve derlemedeki HTML aynı metni kullanır.
+export const PRESS_TEXT =
+  "En Yakın OED, ani kalp durmasında en yakın otomatik eksternal defibrilatörü (OED) saniyeler içinde bulan ücretsiz bir web uygulamasıdır. Türkiye genelindeki kayıtlı OED noktalarını haritada gösterir, yürüme süresini hesaplar ve yol tarifi verir. Acil durum modu 112'yi aramayı, en yakın cihaza ulaşmayı ve sesli kalp masajı rehberini tek ekranda toplar. İlk yardım bilen gönüllüler, yakınlarında biri yardım istediğinde telefonlarına bildirim alır; ilk gönüllü olay yerine, ikincisi en yakın OED'yi getirmeye yönlendirilir. Uygulama indirmeden tarayıcıdan çalışır ve Türkçe, İngilizce, Arapça kullanılabilir.";

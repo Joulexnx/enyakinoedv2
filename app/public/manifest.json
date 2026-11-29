@@ -29,5 +29,44 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Acil durum modu",
+      "short_name": "Acil durum",
+      "description": "112, en yakın OED ve sesli kalp masajı tek ekranda",
+      "url": "/#acil",
+      "icons": [
+        {
+          "src": "/launchericon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "En yakın OED'yi bul",
+      "short_name": "En yakın OED",
+      "url": "/#oed-map",
+      "icons": [
+        {
+          "src": "/launchericon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Kalp masajı nasıl yapılır",
+      "short_name": "Kalp masajı",
+      "url": "/rehber/kalp-masaji-nasil-yapilir",
+      "icons": [
+        {
+          "src": "/launchericon-192x192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }
