@@ -10,6 +10,7 @@ import { MapSection } from '@/sections/MapSection';
 import { NearbyOEDList } from '@/sections/NearbyOEDList';
 import { InformationPanel } from '@/sections/InformationPanel';
 import { TYDGuide } from '@/sections/TYDGuide';
+import { VolunteerSection } from '@/sections/VolunteerSection';
 import { Footer } from '@/sections/Footer';
 
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
@@ -76,6 +77,8 @@ function HomePage() {
         <InformationPanel />
 
         <TYDGuide onOpenEmergency={() => setEmergencyOpen(true)} />
+
+        <VolunteerSection userLocation={userLocation} />
       </main>
 
       <Footer />
@@ -86,6 +89,7 @@ function HomePage() {
         oedLocations={sortedOEDs}
         geolocationStatus={status}
         onRequestLocation={requestLocation}
+        userLocation={userLocation}
       />
 
     </div>
