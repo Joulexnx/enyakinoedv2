@@ -38,7 +38,9 @@ const today = new Date().toISOString().slice(0, 10);
 // Yüklenme sırasında içerik kısa süre görünmesin: React 2 sn içinde yerini alır; JS yoksa metin görünür kalır.
 const PRE_STYLE = `<style>#pre{max-width:900px;margin:0 auto;padding:110px 18px 60px;font-family:Inter,system-ui,sans-serif;line-height:1.6;opacity:0;animation:pre-goster 0s 2s forwards}#pre a{color:#d7263d}@keyframes pre-goster{to{opacity:1}}</style>`;
 
+const tooLong = [];
 function page({ path, title, description, ld, body }) {
+  if (title.length > 60 || description.length > 160) tooLong.push(`${path} (${title.length}/${description.length})`);
   const url = SITE + path;
   let h = tpl
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
@@ -62,6 +64,9 @@ const crumbs = (items) => ({
   itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),
 });
 const total = OED_LOCATIONS.length;
+// Arama sonucunda kesilmesin: başlık en fazla 60, açıklama en fazla 155 karakter
+const fitTitle = (...options) => options.find((t) => t.length <= 60) || options[options.length - 1].slice(0, 59) + '…';
+const fitDesc = (d) => (d.length <= 155 ? d : d.slice(0, d.lastIndexOf(' ', 152)).replace(/[,;:–-]$/, '') + '…');
 const groups = cityGroups(OED_LOCATIONS);
 const cityLinks = groups.map((g) => `<a href="/oed-noktalari/${g.slug}">${esc(g.name)} OED noktaları</a>`).join(' · ');
 const urls = [];
@@ -95,8 +100,8 @@ for (const g of groups) {
   const path = `/oed-noktalari/${g.slug}`;
   urls.push(page({
     path,
-    title: `${g.name} OED Noktaları – En Yakın Şok Cihazı (Defibrilatör) | En Yakın OED`,
-    description: `${g.name} genelinde ${g.oeds.length} OED (AED / şok cihazı) noktası: ${g.oeds.slice(0, 3).map((o) => o.name.replace(/ OED$/, '')).join(', ')}… En yakın OED'yi bulun, yol tarifi alın.`,
+    title: fitTitle(`${g.name} OED Noktaları – En Yakın Şok Cihazı | En Yakın OED`, `${g.name} OED Noktaları – En Yakın Defibrilatör`, `${g.name} OED Noktaları | En Yakın OED`),
+    description: fitDesc(`${g.name} genelindeki ${g.oeds.length} OED (AED / şok cihazı) noktası haritada. Size en yakın olanı bulun, yürüme süresini görün, yol tarifi alın.`),
     ld: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -117,8 +122,8 @@ for (const o of OED_LOCATIONS) {
   const parts = o.address.split(',').map((s) => s.trim());
   urls.push(page({
     path,
-    title: `${o.name} – ${o.address} | En Yakın OED`,
-    description: `${o.name}: ${o.address} adresindeki otomatik eksternal defibrilatör (OED/AED). Açık olduğu saat: ${o.hours}. Konum, yol tarifi ve QR afişi.`,
+    title: fitTitle(`${o.name} – ${parts.slice(-2).join(', ')} | En Yakın OED`, `${o.name} – ${parts[parts.length - 1]} | En Yakın OED`, `${o.name} | En Yakın OED`, o.name),
+    description: fitDesc(`${o.name} (${o.address}): otomatik eksternal defibrilatör (OED/AED). Saat: ${o.hours}. Konum, yol tarifi ve QR afişi.`),
     ld: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -141,7 +146,7 @@ for (const o of OED_LOCATIONS) {
 // ---- Diğer sayfalar (yalnızca başlık/açıklama; içerik React'te)
 urls.push(page({
   path: '/ilk-yardim-kurslari',
-  title: 'İlk Yardım Kursları – Sertifikalı Eğitim Merkezleri | En Yakın OED',
+  title: 'İlk Yardım Kursları ve Eğitim Merkezleri | En Yakın OED',
   description: 'İlinizdeki sertifikalı ilk yardım kurslarını ve eğitim merkezlerini bulun, tarih seçip başvurun. Kalp masajı ve OED kullanımını öğrenin.',
   body: '<h1>İlk yardım kursları</h1><p>İlinizdeki sertifikalı ilk yardım eğitim merkezlerini bulun ve başvurun. Temel ilk yardım eğitiminde kalp masajı ve OED kullanımı uygulamalı öğretilir.</p>',
 }));
@@ -161,3 +166,4 @@ writeFileSync(
     .join('\n')}\n</urlset>\n`
 );
 console.log(`prerender: ${urls.length} sayfa + sitemap.xml`);
+if (tooLong.length) console.warn(`uzun başlık/açıklama (${tooLong.length}):`, tooLong.slice(0, 10).join(', '));
