@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,6 +27,7 @@ import {
   Megaphone,
   MessageCircle,
 } from 'lucide-react';
+import { HeaderBar } from '@/sections/HeaderBar';
 
 const GOOGLE_SCRIPT_URL =
   'https://script.google.com/macros/s/AKfycbyBnMtkyE7RQUZ44nYhnIU4MIhBouX3wPLKt6oyYu26yeAm-f7kANrjkYirCePtOln97g/exec';
@@ -592,21 +593,21 @@ function CourseCenterCard({
       <article
         className={`group relative overflow-hidden rounded-3xl bg-[var(--bg-card)] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 ${
           isPremium
-            ? 'border border-[rgba(23,106,246,0.45)] ring-1 ring-[rgba(23,106,246,0.08)]'
+            ? 'border border-[var(--accent-red-light)] ring-1 ring-[var(--accent-red-light)]'
             : 'border border-[var(--border-subtle)]'
         }`}
       >
         {(center.featured || isPremium) && (
           <div className="absolute top-4 right-4 z-10 flex flex-col items-end gap-1.5">
             {center.featured && (
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blue)] px-3 py-1.5 text-[11px] font-semibold text-white shadow-md">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-red)] px-3 py-1.5 text-[11px] font-semibold text-white shadow-md">
                 <Star className="w-3.5 h-3.5 fill-current" />
                 Öne Çıkan
               </div>
             )}
 
             {isPremium && (
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blue)] px-3 py-1.5 text-[11px] font-semibold text-white shadow-md">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-red)] px-3 py-1.5 text-[11px] font-semibold text-white shadow-md">
                 <Star className="w-3.5 h-3.5 fill-current" />
                 Premium
               </div>
@@ -616,7 +617,7 @@ function CourseCenterCard({
 
         <div className="p-6">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[rgba(23,106,246,0.09)] text-[var(--accent-blue)] flex items-center justify-center flex-shrink-0 overflow-hidden">
+            <div className="w-12 h-12 rounded-2xl bg-[var(--accent-red-light)] text-[var(--accent-red)] flex items-center justify-center flex-shrink-0 overflow-hidden">
               {isPremium && center.logo ? (
                 <img
                   src={center.logo}
@@ -646,19 +647,19 @@ function CourseCenterCard({
           </div>
 
           {isPremium && (
-            <div className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[rgba(23,106,246,0.08)] px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-blue)]">
+            <div className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent-red-light)] px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-red)]">
               <Star className="w-3.5 h-3.5 fill-current" />
               Premium paket
             </div>
           )}
 
           {isPremium && center.announcement && (
-            <div className="mt-4 rounded-2xl border border-[rgba(23,106,246,0.14)] bg-[rgba(23,106,246,0.05)] p-4">
+            <div className="mt-4 rounded-2xl border border-[var(--accent-red-light)] bg-[var(--accent-red-light)] p-4">
               <div className="flex items-start gap-2.5">
-                <Megaphone className="w-4 h-4 mt-0.5 text-[var(--accent-blue)] flex-shrink-0" />
+                <Megaphone className="w-4 h-4 mt-0.5 text-[var(--accent-red)] flex-shrink-0" />
 
                 <div>
-                  <div className="text-xs font-semibold text-[var(--accent-blue)]">
+                  <div className="text-xs font-semibold text-[var(--accent-red)]">
                     Duyuru
                   </div>
 
@@ -748,7 +749,7 @@ function CourseCenterCard({
                       onClick={() => setActiveImageIndex(index)}
                       className={`relative flex-shrink-0 w-16 h-12 sm:w-20 sm:h-14 overflow-hidden rounded-lg border-2 transition-all ${
                         activeImageIndex === index
-                          ? 'border-[var(--accent-blue)] ring-2 ring-[rgba(23,106,246,0.15)]'
+                          ? 'border-[var(--accent-red)] ring-2 ring-[var(--accent-red-light)]'
                           : 'border-[var(--border-subtle)] opacity-70 hover:opacity-100'
                       }`}
                       aria-label={`${index + 1}. görseli göster`}
@@ -761,7 +762,7 @@ function CourseCenterCard({
                       />
 
                       {activeImageIndex === index && (
-                        <div className="absolute inset-0 bg-[var(--accent-blue)]/10" />
+                        <div className="absolute inset-0 bg-[var(--accent-red)]/10" />
                       )}
                     </button>
                   ))}
@@ -792,7 +793,7 @@ function CourseCenterCard({
           <div className="mt-5 pt-5 border-t border-[var(--border-subtle)] space-y-2">
             {center.address && (
               <div className="flex items-start gap-2 text-sm text-[var(--text-secondary)]">
-                <MapPin className="w-4 h-4 mt-0.5 text-[var(--accent-blue)] flex-shrink-0" />
+                <MapPin className="w-4 h-4 mt-0.5 text-[var(--accent-red)] flex-shrink-0" />
                 <span>{center.address}</span>
               </div>
             )}
@@ -800,9 +801,9 @@ function CourseCenterCard({
             {center.showPhone && center.phone && (
               <a
                 href={`tel:${center.phone}`}
-                className="flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors"
+                className="flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors"
               >
-                <Phone className="w-4 h-4 text-[var(--accent-blue)]" />
+                <Phone className="w-4 h-4 text-[var(--accent-red)]" />
                 <span>{center.phone}</span>
               </a>
             )}
@@ -810,9 +811,9 @@ function CourseCenterCard({
             {center.email && (
               <a
                 href={`mailto:${center.email}`}
-                className="flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors"
+                className="flex items-center gap-2 text-sm text-[var(--text-secondary)] hover:text-[var(--accent-red)] transition-colors"
               >
-                <Mail className="w-4 h-4 text-[var(--accent-blue)]" />
+                <Mail className="w-4 h-4 text-[var(--accent-red)]" />
                 <span className="truncate">{center.email}</span>
               </a>
             )}
@@ -829,7 +830,7 @@ function CourseCenterCard({
               href={mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[var(--accent-blue)] text-white text-sm font-semibold hover:brightness-95 transition-all"
+              className="inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[var(--accent-red)] text-white text-sm font-semibold hover:brightness-95 transition-all"
             >
               <MapPin className="w-4 h-4" />
               Yol Tarifi
@@ -856,7 +857,7 @@ function CourseCenterCard({
                 }
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-semibold hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)] transition-all"
+                className="inline-flex items-center justify-center gap-2 h-11 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-semibold hover:border-[var(--accent-red)] hover:text-[var(--accent-red)] transition-all"
               >
                 <Globe className="w-4 h-4" />
                 Web Sitesi
@@ -1019,7 +1020,7 @@ function InputField({
             onChange(event.target.value)
           }
           placeholder={placeholder}
-          className="w-full h-12 pl-11 pr-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none focus:border-[var(--accent-blue)] focus:ring-2 focus:ring-[rgba(23,106,246,0.12)] transition-all"
+          className="w-full h-12 pl-11 pr-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none focus:border-[var(--accent-red)] focus:ring-2 focus:ring-[var(--accent-red-light)] transition-all"
         />
       </div>
     </div>
@@ -1214,7 +1215,7 @@ function ListingApplicationModal({
       <div className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[var(--bg-card)] shadow-2xl border border-[var(--border-subtle)] text-[var(--text-primary)]">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-5 sm:px-7 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]">
           <div>
-            <div className="flex items-center gap-2 text-[var(--accent-blue)] text-xs font-semibold">
+            <div className="flex items-center gap-2 text-[var(--accent-red)] text-xs font-semibold">
               <Building2 className="w-4 h-4" />
               Eğitim Merkezi Başvurusu
             </div>
@@ -1257,7 +1258,7 @@ function ListingApplicationModal({
             <button
               type="button"
               onClick={onClose}
-              className="mt-7 h-11 px-6 rounded-xl bg-[var(--accent-blue)] text-white text-sm font-semibold hover:brightness-95 transition-all"
+              className="mt-7 h-11 px-6 rounded-xl bg-[var(--accent-red)] text-white text-sm font-semibold hover:brightness-95 transition-all"
             >
               Formu Kapat
             </button>
@@ -1265,9 +1266,9 @@ function ListingApplicationModal({
         ) : (
           <form onSubmit={handleSubmit}>
             <div className="p-5 sm:p-7 space-y-7">
-              <div className="rounded-2xl bg-[rgba(23,106,246,0.06)] border border-[rgba(23,106,246,0.12)] p-4">
+              <div className="rounded-2xl bg-[var(--bg-sunken)] border border-[var(--border-subtle)] p-4">
                 <div className="flex items-start gap-3">
-                  <ShieldCheck className="w-5 h-5 text-[var(--accent-blue)] mt-0.5 flex-shrink-0" />
+                  <ShieldCheck className="w-5 h-5 text-[var(--accent-red)] mt-0.5 flex-shrink-0" />
 
                   <div>
                     <p className="text-sm font-semibold text-[var(--text-primary)]">
@@ -1287,7 +1288,7 @@ function ListingApplicationModal({
 
               <section>
                 <div className="flex items-center gap-2 mb-4">
-                  <Building2 className="w-5 h-5 text-[var(--accent-blue)]" />
+                  <Building2 className="w-5 h-5 text-[var(--accent-red)]" />
                   <h3 className="font-semibold text-[var(--text-primary)]">
                     Eğitim Merkezi Bilgileri
                   </h3>
@@ -1352,7 +1353,7 @@ function ListingApplicationModal({
 
               <section>
                 <div className="flex items-center gap-2 mb-4">
-                  <MapPin className="w-5 h-5 text-[var(--accent-blue)]" />
+                  <MapPin className="w-5 h-5 text-[var(--accent-red)]" />
                   <h3 className="font-semibold text-[var(--text-primary)]">
                     Konum ve İletişim
                   </h3>
@@ -1368,7 +1369,7 @@ function ListingApplicationModal({
                           onChange={(event) =>
                             updateField('city', event.target.value)
                           }
-                          className="appearance-none w-full h-12 px-4 pr-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-blue)] transition-all cursor-pointer"
+                          className="appearance-none w-full h-12 px-4 pr-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-red)] transition-all cursor-pointer"
                           required
                         >
                           <option value="" className="text-[var(--text-primary)]">
@@ -1397,7 +1398,7 @@ function ListingApplicationModal({
                             updateField('district', event.target.value)
                           }
                           disabled={!form.city}
-                          className="appearance-none w-full h-12 px-4 pr-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-blue)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="appearance-none w-full h-12 px-4 pr-10 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-red)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                           required
                         >
                           <option value="" className="text-[var(--text-primary)]">
@@ -1430,7 +1431,7 @@ function ListingApplicationModal({
                       }
                       placeholder="Eğitim merkezinizin açık adresini yazın."
                       rows={3}
-                      className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none resize-none focus:border-[var(--accent-blue)] transition-all"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none resize-none focus:border-[var(--accent-red)] transition-all"
                       required
                     />
                   </div>
@@ -1452,7 +1453,7 @@ function ListingApplicationModal({
 
               <section>
                 <div className="flex items-center gap-2 mb-4">
-                  <BookOpen className="w-5 h-5 text-[var(--accent-blue)]" />
+                  <BookOpen className="w-5 h-5 text-[var(--accent-red)]" />
 
                   <h3 className="font-semibold text-[var(--text-primary)]">
                     Verdiğiniz Eğitimler
@@ -1480,14 +1481,14 @@ function ListingApplicationModal({
                         }
                         className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all ${
                           selected
-                            ? 'border-[var(--accent-blue)] bg-[rgba(23,106,246,0.07)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--accent-blue)]'
+                            ? 'border-[var(--accent-red)] bg-[var(--accent-red-light)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--accent-red)]'
                         }`}
                       >
                         <div
                           className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 ${
                             selected
-                              ? 'bg-[var(--accent-blue)] border-[var(--accent-blue)] text-white'
+                              ? 'bg-[var(--accent-red)] border-[var(--accent-red)] text-white'
                               : 'border-[var(--border-subtle)]'
                           }`}
                         >
@@ -1507,7 +1508,7 @@ function ListingApplicationModal({
 
               <section>
                 <div className="flex items-center gap-2 mb-4">
-                  <Star className="w-5 h-5 text-[var(--accent-blue)]" />
+                  <Star className="w-5 h-5 text-[var(--accent-red)]" />
                   <h3 className="font-semibold text-[var(--text-primary)]">
                     Paket Seçimi
                   </h3>
@@ -1527,8 +1528,8 @@ function ListingApplicationModal({
                         }
                         className={`relative text-left rounded-2xl border p-5 transition-all ${
                           selected
-                            ? 'border-[var(--accent-blue)] bg-[rgba(23,106,246,0.06)] ring-2 ring-[rgba(23,106,246,0.12)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--accent-blue)]'
+                            ? 'border-[var(--accent-red)] bg-[var(--accent-red-light)] ring-2 ring-[var(--accent-red-light)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--accent-red)]'
                         }`}
                       >
                         {option.name === 'Premium' && (
@@ -1542,8 +1543,8 @@ function ListingApplicationModal({
                           <div
                             className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
                               selected
-                                ? 'bg-[var(--accent-blue)] text-white'
-                                : 'bg-[rgba(23,106,246,0.09)] text-[var(--accent-blue)]'
+                                ? 'bg-[var(--accent-red)] text-white'
+                                : 'bg-[var(--accent-red-light)] text-[var(--accent-red)]'
                             }`}
                           >
                             {selected ? (
@@ -1584,7 +1585,7 @@ function ListingApplicationModal({
 
               <section>
                 <div className="flex items-center gap-2 mb-4">
-                  <Clock3 className="w-5 h-5 text-[var(--accent-blue)]" />
+                  <Clock3 className="w-5 h-5 text-[var(--accent-red)]" />
                   <h3 className="font-semibold text-[var(--text-primary)]">
                     Ödeme Dönemi
                   </h3>
@@ -1617,20 +1618,20 @@ function ListingApplicationModal({
                         }
                         className={`flex items-center justify-between gap-4 rounded-2xl border p-4 text-left transition-all ${
                           selected
-                            ? 'border-[var(--accent-blue)] bg-[rgba(23,106,246,0.06)] ring-2 ring-[rgba(23,106,246,0.12)]'
-                            : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--accent-blue)]'
+                            ? 'border-[var(--accent-red)] bg-[var(--accent-red-light)] ring-2 ring-[var(--accent-red-light)]'
+                            : 'border-[var(--border-subtle)] bg-[var(--bg-primary)] hover:border-[var(--accent-red)]'
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <div
                             className={`w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 ${
                               selected
-                                ? 'border-[var(--accent-blue)]'
+                                ? 'border-[var(--accent-red)]'
                                 : 'border-[var(--border-subtle)]'
                             }`}
                           >
                             {selected && (
-                              <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-blue)]" />
+                              <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent-red)]" />
                             )}
                           </div>
 
@@ -1644,7 +1645,7 @@ function ListingApplicationModal({
                           </div>
                         </div>
 
-                        <div className="text-sm font-bold text-[var(--accent-blue)] whitespace-nowrap">
+                        <div className="text-sm font-bold text-[var(--accent-red)] whitespace-nowrap">
                           {option.price}
                         </div>
                       </button>
@@ -1652,7 +1653,7 @@ function ListingApplicationModal({
                   })}
                 </div>
 
-                <div className="mt-4 rounded-xl border border-[rgba(23,106,246,0.14)] bg-[rgba(23,106,246,0.05)] px-4 py-3">
+                <div className="mt-4 rounded-xl border border-[var(--accent-red-light)] bg-[var(--accent-red-light)] px-4 py-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs text-[var(--text-secondary)]">
                       Seçiminiz
@@ -1666,7 +1667,7 @@ function ListingApplicationModal({
 
               <section>
                 <div className="flex items-center gap-2 mb-4">
-                  <FileText className="w-5 h-5 text-[var(--accent-blue)]" />
+                  <FileText className="w-5 h-5 text-[var(--accent-red)]" />
 
                   <h3 className="font-semibold text-[var(--text-primary)]">
                     Eğitim Merkezi Hakkında
@@ -1680,7 +1681,7 @@ function ListingApplicationModal({
                   }
                   placeholder="Eğitim merkeziniz ve sunduğunuz hizmetler hakkında kısa bilgi verebilirsiniz."
                   rows={4}
-                  className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none resize-none focus:border-[var(--accent-blue)] transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none resize-none focus:border-[var(--accent-red)] transition-all"
                 />
               </section>
 
@@ -1691,7 +1692,7 @@ function ListingApplicationModal({
                   onChange={(event) =>
                     updateField('kvkk', event.target.checked)
                   }
-                  className="mt-1 w-4 h-4 accent-[var(--accent-blue)]"
+                  className="mt-1 w-4 h-4 accent-[var(--accent-red)]"
                   required
                 />
 
@@ -1738,7 +1739,7 @@ function ListingApplicationModal({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-[var(--accent-blue)] text-white text-sm font-semibold hover:brightness-95 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-[var(--accent-red)] text-white text-sm font-semibold hover:brightness-95 transition-all shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
                   >
                     {submitting ? (
                       <>
@@ -1948,61 +1949,28 @@ export default function FirstAidCourses() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      <header className="sticky top-0 z-50 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/90 backdrop-blur-xl">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-          <div className="h-16 flex items-center justify-between">
-            <button
-              type="button"
-              onClick={() => {
-                window.location.href = '/';
-              }}
-              className="flex items-center gap-2.5 text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--accent-blue)] transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Ana Sayfa
-            </button>
-
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[var(--accent-blue)] flex items-center justify-center shadow-sm">
-                <ShieldCheck className="w-5 h-5 text-white" />
-              </div>
-
-              <div className="hidden sm:block">
-                <div className="text-sm font-bold leading-none text-[var(--text-primary)]">
-                  En Yakın OED
-                </div>
-
-                <div className="text-[10px] text-[var(--text-secondary)] mt-1">
-                  İlk Yardım Eğitimleri
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
+      <HeaderBar />
 
       <main>
         <section className="relative overflow-hidden">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-12 sm:pb-16">
-            <div className="max-w-4xl mx-auto text-center">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[rgba(23,106,246,0.08)] text-[var(--accent-blue)] text-xs sm:text-sm font-medium mb-5">
-                <ShieldCheck className="w-4 h-4" />
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 pt-[104px] sm:pt-[120px] pb-12 sm:pb-16">
+            <div className="max-w-4xl">
+              <p className="mb-3.5 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">
                 En Yakın OED İlk Yardım Ağı
-              </div>
+              </p>
 
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight text-[var(--text-primary)]">
-                Türkiye'de İlk Yardım
-                <br className="hidden sm:block" />
-                Eğitimi Alın
+              <h1 className="text-[2.1rem] sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-[-0.02em] leading-[1.08] text-[var(--text-primary)]">
+                Kalp masajını <span className="text-[var(--accent-red)]">bir kez öğren,</span>
+                <br className="hidden sm:block" /> bir hayat kurtar.
               </h1>
 
-              <p className="mt-5 text-sm sm:text-lg text-[var(--text-secondary)] leading-relaxed max-w-2xl mx-auto">
+              <p className="mt-4 text-base sm:text-lg text-[var(--text-muted)] leading-relaxed max-w-2xl">
                 İlk yardım eğitimi almak isteyenler
                 için platformumuzda yer alan onaylı eğitim
                 merkezlerini keşfedin.
               </p>
 
-              <div className="mt-8 max-w-4xl mx-auto">
+              <div className="mt-8 max-w-4xl">
                 <div className="grid grid-cols-1 sm:grid-cols-[1fr_180px_180px] gap-3">
                   <div className="relative">
                     <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--text-secondary)]" />
@@ -2014,7 +1982,7 @@ export default function FirstAidCourses() {
                         setSearchTerm(event.target.value)
                       }
                       placeholder="Kurs merkezi, il veya ilçe ara..."
-                      className="w-full h-14 pl-12 pr-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none focus:ring-2 focus:ring-[rgba(23,106,246,0.2)] focus:border-[var(--accent-blue)] transition-all shadow-sm"
+                      className="w-full h-14 pl-12 pr-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none focus:ring-2 focus:ring-[var(--accent-red-light)] focus:border-[var(--accent-red)] transition-all shadow-sm"
                     />
                   </div>
 
@@ -2024,7 +1992,7 @@ export default function FirstAidCourses() {
                       onChange={(event) =>
                         handleCityChange(event.target.value)
                       }
-                      className="appearance-none w-full h-14 px-4 pr-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[rgba(23,106,246,0.2)] focus:border-[var(--accent-blue)] transition-all shadow-sm cursor-pointer"
+                      className="appearance-none w-full h-14 px-4 pr-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent-red-light)] focus:border-[var(--accent-red)] transition-all shadow-sm cursor-pointer"
                     >
                       <option value="Tüm İller" className="text-[var(--text-primary)]">
                         Tüm İller
@@ -2050,7 +2018,7 @@ export default function FirstAidCourses() {
                         setSelectedDistrict(event.target.value)
                       }
                       disabled={selectedCity === 'Tüm İller'}
-                      className="appearance-none w-full h-14 px-4 pr-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[rgba(23,106,246,0.2)] focus:border-[var(--accent-blue)] transition-all shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="appearance-none w-full h-14 px-4 pr-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-sm text-[var(--text-primary)] outline-none focus:ring-2 focus:ring-[var(--accent-red-light)] focus:border-[var(--accent-red)] transition-all shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {selectedCity === 'Tüm İller' ? (
                         <option value="Tüm İlçeler" className="text-[var(--text-primary)]">
@@ -2074,19 +2042,19 @@ export default function FirstAidCourses() {
                 </div>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-xs sm:text-sm text-[var(--text-secondary)]">
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs sm:text-sm text-[var(--text-secondary)]">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500" />
                   Onaylı eğitim merkezleri
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-[var(--accent-blue)]" />
+                  <MapPin className="w-4 h-4 text-[var(--accent-red)]" />
                   Türkiye geneli
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[var(--accent-blue)]" />
+                  <ShieldCheck className="w-4 h-4 text-[var(--accent-red)]" />
                   İlk yardım odaklı
                 </div>
               </div>
@@ -2096,9 +2064,10 @@ export default function FirstAidCourses() {
 
         <section className="py-10 sm:py-14 bg-[var(--bg-card)] border-y border-[var(--border-subtle)]">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
-            <div className="text-center mb-8">
-              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-                Eğitim Seçeneklerini Keşfedin
+            <div className="mb-8">
+              <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">Eğitim türleri</p>
+              <h2 className="text-2xl sm:text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
+                Eğitim seçeneklerini keşfedin
               </h2>
 
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
@@ -2114,7 +2083,7 @@ export default function FirstAidCourses() {
                   key={item.title}
                   className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] p-5 hover:-translate-y-1 hover:shadow-lg transition-all duration-200"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-[rgba(23,106,246,0.09)] text-[var(--accent-blue)] flex items-center justify-center mb-4">
+                  <div className="w-11 h-11 rounded-xl bg-[var(--accent-red-light)] text-[var(--accent-red)] flex items-center justify-center mb-4">
                     {item.icon}
                   </div>
 
@@ -2126,7 +2095,7 @@ export default function FirstAidCourses() {
                     {item.description}
                   </p>
 
-                  <div className="mt-4 flex items-center gap-1 text-xs font-medium text-[var(--accent-blue)]">
+                  <div className="mt-4 flex items-center gap-1 text-xs font-medium text-[var(--accent-red)]">
                     Eğitim türünü keşfet
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>
@@ -2141,12 +2110,12 @@ export default function FirstAidCourses() {
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-7">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+                  <h2 className="text-2xl sm:text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
                     Eğitim Merkezleri
                   </h2>
 
                   {!loading && (
-                    <span className="rounded-full bg-[rgba(23,106,246,0.08)] text-[var(--accent-blue)] px-2.5 py-1 text-xs font-semibold">
+                    <span className="rounded-full bg-[var(--accent-red-light)] text-[var(--accent-red)] px-2.5 py-1 text-xs font-semibold">
                       {filteredCenters.length}
                     </span>
                   )}
@@ -2159,14 +2128,14 @@ export default function FirstAidCourses() {
               </div>
 
               <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-secondary)]">
-                <MapPin className="w-4 h-4 text-[var(--accent-blue)]" />
+                <MapPin className="w-4 h-4 text-[var(--accent-red)]" />
                 {currentRegionLabel}
               </div>
             </div>
 
             {loading ? (
               <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-12 text-center shadow-sm">
-                <Loader2 className="w-9 h-9 mx-auto text-[var(--accent-blue)] animate-spin" />
+                <Loader2 className="w-9 h-9 mx-auto text-[var(--accent-red)] animate-spin" />
 
                 <h3 className="mt-5 text-lg font-semibold text-[var(--text-primary)]">
                   Eğitim merkezleri yükleniyor
@@ -2195,7 +2164,7 @@ export default function FirstAidCourses() {
                   onClick={() =>
                     window.location.reload()
                   }
-                  className="mt-6 h-11 px-5 rounded-xl bg-[var(--accent-blue)] text-white text-sm font-semibold"
+                  className="mt-6 h-11 px-5 rounded-xl bg-[var(--accent-red)] text-white text-sm font-semibold"
                 >
                   Tekrar Dene
                 </button>
@@ -2212,7 +2181,7 @@ export default function FirstAidCourses() {
             ) : (
               <div className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] overflow-hidden shadow-sm">
                 <div className="p-8 sm:p-12 text-center">
-                  <div className="w-16 h-16 mx-auto rounded-2xl bg-[rgba(23,106,246,0.08)] text-[var(--accent-blue)] flex items-center justify-center">
+                  <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--accent-red-light)] text-[var(--accent-red)] flex items-center justify-center">
                     <Building2 className="w-8 h-8" />
                   </div>
 
@@ -2235,7 +2204,7 @@ export default function FirstAidCourses() {
                         onClick={() =>
                           setIsApplicationOpen(true)
                         }
-                        className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-[var(--accent-blue)] text-white text-sm font-semibold hover:brightness-95 transition-all shadow-sm"
+                        className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-[var(--accent-red)] text-white text-sm font-semibold hover:brightness-95 transition-all shadow-sm"
                       >
                         Eğitim Merkezimi Listele
                         <ArrowRight className="w-4 h-4" />
@@ -2262,7 +2231,7 @@ export default function FirstAidCourses() {
               <div className="p-7 sm:p-10">
                 <div className="grid lg:grid-cols-[1fr_auto] gap-8 items-center">
                   <div>
-                    <div className="inline-flex items-center gap-2 rounded-full bg-[rgba(23,106,246,0.08)] text-[var(--accent-blue)] px-3 py-1.5 text-xs font-semibold">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-[var(--accent-red-light)] text-[var(--accent-red)] px-3 py-1.5 text-xs font-semibold">
                       <Building2 className="w-4 h-4" />
                       Eğitim merkezleri için
                     </div>
@@ -2306,7 +2275,7 @@ export default function FirstAidCourses() {
                     onClick={() =>
                       setIsApplicationOpen(true)
                     }
-                    className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[var(--accent-blue)] text-white text-sm font-semibold hover:brightness-95 transition-all shadow-sm whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[var(--accent-red)] text-white text-sm font-semibold hover:brightness-95 transition-all shadow-sm whitespace-nowrap"
                   >
                     Başvuru Yap
                     <ArrowRight className="w-4 h-4" />
@@ -2319,7 +2288,7 @@ export default function FirstAidCourses() {
 
         <section className="py-12 sm:py-16">
           <div className="max-w-[900px] mx-auto px-4 sm:px-6 text-center">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-[rgba(23,106,246,0.08)] text-[var(--accent-blue)] flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-[var(--accent-red-light)] text-[var(--accent-red)] flex items-center justify-center">
               <ShieldCheck className="w-6 h-6" />
             </div>
 

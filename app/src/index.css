@@ -265,12 +265,12 @@ html.dark .shimmer::after {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--accent-blue);
+  background: var(--border-subtle);
   border-radius: 3px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-blue-hover);
+  background: var(--text-muted);
 }
 
 /* Reduced motion */

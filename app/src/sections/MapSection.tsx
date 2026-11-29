@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -549,7 +549,7 @@ export function MapSection({
             disabled={geolocationStatus === 'loading'}
             className="self-start sm:self-auto inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:cursor-wait disabled:opacity-60"
           >
-            <LocateFixed className="w-4 h-4 text-[var(--accent-blue)]" />
+            <LocateFixed className="w-4 h-4 text-[var(--accent-red)]" />
             {geolocationStatus === 'loading'
               ? 'Konum alınıyor...'
               : 'Konumumu Bul'}
@@ -610,7 +610,7 @@ export function MapSection({
             duration: 0.6,
             ease: [0.22, 1, 0.36, 1],
           }}
-                    className="relative z-0 isolate rounded-[22px] overflow-hidden border border-[var(--border)] bg-[#e8edf3] shadow-[0_18px_55px_rgba(15,23,42,0.10)] h-[390px] sm:h-[clamp(450px,52vw,620px)]"
+                    className="relative z-0 isolate rounded-[22px] overflow-hidden border border-[var(--border)] bg-[var(--map-bg)] shadow-[0_18px_55px_rgba(15,23,42,0.10)] h-[390px] sm:h-[clamp(450px,52vw,620px)]"
           style={{
             height: 'clamp(390px, 52vw, 620px)',
           }}
@@ -759,7 +759,7 @@ export function MapSection({
                                   </span>
 
                                   {isNearest && (
-                                    <span className="text-[9px] uppercase tracking-[0.06em] font-bold bg-slate-900 text-white rounded-full px-2 py-0.5">
+                                    <span className="text-[9px] uppercase tracking-[0.06em] font-bold bg-[#d7263d] text-white rounded-full px-2 py-0.5">
                                       En Yakın
                                     </span>
                                   )}
@@ -798,7 +798,7 @@ export function MapSection({
                               </div>
 
                               {oed.distance !== undefined && (
-                                <div className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600">
+                                <div className="inline-flex items-center gap-1 text-[11px] font-bold text-[#d7263d]">
                                   <Navigation className="w-3 h-3" />
 
                                   {oed.distance < 1000
@@ -824,7 +824,7 @@ export function MapSection({
                                   'noopener,noreferrer'
                                 )
                               }
-                              className="mt-3 w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-blue-600 text-white text-[11px] font-bold shadow-sm transition-all hover:bg-blue-700 hover:shadow-md active:scale-[0.98]"
+                              className="mt-3 w-full inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#d7263d] text-white text-[11px] font-bold shadow-sm transition-all hover:bg-[#b3132a] hover:shadow-md active:scale-[0.98]"
                             >
                               <Navigation className="w-3.5 h-3.5" />
                               Yol Tarifi Al

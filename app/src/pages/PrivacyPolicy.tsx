@@ -1,15 +1,15 @@
+import { HeaderBar } from '@/sections/HeaderBar';
+
 export default function PrivacyPolicy() {
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      <div className="mx-auto max-w-4xl px-6 py-12">
-        <a
-          href="/"
-          className="mb-8 inline-block text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
-        >
-          ← En Yakın OED'ye Dön
-        </a>
+      <HeaderBar />
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 pt-[104px] sm:pt-[120px] pb-12">
+        <p className="mb-3 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">
+          Yasal
+        </p>
 
-        <h1 className="mb-3 text-4xl font-bold text-[var(--text-primary)]">
+        <h1 className="mb-3 text-[2.1rem] sm:text-5xl font-extrabold tracking-[-0.02em] leading-[1.08] text-[var(--text-primary)]">
           Gizlilik Politikası
         </h1>
 
@@ -17,9 +17,9 @@ export default function PrivacyPolicy() {
           Son güncelleme: 1 Ekim 2026
         </p>
 
-        <div className="space-y-8 leading-7 text-[var(--text-secondary)]">
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+        <div className="space-y-4 leading-7 text-[var(--text-secondary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               1. Genel
             </h2>
             <p>
@@ -29,8 +29,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               2. Toplanan ve İşlenen Bilgiler
             </h2>
             <p>
@@ -45,8 +45,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               3. Konum Verileri
             </h2>
             <p>
@@ -57,8 +57,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               4. Çerezler ve Yerel Depolama
             </h2>
             <p>
@@ -68,8 +68,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               5. Verilerin Paylaşılması
             </h2>
             <p>
@@ -78,8 +78,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               6. Veri Saklama ve Silme
             </h2>
             <p>
@@ -93,8 +93,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               7. Güvenlik
             </h2>
             <p>
@@ -103,8 +103,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               8. Çocukların Gizliliği
             </h2>
             <p>
@@ -114,8 +114,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               9. Politika Değişiklikleri
             </h2>
             <p>
@@ -125,8 +125,8 @@ export default function PrivacyPolicy() {
             </p>
           </section>
 
-          <section>
-            <h2 className="mb-3 text-xl font-semibold text-[var(--text-primary)]">
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               10. İletişim
             </h2>
             <p>
@@ -138,7 +138,7 @@ export default function PrivacyPolicy() {
             <p className="mt-3">
               <a
                 href="mailto:alperoyanik@gmail.com"
-                className="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+                className="font-semibold text-[var(--accent-red)] hover:underline"
               >
                 alperoyanik@gmail.com
               </a>

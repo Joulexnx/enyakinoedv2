@@ -1,4 +1,4 @@
-﻿import {
+import {
   useEffect,
   useMemo,
   useRef,
@@ -146,7 +146,7 @@ function InputField({
     <label className="block">
       <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
         {icon && (
-          <span className="text-[var(--accent-blue)]">
+          <span className="text-[var(--accent-red)]">
             {icon}
           </span>
         )}
@@ -162,7 +162,7 @@ function InputField({
           )
         }
         placeholder={placeholder}
-        className="w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-blue)] focus:ring-4 focus:ring-[var(--accent-blue)]/10"
+        className="w-full rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-red)] focus:ring-4 focus:ring-[var(--accent-red)]/10"
       />
     </label>
   );
@@ -192,7 +192,7 @@ function TextAreaField({
     <label className="block">
       <span className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
         {icon && (
-          <span className="text-[var(--accent-blue)]">
+          <span className="text-[var(--accent-red)]">
             {icon}
           </span>
         )}
@@ -208,7 +208,7 @@ function TextAreaField({
         }
         placeholder={placeholder}
         rows={rows}
-        className="w-full resize-y rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3.5 text-sm leading-6 text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-blue)] focus:ring-4 focus:ring-[var(--accent-blue)]/10"
+        className="w-full resize-y rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3.5 text-sm leading-6 text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-secondary)] focus:border-[var(--accent-red)] focus:ring-4 focus:ring-[var(--accent-red)]/10"
       />
     </label>
   );
@@ -230,7 +230,7 @@ function SectionHeader({
 }) {
   return (
     <div className="mb-6 flex items-start gap-4">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-blue)]/10 text-[var(--accent-blue)]">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[var(--accent-red)]/10 text-[var(--accent-red)]">
         {icon}
       </div>
 
@@ -268,7 +268,7 @@ function StatusCard({
       ? 'bg-emerald-500/10 text-emerald-500'
       : accent === 'gold'
       ? 'bg-amber-500/10 text-amber-500'
-      : 'bg-[var(--accent-blue)]/10 text-[var(--accent-blue)]';
+      : 'bg-[var(--accent-red)]/10 text-[var(--accent-red)]';
 
   return (
     <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] p-4">
@@ -847,8 +847,8 @@ export default function CourseCenterManagement() {
       <div className="min-h-screen bg-[var(--bg-primary)] px-4 pb-24 pt-8">
         <div className="mx-auto flex min-h-[75vh] max-w-3xl items-center justify-center">
           <div className="text-center">
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-[var(--accent-blue)]/10">
-              <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-blue)]" />
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-3xl bg-[var(--accent-red)]/10">
+              <Loader2 className="h-8 w-8 animate-spin text-[var(--accent-red)]" />
             </div>
 
             <h1 className="text-lg font-bold text-[var(--text-primary)]">
@@ -893,7 +893,7 @@ export default function CourseCenterManagement() {
                 (window.location.href =
                   '/ilk-yardim-kurslari')
               }
-              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[var(--accent-blue)] px-5 py-3 text-sm font-bold text-white"
+              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[var(--accent-red)] px-5 py-3 text-sm font-bold text-white"
             >
               <ArrowLeft className="h-4 w-4" />
               Kurs Merkezlerine Dön
@@ -963,7 +963,7 @@ export default function CourseCenterManagement() {
 
         <section className="relative mb-5 overflow-hidden rounded-[2rem] border border-[var(--border-color)] bg-[var(--bg-secondary)] shadow-sm">
 
-          <div className="absolute -right-24 -top-24 h-56 w-56 rounded-full bg-[var(--accent-blue)]/10 blur-3xl" />
+          <div className="absolute -right-24 -top-24 h-56 w-56 rounded-full bg-[var(--accent-red)]/10 blur-3xl" />
 
           <div className="relative p-5 sm:p-7">
 
@@ -992,7 +992,7 @@ export default function CourseCenterManagement() {
 
                   <div className="mb-2 flex flex-wrap items-center gap-2">
 
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-blue)]/10 px-2.5 py-1 text-[11px] font-bold text-[var(--accent-blue)]">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-red)]/10 px-2.5 py-1 text-[11px] font-bold text-[var(--accent-red)]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       Kurs Merkezi Yönetimi
                     </span>
@@ -1013,7 +1013,7 @@ export default function CourseCenterManagement() {
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--text-secondary)]">
 
                     <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-4 w-4 text-[var(--accent-blue)]" />
+                      <MapPin className="h-4 w-4 text-[var(--accent-red)]" />
                       {center.district ||
                         'İlçe belirtilmedi'}
                     </span>
@@ -1033,7 +1033,7 @@ export default function CourseCenterManagement() {
 
                 <a
                   href="/ilk-yardim-kurslari"
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition hover:border-[var(--accent-blue)] hover:text-[var(--accent-blue)]"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] px-4 py-3 text-sm font-bold text-[var(--text-primary)] transition hover:border-[var(--accent-red)] hover:text-[var(--accent-red)]"
                 >
                   <ExternalLink className="h-4 w-4" />
                   Siteyi Gör
@@ -1044,7 +1044,7 @@ export default function CourseCenterManagement() {
                   onClick={
                     copyManagementLink
                   }
-                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent-blue)] px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
+                  className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent-red)] px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
                 >
                   {copied ? (
                     <>
@@ -1412,7 +1412,7 @@ export default function CourseCenterManagement() {
                     onClick={() =>
                       logoInputRef.current?.click()
                     }
-                    className="inline-flex items-center gap-2 rounded-2xl bg-[var(--accent-blue)] px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
+                    className="inline-flex items-center gap-2 rounded-2xl bg-[var(--accent-red)] px-4 py-3 text-sm font-bold text-white transition hover:opacity-90"
                   >
                     <Upload className="h-4 w-4" />
                     {center.logo
@@ -1477,12 +1477,12 @@ export default function CourseCenterManagement() {
                 description="Kurs merkezinizi gösteren fotoğrafları yönetin."
               />
 
-              <div className="shrink-0 rounded-2xl bg-[var(--accent-blue)]/10 px-4 py-3 text-center">
+              <div className="shrink-0 rounded-2xl bg-[var(--accent-red)]/10 px-4 py-3 text-center">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   Görsel
                 </div>
 
-                <div className="mt-0.5 text-lg font-bold text-[var(--accent-blue)]">
+                <div className="mt-0.5 text-lg font-bold text-[var(--accent-red)]">
                   {galleryCount}
                   <span className="text-sm font-medium text-[var(--text-secondary)]">
                     {' '}
@@ -1496,7 +1496,7 @@ export default function CourseCenterManagement() {
             {galleryCount === 0 ? (
               <div className="rounded-3xl border-2 border-dashed border-[var(--border-color)] bg-[var(--bg-primary)] p-8 text-center">
 
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-blue)]/10 text-[var(--accent-blue)]">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--accent-red)]/10 text-[var(--accent-red)]">
                   <ImagePlus className="h-7 w-7" />
                 </div>
 
@@ -1514,7 +1514,7 @@ export default function CourseCenterManagement() {
                   onClick={() =>
                     galleryInputRef.current?.click()
                   }
-                  className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[var(--accent-blue)] px-5 py-3 text-sm font-bold text-white"
+                  className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-[var(--accent-red)] px-5 py-3 text-sm font-bold text-white"
                 >
                   <Plus className="h-4 w-4" />
                   İlk Görseli Ekle
@@ -1562,7 +1562,7 @@ export default function CourseCenterManagement() {
                   (upload, index) => (
                     <div
                       key={`${upload.name}-${index}`}
-                      className="group relative aspect-square overflow-hidden rounded-2xl border-2 border-dashed border-[var(--accent-blue)] bg-[var(--bg-primary)]"
+                      className="group relative aspect-square overflow-hidden rounded-2xl border-2 border-dashed border-[var(--accent-red)] bg-[var(--bg-primary)]"
                     >
                       <img
                         src={
@@ -1572,7 +1572,7 @@ export default function CourseCenterManagement() {
                         className="h-full w-full object-cover"
                       />
 
-                      <div className="absolute bottom-2 left-2 rounded-full bg-[var(--accent-blue)] px-2.5 py-1 text-[10px] font-bold text-white">
+                      <div className="absolute bottom-2 left-2 rounded-full bg-[var(--accent-red)] px-2.5 py-1 text-[10px] font-bold text-white">
                         Yeni
                       </div>
 
@@ -1599,7 +1599,7 @@ export default function CourseCenterManagement() {
                     onClick={() =>
                       galleryInputRef.current?.click()
                     }
-                    className="flex aspect-square flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] transition hover:border-[var(--accent-blue)] hover:bg-[var(--accent-blue)]/5 hover:text-[var(--accent-blue)]"
+                    className="flex aspect-square flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-secondary)] transition hover:border-[var(--accent-red)] hover:bg-[var(--accent-red)]/5 hover:text-[var(--accent-red)]"
                   >
                     <Plus className="mb-2 h-7 w-7" />
 
@@ -1624,7 +1624,7 @@ export default function CourseCenterManagement() {
             />
 
             <div className="mt-5 flex items-start gap-3 rounded-2xl bg-[var(--bg-primary)] p-4">
-              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-blue)]" />
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-red)]" />
 
               <p className="text-xs leading-5 text-[var(--text-secondary)]">
                 JPG, PNG veya WEBP kullanın.
@@ -1699,8 +1699,8 @@ export default function CourseCenterManagement() {
 
             </div>
 
-            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[var(--accent-blue)]/10 bg-[var(--accent-blue)]/5 p-4">
-              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-blue)]" />
+            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[var(--accent-red)]/10 bg-[var(--accent-red)]/5 p-4">
+              <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-red)]" />
 
               <div>
                 <p className="text-sm font-semibold text-[var(--text-primary)]">
@@ -1748,7 +1748,7 @@ export default function CourseCenterManagement() {
                   onClick={
                     copyManagementLink
                   }
-                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent-blue)] px-4 py-3 text-sm font-bold text-white"
+                  className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--accent-red)] px-4 py-3 text-sm font-bold text-white"
                 >
                   {copied ? (
                     <>
@@ -1823,7 +1823,7 @@ export default function CourseCenterManagement() {
                 onClick={
                   handleSave
                 }
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent-blue)] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[var(--accent-blue)]/20 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[250px]"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[var(--accent-red)] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[var(--accent-red)]/20 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:min-w-[250px]"
               >
                 {saving ? (
                   <>
