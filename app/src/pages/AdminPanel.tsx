@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock } from 'lucide-react';
+import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock, Trash2 } from 'lucide-react';
 
 type Tab = 'oed' | 'volunteers' | 'calls' | 'courses';
 type Row = Record<string, any>;
@@ -196,6 +196,16 @@ function VolunteersTab() {
     }
   };
 
+  const remove = async (r: Row) => {
+    if (!window.confirm(`${r.name} adlı gönüllü kalıcı olarak silinsin mi? Bu geri alınamaz.`)) return;
+    try {
+      await api('deleteVolunteer', { id: r.id });
+      setRows((rs) => (rs || []).filter((x) => x.id !== r.id));
+    } catch (x) {
+      alert(x instanceof Error ? x.message : 'Silinemedi');
+    }
+  };
+
   const active = (rows || []).filter((r) => r.approved && r.is_active && r.player_id).length;
   return (
     <div>
@@ -210,7 +220,7 @@ function VolunteersTab() {
             <thead className="text-left text-[var(--text-muted)]">
               <tr className="border-b border-[var(--border-subtle)]">
                 <th className="p-3">Ad</th><th className="p-3">Telefon</th><th className="p-3">Sertifika</th><th className="p-3">Bildirim</th>
-                <th className="p-3">Son konum</th><th className="p-3">Bildirim alsın</th>
+                <th className="p-3">Son konum</th><th className="p-3">Bildirim alsın</th><th className="p-3"><span className="sr-only">Sil</span></th>
               </tr>
             </thead>
             <tbody>
@@ -226,6 +236,11 @@ function VolunteersTab() {
                       {r.approved && r.is_active ? 'Evet' : 'Hayır'}
                     </button>
                     {!r.is_active && <span className="ml-2 text-xs text-[var(--text-muted)]">(kendisi ayrıldı)</span>}
+                  </td>
+                  <td className="p-3 text-right">
+                    <button onClick={() => remove(r)} aria-label={`${r.name} gönüllüsünü sil`} title="Sil" className={`${btn} min-h-8 px-2.5 text-[var(--accent-red)] hover:bg-[var(--accent-red-light)]`}>
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </td>
                 </tr>
               ))}

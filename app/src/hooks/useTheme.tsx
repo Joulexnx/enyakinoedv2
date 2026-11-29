@@ -28,6 +28,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.remove('dark');
     }
     localStorage.setItem('theme', theme);
+
+    // Telefonun üst durum çubuğu (saat kısmı) uygulamanın temasıyla aynı renkte olsun
+    const color = theme === 'dark' ? '#121011' : '#F7F5F2';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+    const meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.content = color;
+    document.head.appendChild(meta);
+    root.style.colorScheme = theme;
   }, [theme]);
 
   // Listen for system preference changes

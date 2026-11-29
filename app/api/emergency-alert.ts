@@ -1,10 +1,10 @@
 // Acil durumda yakındaki ONAYLI gönüllülere bildirim gönderir.
 // Gönüllü konumları ve kimlikleri asla tarayıcıya dönmez; yalnızca kaç kişiye gittiği döner.
-import { ONESIGNAL_APP_ID, allow, clientHash, distanceM, inTurkey, onlyPost, readBody, sb } from './_lib.js';
+import { NOTIFICATION_BANNER, NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, distanceM, inTurkey, onlyPost, readBody, sb } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
-const RADII = [500, 1000, 2000, 3000]; // metre; en az 3 kişiye ulaşana kadar genişler
+const RADII = [500, 1000]; // metre; en fazla 1 km. 500 m'de 3 kişi yoksa 1 km'ye genişler
 const MIN_TARGET = 3;
 const MAX_TARGET = 25;
 
@@ -29,8 +29,8 @@ export default async function handler(req: any, res: any) {
       return res.status(429).json({ error: 'Sistem şu an yoğun. 112 ile iletişimde kalın.' });
     }
 
-    // Kabaca 3,5 km'lik kutu içindeki onaylı, aktif, bildirimi açık gönüllüler
-    const dLat = 0.032, dLng = 0.042;
+    // 1 km çevredeki onaylı, aktif, bildirimi açık gönüllüler (önce kutuyla kaba eleme)
+    const dLat = 0.012, dLng = 0.016; // ~1,3 km'lik ön eleme kutusu
     const q =
       `volunteers?select=lat,lng,player_id&approved=eq.true&is_active=eq.true&player_id=not.is.null` +
       `&lat=gte.${lat - dLat}&lat=lte.${lat + dLat}&lng=gte.${lng - dLng}&lng=lte.${lng + dLng}&limit=500`;
@@ -66,10 +66,12 @@ export default async function handler(req: any, res: any) {
             en: 'CPR / AED help is needed near you. Tap for directions.',
           },
           url: mapsUrl,
-          chrome_web_icon: 'https://www.enyakinoed.com.tr/launchericon-192x192.png',
-          large_icon: 'https://www.enyakinoed.com.tr/launchericon-192x192.png',
-          android_accent_color: 'FFD7263D',
-          web_buttons: [{ id: 'yol', text: 'Yol tarifi al', url: mapsUrl }],
+          ...NOTIFICATION_STYLE,
+          chrome_web_image: NOTIFICATION_BANNER,
+          big_picture: NOTIFICATION_BANNER,
+          web_buttons: [{ id: 'yol', text: '🧭 Yol tarifi al', url: mapsUrl }],
+          buttons: [{ id: 'yol', text: 'Yol tarifi al' }],
+          require_interaction: true,
           data: { latitude: lat, longitude: lng, type: 'emergency' },
           priority: 10,
           ttl: 900,

@@ -53,6 +53,12 @@ export default async function handler(req: any, res: any) {
         return res.status(200).json({ ok: true });
       }
 
+      case 'deleteVolunteer': {
+        if (!UUID.test(String(b.id))) return res.status(400).json({ error: 'Geçersiz kayıt.' });
+        await sb(`volunteers?id=eq.${b.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+        return res.status(200).json({ ok: true });
+      }
+
       /* ---- Acil çağrılar (Supabase) ---- */
       case 'calls':
         return res.status(200).json({

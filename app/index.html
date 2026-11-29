@@ -8,7 +8,21 @@
     
  
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#F7F5F2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121011" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Sayfa yüklenmeden önce kayıtlı temaya göre durum çubuğu rengini ayarla (beyaz parlama olmasın)
+      (function () {
+        try {
+          var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          if (t === 'dark') document.documentElement.classList.add('dark');
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.remove(); });
+          var m = document.createElement('meta'); m.name = 'theme-color'; m.content = t === 'dark' ? '#121011' : '#F7F5F2';
+          document.head.appendChild(m);
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/png" sizes="192x192" href="/launchericon-192x192.png" />
     <link rel="apple-touch-icon" href="/launchericon-512x512.png" />
     
