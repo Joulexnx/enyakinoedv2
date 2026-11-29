@@ -13,7 +13,7 @@ const infoCards = [
   {
     icon: <HeartPulse className="w-7 h-7 text-[var(--accent-red)]" />,
     iconBg: 'bg-[var(--accent-red-light)]',
-    image: './oed-device.jpg',
+    image: '/oed-device.jpg',
     title: t("OED Nedir?"),
     shortText:
       t("Otomatik Eksternal Defibrilatör (OED), ani kalp durması durumunda kalbi elektrik şoku ile normale döndüren taşınabilir bir cihazdır."),
@@ -28,7 +28,7 @@ const infoCards = [
   {
     icon: <BookOpen className="w-7 h-7 text-[var(--accent-blue)]" />,
     iconBg: 'bg-[var(--accent-blue-light)]',
-    image: './tyd-training.jpg',
+    image: '/tyd-training.jpg',
     title: t("Nasıl Kullanılır?"),
     shortText:
       t("OED cihazları sesli ve görsel talimatlarla yönlendirme yapar. Cihazı açın, pedleri göğüse yerleştirin ve cihazın yönergelerini izleyin."),
