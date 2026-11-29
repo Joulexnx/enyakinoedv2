@@ -1,5 +1,5 @@
 // Ziyaretçinin "OED ekle" formu. Kayıt E-Tablo'ya "Beklemede" olarak düşer, onaylanınca haritada görünür.
-import { allow, clientHash, gas, inTurkey, onlyPost, readBody } from './_lib.js';
+import { allow, clientHash, gas, inTurkey, notifyAdmins, onlyPost, readBody } from './_lib.js';
 
 const MAX_PHOTO_B64 = 3_000_000; // ~2,2 MB (istemci zaten küçültüyor)
 
@@ -37,6 +37,7 @@ export default async function handler(req: any, res: any) {
         photo: b.photo ? { data: b.photo.data, mimeType: 'image/jpeg' } : null,
       },
     });
+    await notifyAdmins({ title: '📍 Yeni OED önerisi', body: `${name.slice(0, 80)} onayını bekliyor.`, url: '/panel?sekme=oed' });
     return res.status(200).json({ ok: true, id: out?.id });
   } catch (e: any) {
     console.error('oed-submit hatası:', e?.message);

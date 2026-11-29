@@ -1,6 +1,6 @@
 // Gönüllü kaydı, konum güncelleme ve ayrılma. Veritabanına yalnızca bu sunucu kodu yazar.
 import { Buffer } from 'node:buffer';
-import { NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, inTurkey, onlyPost, readBody, rpc, sb, storageUpload } from './_lib.js';
+import { NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, inTurkey, notifyAdmins, onlyPost, readBody, rpc, sb, storageUpload } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -43,6 +43,7 @@ export default async function handler(req: any, res: any) {
         p_player_id: typeof b.playerId === 'string' && b.playerId ? b.playerId.slice(0, 100) : null,
       });
       const row = Array.isArray(rows) ? rows[0] : rows;
+      await notifyAdmins({ title: '🙋 Yeni gönüllü', body: `${name.split(' ')[0]} gönüllü olarak kaydoldu${b.certified === true ? ' (ilk yardım sertifikası var)' : ''}.`, url: '/panel?sekme=volunteers' });
       return res.status(200).json({ id: row.volunteer_id, token: row.device_token });
     }
 
@@ -134,6 +135,7 @@ export default async function handler(req: any, res: any) {
         headers: { Prefer: 'return=minimal' },
         body: JSON.stringify({ cert_path: path, cert_status: 'pending', cert_uploaded_at: new Date().toISOString(), cert_reviewed_at: null }),
       });
+      await notifyAdmins({ title: '📄 Sertifika onay bekliyor', body: `${String(v.name).split(' ')[0]} ilk yardım sertifikasını yükledi.`, url: '/panel?sekme=volunteers' });
       return res.status(200).json({ certStatus: 'pending' });
     }
 

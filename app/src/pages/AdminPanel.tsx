@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock, Trash2 } from 'lucide-react';
+import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock, Trash2, BellRing, BellOff } from 'lucide-react';
+import { getOneSignalSubscriptionId, requestOneSignalPermission } from '@/lib/onesignal';
 
 type Tab = 'oed' | 'volunteers' | 'calls' | 'courses';
 type Row = Record<string, any>;
@@ -437,11 +438,102 @@ function CoursesTab() {
 
 /* ---------------- Sayfa ---------------- */
 
+/** Bu cihaza yönetici bildirimleri: acil çağrı, yeni gönüllü, OED önerisi, kurs başvurusu, sertifika */
+function PushCard() {
+  const [state, setState] = useState<'loading' | 'on' | 'off' | 'unsupported'>('loading');
+  const [devices, setDevices] = useState(0);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const standalone = typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || (navigator as any).standalone === true);
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+
+  const refresh = useCallback(async () => {
+    if (!('Notification' in window) && !ios) return setState('unsupported');
+    try {
+      const id = Notification?.permission === 'granted' ? await getOneSignalSubscriptionId() : null;
+      const r = await api('pushStatus', { subscriptionId: id || '' });
+      setDevices(r.devices || 0);
+      setState(r.registered ? 'on' : 'off');
+    } catch {
+      setState('off');
+    }
+  }, [ios]);
+  useEffect(() => { refresh(); }, [refresh]);
+
+  const enable = async () => {
+    setBusy(true);
+    setMsg('');
+    try {
+      const id = await requestOneSignalPermission();
+      if (!id) throw new Error(ios && !standalone ? 'iPhone’da önce paneli ana ekrana ekleyip oradan açman gerekiyor.' : 'Bildirim izni verilmedi. Tarayıcı ayarlarından bu siteye izin verip tekrar dene.');
+      const label = `${ios ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'Android' : 'Bilgisayar'} · ${new Date().toLocaleDateString('tr-TR')}`;
+      await api('pushRegister', { subscriptionId: id, label });
+      await api('pushTest');
+      setMsg('Açıldı. Birkaç saniye içinde bir test bildirimi gelmeli.');
+      await refresh();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : 'Açılamadı.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const disable = async () => {
+    setBusy(true);
+    try {
+      const id = await getOneSignalSubscriptionId();
+      if (id) await api('pushUnregister', { subscriptionId: id });
+      setMsg('Bu cihazda panel bildirimleri kapatıldı.');
+      await refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+  const test = async () => {
+    setMsg('');
+    await api('pushTest').then(() => setMsg('Test bildirimi gönderildi.')).catch((e) => setMsg(e.message));
+  };
+
+  if (state === 'loading') return null;
+  return (
+    <section className={`${card} mb-5 flex flex-wrap items-center gap-3 p-4`}>
+      <span className={`grid h-10 w-10 place-items-center rounded-xl ${state === 'on' ? 'bg-[var(--accent-green-light)] text-[var(--accent-green)]' : 'bg-[var(--accent-red-light)] text-[var(--accent-red)]'}`}>
+        {state === 'on' ? <BellRing className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-bold text-[var(--text-primary)]">{state === 'on' ? 'Bu cihaza panel bildirimleri geliyor' : 'Panel bildirimleri'}</p>
+        <p className="text-sm text-[var(--text-muted)]">
+          {state === 'unsupported'
+            ? 'Bu tarayıcı bildirim desteklemiyor.'
+            : 'Acil çağrı, yeni gönüllü, OED önerisi, kurs başvurusu ve sertifika yüklemelerinde anında haber al.'}
+          {devices > 0 && ` · ${devices} cihaz kayıtlı`}
+        </p>
+        {ios && !standalone && state !== 'on' && <p className="mt-1 text-xs text-[var(--text-muted)]">iPhone: Paylaş → Ana Ekrana Ekle ile paneli ekle, oradan açıp bu düğmeye bas.</p>}
+        {msg && <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]" aria-live="polite">{msg}</p>}
+      </div>
+      {state === 'off' && (
+        <button onClick={enable} disabled={busy} className={`${btn} bg-[var(--accent-red)] text-white disabled:opacity-60`}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellRing className="h-4 w-4" />} Bu cihaza bildirim gönder
+        </button>
+      )}
+      {state === 'on' && (
+        <>
+          <button onClick={test} className={btnGhost}>Test bildirimi</button>
+          <button onClick={disable} disabled={busy} className={btnGhost}>Kapat</button>
+        </>
+      )}
+    </section>
+  );
+}
+
 const TABS: [Tab, string][] = [['oed', 'OED önerileri'], ['volunteers', 'Gönüllüler'], ['calls', 'Acil çağrılar'], ['courses', 'Kurs merkezleri']];
 
 export default function AdminPanel() {
   const [auth, setAuth] = useState<'checking' | 'in' | 'out'>('checking');
-  const [tab, setTab] = useState<Tab>('oed');
+  const [tab, setTab] = useState<Tab>(() => {
+    // Bildirimden gelindiyse ilgili sekme (ör. /panel?sekme=calls)
+    const q = new URLSearchParams(window.location.search).get('sekme');
+    return (['oed', 'volunteers', 'calls', 'courses'] as Tab[]).includes(q as Tab) ? (q as Tab) : 'oed';
+  });
 
   useEffect(() => {
     document.title = 'Yönetim paneli – En Yakın OED';
@@ -475,6 +567,7 @@ export default function AdminPanel() {
         </nav>
       </header>
       <main className="mx-auto max-w-[1200px] px-4 sm:px-6 py-6">
+        <PushCard />
         {tab === 'oed' && <OedTab />}
         {tab === 'volunteers' && <VolunteersTab />}
         {tab === 'calls' && <CallsTab />}

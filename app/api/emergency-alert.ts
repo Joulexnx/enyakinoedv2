@@ -1,6 +1,6 @@
 // Acil durumda yakındaki ONAYLI gönüllülere bildirim gönderir.
 // Gönüllü konumları ve kimlikleri asla tarayıcıya dönmez; yalnızca kaç kişiye gittiği döner.
-import { NOTIFICATION_BANNER, NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, distanceM, inTurkey, onlyPost, readBody, sb } from './_lib.js';
+import { NOTIFICATION_BANNER, NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, distanceM, inTurkey, notifyAdmins, onlyPost, readBody, sb } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -123,6 +123,7 @@ export default async function handler(req: any, res: any) {
       console.error('OneSignal hatası:', error);
       return res.status(502).json({ error: 'Bildirim gönderilemedi. 112 ile iletişimde kalın.' });
     }
+    await notifyAdmins({ title: '🚨 Acil çağrı yapıldı', body: targets.length ? `${targets.length} gönüllüye bildirim gitti (${radius >= 1000 ? radius / 1000 + ' km' : radius + ' m'} içinde).` : 'Yakında bildirim alabilecek gönüllü yoktu.', url: '/panel?sekme=calls' });
     return res.status(200).json({ notified: targets.length, radius, callId: call.id, callerToken: call.caller_token });
   } catch (e: any) {
     console.error('emergency-alert hatası:', e?.message);
