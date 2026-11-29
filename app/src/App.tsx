@@ -6,7 +6,6 @@ import { useVolunteerTracking } from '@/hooks/useVolunteerTracking';
 import { HeaderBar } from '@/sections/HeaderBar';
 import { EmergencyAlertBanner } from '@/sections/EmergencyAlertBanner';
 import { HeroSection } from '@/sections/HeroSection';
-import { StatisticsDashboard } from '@/sections/StatisticsDashboard';
 import { MapSection } from '@/sections/MapSection';
 import { NearbyOEDList } from '@/sections/NearbyOEDList';
 import { InformationPanel } from '@/sections/InformationPanel';
@@ -26,8 +25,6 @@ function HomePage() {
   const {
     status,
     userLocation,
-    nearestDistance,
-    walkingTime,
     sortedOEDs,
     requestLocation,
   } = useGeolocation();
@@ -61,13 +58,8 @@ function HomePage() {
         <HeroSection
           onRequestLocation={requestLocation}
           onOpenEmergency={() => setEmergencyOpen(true)}
-          oedCount={sortedOEDs.length}
-        />
-
-        <StatisticsDashboard
-          nearestDistance={nearestDistance}
-          walkingTime={walkingTime}
-          oedCount={sortedOEDs.length}
+          oedLocations={sortedOEDs}
+          geolocationStatus={status}
         />
 
         <MapSection
@@ -83,7 +75,7 @@ function HomePage() {
 
         <InformationPanel />
 
-        <TYDGuide />
+        <TYDGuide onOpenEmergency={() => setEmergencyOpen(true)} />
       </main>
 
       <Footer />

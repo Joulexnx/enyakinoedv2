@@ -529,13 +529,12 @@ export function MapSection({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
           <div>
             <div className="inline-flex items-center gap-2 mb-2">
-              <span className="w-2 h-2 rounded-full bg-red-500" />
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                            <span className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">
                 Türkiye OED Haritası
               </span>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)] tracking-tight">
+            <h2 className="text-2xl sm:text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
               OED Konumları
             </h2>
 

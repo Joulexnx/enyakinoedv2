@@ -100,8 +100,8 @@ export function HeaderBar() {
         }}
         className={`fixed top-0 left-0 right-0 z-[60] h-[72px] flex items-center transition-all duration-300 ${
           scrolled
-            ? 'bg-[var(--bg-card)]/95 backdrop-blur-xl border-b border-[var(--border-subtle)] shadow-[0_8px_30px_rgba(0,0,0,0.12)]'
-            : 'bg-[var(--bg-card)]/90 backdrop-blur-md border-b border-[var(--border-subtle)]'
+            ? 'bg-[var(--bg-primary)]/90 backdrop-blur-xl border-b border-[var(--border-subtle)]'
+            : 'bg-[var(--bg-primary)]/85 backdrop-blur-md border-b border-[var(--border-subtle)]'
         }`}
       >
         <div className="max-w-[1240px] mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -113,20 +113,7 @@ export function HeaderBar() {
             className="flex items-center gap-3 group"
             aria-label="En Yakın OED ana sayfa"
           >
-            <div className="relative w-10 h-10 flex-shrink-0">
-              <div className="absolute inset-0 rounded-[13px] bg-[var(--accent-red)] shadow-[0_6px_20px_rgba(239,68,68,0.20)]" />
-
-              <div className="absolute inset-[2px] rounded-[11px] bg-[var(--bg-primary)] flex items-center justify-center">
-                <div className="relative">
-                  <Activity
-                    className="w-5 h-5 text-[var(--accent-red)]"
-                    strokeWidth={2.7}
-                  />
-
-                  <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[var(--bg-card)]" />
-                </div>
-              </div>
-            </div>
+            <img src="/icon.svg" alt="" width="40" height="40" className="w-10 h-10 flex-shrink-0 rounded-[12px]" />
 
             <div className="flex flex-col items-start leading-none">
               <span className="text-[17px] sm:text-[18px] font-bold tracking-tight text-[var(--text-primary)]">
@@ -140,15 +127,27 @@ export function HeaderBar() {
           </button>
 
           {/* DESKTOP CENTER */}
-          <div className="hidden lg:flex items-center">
-            <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[var(--bg-primary)] border border-[var(--border-subtle)]">
-              <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-green)] shadow-[0_0_8px_rgba(16,185,129,0.45)]" />
-
-              <span className="text-xs font-medium text-[var(--text-secondary)]">
-                OED konumlarını kolayca keşfedin
-              </span>
-            </div>
-          </div>
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Ana menü">
+            {[
+              ['Harita', () => scrollToSection('oed-map')],
+              ['Ne yapmalı?', () => scrollToSection('tyd')],
+              ['Bilgi', () => scrollToSection('information')],
+              ['İlk yardım kursları', () => goTo('/ilk-yardim-kurslari')],
+            ].map(([label, action]) => (
+              <button
+                key={label as string}
+                type="button"
+                onClick={action as () => void}
+                className={`px-3 py-2 rounded-[10px] text-[15px] font-medium transition-colors ${
+                  label === 'İlk yardım kursları' && window.location.pathname.startsWith('/ilk-yardim-kurslari')
+                    ? 'text-[var(--text-primary)] bg-[var(--bg-sunken)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
+                }`}
+              >
+                {label as string}
+              </button>
+            ))}
+          </nav>
 
           {/* RIGHT ACTIONS */}
           <div className="flex items-center gap-2">

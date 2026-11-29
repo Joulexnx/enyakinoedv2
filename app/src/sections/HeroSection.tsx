@@ -1,211 +1,176 @@
 import { motion } from 'framer-motion';
-import {
-  MapPin,
-  Siren,
-  HeartHandshake,
-  LockKeyhole,
-} from 'lucide-react';
+import { MapPin, Navigation, Loader2, GraduationCap, HeartPulse } from 'lucide-react';
+import type { GeolocationStatus, OEDLocation } from '@/types';
 
 interface HeroSectionProps {
   onRequestLocation: () => void;
   onOpenEmergency: () => void;
-  oedCount: number;
+  /** Konum alındıysa mesafeye göre sıralı liste */
+  oedLocations: OEDLocation[];
+  geolocationStatus: GeolocationStatus;
 }
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-};
+const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
+const WALK_MPS = 1.4;
 
-const itemVariants = {
-  hidden: {
-    opacity: 0,
-    y: 20,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: [
-        0.22,
-        1,
-        0.36,
-        1,
-      ] as [
-        number,
-        number,
-        number,
-        number
-      ],
-    },
-  },
-};
+function formatDistance(m: number) {
+  return m < 1000 ? `${m} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`;
+}
+
+function cityOf(address: string) {
+  const parts = address.split(',').map((p) => p.trim()).filter(Boolean);
+  return parts[parts.length - 1] ?? '';
+}
 
 export function HeroSection({
   onRequestLocation,
   onOpenEmergency,
-  oedCount,
+  oedLocations,
+  geolocationStatus,
 }: HeroSectionProps) {
+  const nearest = oedLocations[0]?.distance !== undefined ? oedLocations[0] : null;
+  const cityCount = new Set(oedLocations.map((o) => cityOf(o.address)).filter(Boolean)).size;
+  const walkMin = nearest ? Math.max(1, Math.ceil(nearest.distance! / WALK_MPS / 60)) : 0;
+
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
   return (
-    <section className="pt-32 sm:pt-36 pb-12 sm:pb-16 px-4 sm:px-6">
-      <div className="max-w-[1200px] mx-auto">
-        <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
+    <section className="pt-[104px] sm:pt-[120px] pb-10 sm:pb-14 px-4 sm:px-6">
+      <div className="max-w-[1200px] mx-auto grid lg:grid-cols-[1.25fr_1fr] gap-8 lg:gap-12 items-center">
+        {/* SOL */}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
+          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)] mb-3.5">
+            Ani kalp durması · Her dakika önemli
+          </p>
 
-          {/* SOL TARAF */}
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-            className="flex-1 max-w-xl"
+          <h1 className="text-[2.1rem] sm:text-5xl lg:text-[3.5rem] font-extrabold leading-[1.08] tracking-[-0.02em] text-[var(--text-primary)]">
+            Birisi yere yığıldıysa
+            <br />
+            <span className="text-[var(--accent-red)]">önce 112, sonra OED.</span>
+          </h1>
+
+          <p className="mt-4 mb-7 max-w-[34em] text-base sm:text-lg leading-relaxed text-[var(--text-muted)]">
+            Türkiye'de size en yakın otomatik eksternal defibrilatörü (OED) saniyeler içinde bulun. Erken kalp masajı ve
+            OED, hayatta kalma şansını iki-üç katına çıkarabilir.
+          </p>
+
+          {/* ACİL DURUM */}
+          <button
+            type="button"
+            onClick={onOpenEmergency}
+            className="group relative w-full sm:max-w-[460px] flex flex-col items-start gap-0.5 rounded-[20px] bg-[var(--accent-red)] pl-[62px] pr-6 pt-5 pb-[18px] text-left text-white shadow-[0_10px_30px_rgba(215,38,61,0.35)] transition-transform hover:-translate-y-0.5 active:scale-[0.98]"
           >
+            <span className="absolute left-[26px] top-1/2 -mt-[9px] h-[18px] w-[18px] rounded-full bg-white" aria-hidden="true">
+              <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-70" />
+            </span>
+            <span className="text-[1.3rem] sm:text-[1.45rem] font-extrabold tracking-[0.02em] leading-tight">ACİL DURUM MODU</span>
+            <span className="text-sm font-medium opacity-90">112 · en yakın OED · kalp masajı ritmi</span>
+          </button>
 
-            {/* BAŞLIK */}
-            <motion.h1
-              variants={itemVariants}
-              className="text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-[var(--text-primary)] leading-[1.15] tracking-tight"
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={onRequestLocation}
+              disabled={geolocationStatus === 'loading'}
+              className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 py-3 font-semibold text-[var(--bg-primary)] hover:opacity-90 disabled:opacity-60"
             >
-              Hayat Kurtarmak İçin{' '}
-              <span className="text-[var(--accent-red)]">
-                Saniyeler İçinde
-              </span>{' '}
-              OED Bulun
-            </motion.h1>
-
-            {/* AÇIKLAMA */}
-            <motion.p
-              variants={itemVariants}
-              className="mt-4 text-base sm:text-lg text-[var(--text-secondary)] leading-relaxed"
+              {geolocationStatus === 'loading' ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
+              En yakın OED'yi bul
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo('tyd')}
+              className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-[var(--text-primary)] ring-[1.5px] ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-sunken)]"
             >
-              Türkiye'de ani kalp durması durumunda size en yakın
-              otomatik eksternal defibrilatörü (OED) kolayca bulun.
-            </motion.p>
-
-            {/* AKSİYONLAR */}
-            <motion.div
-              variants={itemVariants}
-              className="mt-8 flex flex-wrap items-stretch gap-3"
+              <HeartPulse className="h-4 w-4" /> Kalp masajı nasıl yapılır?
+            </button>
+            <a
+              href="/ilk-yardim-kurslari"
+              className="w-full sm:w-auto min-h-12 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold text-[var(--text-primary)] ring-[1.5px] ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-sunken)]"
             >
+              <GraduationCap className="h-4 w-4" /> İlk yardım kursu bul
+            </a>
+          </div>
+        </motion.div>
 
-              {/* KONUM */}
-              <button
-                onClick={onRequestLocation}
-                className="flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-[var(--accent-blue)] text-white text-base font-semibold shadow-glow-blue hover:bg-[var(--accent-blue-hover)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200"
-              >
-                <MapPin className="w-5 h-5" />
+        {/* SAĞ: EN YAKIN OED KARTI */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.15, ease }}
+          className="overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-[var(--shadow-card)]"
+          aria-live="polite"
+        >
+          <div className="p-6 sm:p-7">
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              {nearest ? 'Sana en yakın OED' : 'En yakın OED'}
+            </p>
 
-                <span>
-                  Konumumu Kullan
-                </span>
-              </button>
-
-              {/* ACİL YARDIM */}
-              <button
-                type="button"
-                onClick={onOpenEmergency}
-                className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[var(--accent-red)]/40 bg-[var(--accent-red-light)] text-left min-w-[165px] hover:-translate-y-0.5 hover:border-[var(--accent-red)] transition-all duration-200"
-              >
-                <div className="w-9 h-9 rounded-lg bg-[var(--accent-red)] flex items-center justify-center flex-shrink-0">
-                  <Siren className="w-4 h-4 text-white" />
+            {nearest ? (
+              <>
+                <p className="text-[1.35rem] font-extrabold leading-tight text-[var(--text-primary)]">{nearest.name}</p>
+                <p className="mt-1 mb-4 text-[var(--text-muted)]">{nearest.address}</p>
+                <div className="mb-5 flex gap-6">
+                  <div>
+                    <b className="block text-[2rem] font-extrabold leading-none text-[var(--accent-red)]">
+                      {formatDistance(nearest.distance!)}
+                    </b>
+                    <span className="text-sm text-[var(--text-muted)]">kuş uçuşu</span>
+                  </div>
+                  <div>
+                    <b className="block text-[2rem] font-extrabold leading-none text-[var(--accent-red)]">
+                      {walkMin > 120 ? '–' : `${walkMin} dk`}
+                    </b>
+                    <span className="text-sm text-[var(--text-muted)]">yürüyerek</span>
+                  </div>
                 </div>
-
-                <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-[var(--text-primary)]">
-                    Acil Durum Modu
-                  </span>
-
-                  <span className="text-[10px] text-[var(--text-secondary)] mt-0.5">
-                    112 · en yakın OED · masaj ritmi
-                  </span>
+                <div className="flex flex-wrap gap-2.5">
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${nearest.lat},${nearest.lng}&travelmode=walking`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-12 inline-flex items-center gap-2 rounded-xl bg-[var(--text-primary)] px-5 font-semibold text-[var(--bg-primary)] hover:opacity-90"
+                  >
+                    <Navigation className="h-4 w-4" /> Yol tarifi al
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => scrollTo('oed-map')}
+                    className="min-h-12 rounded-xl px-5 font-semibold text-[var(--text-primary)] ring-[1.5px] ring-inset ring-[var(--border-subtle)] hover:bg-[var(--bg-sunken)]"
+                  >
+                    Haritada göster
+                  </button>
                 </div>
-              </button>
+                {nearest.distance! > 5000 && (
+                  <p className="mt-4 text-sm text-[var(--text-muted)]">
+                    Kayıtlı en yakın cihaz uzakta. 112 operatörü yakındaki kayıtsız cihazları bilebilir.
+                  </p>
+                )}
+              </>
+            ) : (
+              <p className="text-[var(--text-muted)]">
+                {geolocationStatus === 'denied'
+                  ? 'Konum izni verilmedi. Tarayıcı ayarlarından izin verebilir ya da haritadan bakabilirsin.'
+                  : geolocationStatus === 'loading'
+                    ? 'Konumun alınıyor…'
+                    : 'Konumunu paylaş, sana en yakın cihazı ve yürüme süresini gösterelim.'}
+              </p>
+            )}
+          </div>
 
-              {/* GÖNÜLLÜ */}
-              <div
-                className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] cursor-not-allowed min-w-[165px]"
-                aria-disabled="true"
-              >
-                <div className="w-9 h-9 rounded-lg bg-[var(--accent-green-light)] flex items-center justify-center flex-shrink-0">
-                  <HeartHandshake className="w-4 h-4 text-[var(--accent-green)]" />
-                </div>
-
-                <div className="flex flex-col">
-                  <span className="text-xs font-semibold text-[var(--text-primary)]">
-                    Gönüllü Ol
-                  </span>
-
-                  <span className="flex items-center gap-1 text-[10px] text-[var(--text-muted)] mt-0.5">
-                    <LockKeyhole className="w-3 h-3" />
-                    Yakında Aktif
-                  </span>
-                </div>
+          <dl className="grid grid-cols-3 border-t border-[var(--border-subtle)]">
+            {[
+              ['Kayıtlı nokta', String(oedLocations.length)],
+              ['İl', String(cityCount)],
+              ['Hizmet', '7/24'],
+            ].map(([label, value], i) => (
+              <div key={label} className={`px-4 py-4 sm:px-5 ${i < 2 ? 'border-r border-[var(--border-subtle)]' : ''}`}>
+                <dt className="text-xs text-[var(--text-muted)]">{label}</dt>
+                <dd className="mt-0.5 text-lg sm:text-xl font-extrabold tabular-nums text-[var(--text-primary)]">{value}</dd>
               </div>
-
-            </motion.div>
-
-            {/* İSTATİSTİKLER */}
-            <motion.div
-              variants={itemVariants}
-              className="mt-6 flex flex-wrap items-center gap-5 sm:gap-8"
-            >
-              <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <span>🚨</span>
-                7/24 Acil
-              </span>
-
-              <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <span>📍</span>
-                {oedCount} OED Noktası
-              </span>
-
-              <span className="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                <span>⚡</span>
-                Anında Sonuç
-              </span>
-            </motion.div>
-
-          </motion.div>
-
-          {/* SAĞ TARAF - GÖRSEL */}
-          <motion.div
-            initial={{
-              opacity: 0,
-              scale: 0.95,
-            }}
-            animate={{
-              opacity: 1,
-              scale: 1,
-            }}
-            transition={{
-              duration: 0.7,
-              delay: 0.2,
-              ease: [
-                0.22,
-                1,
-                0.36,
-                1,
-              ] as [
-                number,
-                number,
-                number,
-                number
-              ],
-            }}
-            className="flex-shrink-0 w-full max-w-md lg:max-w-lg"
-          >
-            <img
-              src="./hero-illustration.jpg"
-              alt="OED konum illüstrasyonu"
-              className="w-full h-auto rounded-2xl shadow-lg"
-              loading="eager"
-            />
-          </motion.div>
-
-        </div>
+            ))}
+          </dl>
+        </motion.div>
       </div>
     </section>
   );
