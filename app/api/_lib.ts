@@ -6,6 +6,17 @@ declare const process: { env: Record<string, string | undefined> };
 export const SUPABASE_URL = process.env.SUPABASE_URL || 'https://bklwqyqzoxlzmxamifge.supabase.co';
 export const ONESIGNAL_APP_ID = '3628049c-37d2-483e-afe9-f6eafae5761a';
 
+/** Bildirimlerin ortak görünümü: logo, durum çubuğu rozeti, büyük görsel, kırmızı vurgu. */
+const SITE = 'https://www.enyakinoed.com.tr';
+export const NOTIFICATION_STYLE = {
+  chrome_web_icon: `${SITE}/notification-icon.png`,
+  chrome_web_badge: `${SITE}/notification-badge.png`,
+  large_icon: `${SITE}/notification-icon.png`,
+  android_accent_color: 'FFD7263D',
+  firefox_icon: `${SITE}/notification-icon.png`,
+};
+export const NOTIFICATION_BANNER = `${SITE}/notification-banner.png`;
+
 function serviceKey(): string {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY tanımlı değil');

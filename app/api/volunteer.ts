@@ -1,5 +1,5 @@
 // Gönüllü kaydı, konum güncelleme ve ayrılma. Veritabanına yalnızca bu sunucu kodu yazar.
-import { ONESIGNAL_APP_ID, allow, clientHash, inTurkey, onlyPost, readBody, rpc, sb } from './_lib.js';
+import { NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, inTurkey, onlyPost, readBody, rpc, sb } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -71,9 +71,10 @@ export default async function handler(req: any, res: any) {
           app_id: ONESIGNAL_APP_ID,
           target_channel: 'push',
           include_subscription_ids: [playerId],
-          headings: { tr: '✅ Test bildirimi', en: '✅ Test notification' },
-          contents: { tr: 'Bildirimler çalışıyor. Acil bir çağrı olduğunda böyle haber alacaksınız.', en: 'Notifications work.' },
+          headings: { tr: 'Bildirimler hazır ✓', en: 'Notifications ready ✓' },
+          contents: { tr: 'Yakınında biri yardım istediğinde bu şekilde haber alacaksın. Teşekkürler, gönüllü!', en: 'You will be notified like this when someone nearby needs help.' },
           url: 'https://www.enyakinoed.com.tr/',
+          ...NOTIFICATION_STYLE,
         }),
       });
       const out: any = await r.json().catch(() => ({}));
