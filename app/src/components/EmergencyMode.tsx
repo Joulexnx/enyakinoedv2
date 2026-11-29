@@ -38,7 +38,7 @@ function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: Use
         body: JSON.stringify({ lat: userLocation.lat, lng: userLocation.lng, confirmed112: true }),
       });
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data?.error || 'Gönüllüler çağrılamadı.');
+      if (!r.ok) throw new Error(data?.error || `Gönüllüler çağrılamadı (sunucu kodu ${r.status}). 112 ile iletişimde kal.`);
       setState({ s: 'done', notified: data.notified ?? 0, radius: data.radius ?? 0 });
     } catch (e) {
       setState({ s: 'error', message: e instanceof Error ? e.message : 'Gönüllüler çağrılamadı.' });

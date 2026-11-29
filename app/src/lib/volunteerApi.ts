@@ -34,7 +34,7 @@ async function post(body: Record<string, unknown>) {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error || 'İşlem yapılamadı.');
+  if (!res.ok) throw new Error(data?.error || `İşlem yapılamadı (sunucu kodu ${res.status}).`);
   return data;
 }
 

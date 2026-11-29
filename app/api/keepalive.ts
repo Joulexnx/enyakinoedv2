@@ -1,6 +1,6 @@
 // Vercel Cron ile günde bir kez çağrılır; ücretsiz Supabase projesinin
 // işlemsizlik yüzünden duraklatılmasını önlemek için küçük bir sorgu yapar.
-import { sb } from './_lib';
+import { sb } from './_lib.js';
 
 export default async function handler(_req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store');

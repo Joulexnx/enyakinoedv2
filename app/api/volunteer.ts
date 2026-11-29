@@ -1,5 +1,5 @@
 // Gönüllü kaydı, konum güncelleme ve ayrılma. Veritabanına yalnızca bu sunucu kodu yazar.
-import { ONESIGNAL_APP_ID, allow, clientHash, inTurkey, onlyPost, readBody, rpc, sb } from './_lib';
+import { ONESIGNAL_APP_ID, allow, clientHash, inTurkey, onlyPost, readBody, rpc, sb } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 

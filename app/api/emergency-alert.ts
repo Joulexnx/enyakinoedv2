@@ -1,6 +1,6 @@
 // Acil durumda yakındaki ONAYLI gönüllülere bildirim gönderir.
 // Gönüllü konumları ve kimlikleri asla tarayıcıya dönmez; yalnızca kaç kişiye gittiği döner.
-import { ONESIGNAL_APP_ID, allow, clientHash, distanceM, inTurkey, onlyPost, readBody, sb } from './_lib';
+import { ONESIGNAL_APP_ID, allow, clientHash, distanceM, inTurkey, onlyPost, readBody, sb } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
