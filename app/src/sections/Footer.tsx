@@ -2,7 +2,6 @@ import { t } from '@/i18n';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
-import { cityGroups } from '@/lib/cities';
 
 type ModalType = 'privacy' | 'terms' | null;
 
@@ -145,16 +144,6 @@ export function Footer() {
   return (
     <>
       <footer className="py-6 bg-[var(--bg-card)] border-t border-[var(--border-subtle)]">
-        <nav aria-label={t("OED noktaları")} className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-4 mb-4 border-b border-[var(--border-subtle)] text-xs text-[var(--text-muted)] text-center sm:text-left leading-6">
-          <a href="/oed-noktalari" className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">{t("OED noktaları")}:</a>{' '}
-          {cityGroups().map((g, i) => (
-            <span key={g.slug}>
-              {i > 0 && ' · '}
-              <a href={`/oed-noktalari/${g.slug}`} className="hover:text-[var(--text-primary)]">{g.name}</a>
-            </span>
-          ))}
-          {' · '}<a href="/ilk-yardim-kurslari" className="hover:text-[var(--text-primary)]">{t("İlk yardım kursları")}</a>
-        </nav>
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
 
           <p className="text-xs text-[var(--text-muted)] text-center sm:text-left">

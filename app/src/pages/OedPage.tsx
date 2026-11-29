@@ -8,7 +8,6 @@ import { OED_LOCATIONS } from '@/data/oed-locations';
 import { HeaderBar } from '@/sections/HeaderBar';
 import type { OEDLocation } from '@/types';
 import { oedUrl, oedPath } from '@/lib/oedLink';
-import { cityOf, citySlug } from '@/lib/cities';
 
 const pin = L.divIcon({
   className: '',
@@ -92,13 +91,6 @@ export default function OedPage({ slug }: { slug: string }) {
         <>
           {/* Ekran görünümü */}
           <main className="mx-auto max-w-[900px] px-4 sm:px-6 pt-[104px] sm:pt-[120px] pb-16 print:hidden">
-            {oed.id > 0 && (
-              <nav className="mb-3 text-sm text-[var(--text-muted)]" aria-label={t("Konum")}>
-                <a href="/" className="hover:underline">{t("Ana Sayfa")}</a><span className="mx-1.5">/</span>
-                <a href="/oed-noktalari" className="hover:underline">{t("OED noktaları")}</a><span className="mx-1.5">/</span>
-                <a href={`/oed-noktalari/${citySlug(cityOf(oed))}`} className="hover:underline">{cityOf(oed)}</a>
-              </nav>
-            )}
             <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">{t("Otomatik eksternal defibrilatör")}</p>
             <h1 className="mt-2 text-[2rem] sm:text-[2.6rem] font-extrabold leading-tight tracking-[-0.02em]">{oed.name}</h1>
             <p className="mt-2 flex items-start gap-2 text-[var(--text-muted)]"><MapPin className="mt-1 h-4 w-4 flex-shrink-0" /> {oed.address}</p>

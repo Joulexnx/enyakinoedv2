@@ -16,7 +16,7 @@ await build({
     contents: `export { OED_LOCATIONS } from './src/data/oed-locations';
 export { FAQ } from './src/data/faq';
 export { oedSlug } from './src/lib/oedLink';
-export { cityGroups, cityOf, citySlug, districtOf } from './src/lib/cities';`,
+`,
     resolveDir: root,
     loader: 'ts',
   },
@@ -27,12 +27,11 @@ export { cityGroups, cityOf, citySlug, districtOf } from './src/lib/cities';`,
   alias: { '@': join(root, 'src') },
   logLevel: 'error',
 });
-const { OED_LOCATIONS, FAQ, oedSlug, cityGroups, cityOf, citySlug } = await import(pathToFileURL(tmp).href + `?t=${Date.now()}`);
+const { OED_LOCATIONS, FAQ, oedSlug } = await import(pathToFileURL(tmp).href + `?t=${Date.now()}`);
 rmSync(tmp);
 
 const tpl = readFileSync(join(dist, 'index.html'), 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const groups = cityGroups(OED_LOCATIONS);
 const today = new Date().toISOString().slice(0, 10);
 
 // Yüklenme sırasında içerik kısa süre görünmesin: React 2 sn içinde yerini alır; JS yoksa metin görünür kalır.
@@ -61,7 +60,6 @@ const crumbs = (items) => ({
   '@type': 'BreadcrumbList',
   itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })),
 });
-const cityLinks = groups.map((g) => `<a href="/oed-noktalari/${g.slug}">${esc(g.name)} OED noktaları</a> (${g.oeds.length})`).join(' · ');
 const total = OED_LOCATIONS.length;
 const urls = [];
 
@@ -82,45 +80,15 @@ urls.push(page({
 <p>İlk yardım biliyorsanız gönüllü olarak kaydolun; yaklaşık 1 kilometre içinde biri yardım istediğinde telefonunuza bildirim gelir. “Geliyorum” dediğinizde ilk gönüllü olay yerine yönlendirilir, ikinci gönüllüden en yakın OED'yi getirmesi istenir.</p>
 <h2>OED ekleyin</h2>
 <p>Haritada olmayan bir cihaz biliyorsanız fotoğrafıyla ekleyin; onaylandıktan sonra haritada görünür. Her OED'nin paylaşılabilir bir sayfası ve cihazın yanına asılabilecek QR kodlu afişi vardır.</p>
-<h2>Şehirlere göre OED noktaları</h2>
-<p>${cityLinks}</p>
 <h2>Sık sorulan sorular</h2>${faqHtml}
 <p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a></p>`,
 }));
-
-// ---- Tüm şehirler
-urls.push(page({
-  path: '/oed-noktalari',
-  title: 'Türkiye OED Noktaları – Şehir Şehir Şok Cihazı Listesi | En Yakın OED',
-  description: `Türkiye genelinde ${total} otomatik eksternal defibrilatör (OED/AED) noktası: ${groups.slice(0, 6).map((g) => g.name).join(', ')} ve daha fazlası. Adres, saat ve yol tarifi.`,
-  ld: { '@context': 'https://schema.org', ...crumbs([['Ana Sayfa', '/'], ['OED noktaları', '/oed-noktalari']]) },
-  body: `<h1>Türkiye OED noktaları</h1><p>Şehir şehir kayıtlı ${total} otomatik eksternal defibrilatör (OED). Bir şehir seçin; her cihazın adresi, açık olduğu saatler ve yol tarifi kendi sayfasında.</p><ul>${groups.map((g) => `<li><a href="/oed-noktalari/${g.slug}">${esc(g.name)} OED noktaları</a> – ${g.oeds.length} cihaz</li>`).join('')}</ul><p><a href="tel:112">Acil durumda önce 112'yi arayın.</a></p>`,
-}));
-
-// ---- Şehir sayfaları
-for (const g of groups) {
-  const path = `/oed-noktalari/${g.slug}`;
-  urls.push(page({
-    path,
-    title: `${g.name} OED Noktaları – En Yakın Şok Cihazı (Defibrilatör) | En Yakın OED`,
-    description: `${g.name} genelinde ${g.oeds.length} OED (AED / şok cihazı) noktası: ${g.oeds.slice(0, 3).map((o) => o.name.replace(/ OED$/, '')).join(', ')}… Adres, saat ve yol tarifi.`,
-    ld: {
-      '@context': 'https://schema.org',
-      '@graph': [
-        crumbs([['Ana Sayfa', '/'], ['OED noktaları', '/oed-noktalari'], [g.name, path]]),
-        { '@type': 'ItemList', name: `${g.name} OED noktaları`, numberOfItems: g.oeds.length, itemListElement: g.oeds.map((o, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}/oed/${oedSlug(o)}`, name: o.name })) },
-      ],
-    },
-    body: `<p><a href="/">Ana Sayfa</a> / <a href="/oed-noktalari">OED noktaları</a> / ${esc(g.name)}</p><h1>${esc(g.name)} OED noktaları</h1><p>${esc(g.name)} genelinde kayıtlı ${g.oeds.length} otomatik eksternal defibrilatör (OED / AED / şok cihazı). Konumunuza en yakın olanı bulmak için <a href="/">En Yakın OED</a> ana sayfasındaki “En yakın OED'yi bul” düğmesini kullanın.</p><p><a href="tel:112">Acil durumda önce 112'yi arayın.</a></p><ul>${g.oeds.map((o) => `<li><a href="/oed/${oedSlug(o)}">${esc(o.name)}</a> – ${esc(o.address)} · ${esc(o.hours)}</li>`).join('')}</ul><h2>Diğer şehirler</h2><p>${cityLinks}</p>`,
-  }));
-}
 
 // ---- OED sayfaları
 const R = 6371000, rad = Math.PI / 180;
 const mesafe = (a, b) => R * Math.hypot((b.lng - a.lng) * rad * Math.cos(((a.lat + b.lat) / 2) * rad), (b.lat - a.lat) * rad);
 for (const o of OED_LOCATIONS) {
   const path = `/oed/${oedSlug(o)}`;
-  const city = cityOf(o);
   const near = OED_LOCATIONS.filter((x) => x.id !== o.id).map((x) => ({ x, d: mesafe(o, x) })).filter((n) => n.d < 30000).sort((a, b) => a.d - b.d).slice(0, 6);
   const parts = o.address.split(',').map((s) => s.trim());
   urls.push(page({
@@ -130,19 +98,19 @@ for (const o of OED_LOCATIONS) {
     ld: {
       '@context': 'https://schema.org',
       '@graph': [
-        crumbs([['Ana Sayfa', '/'], ['OED noktaları', '/oed-noktalari'], [city, `/oed-noktalari/${citySlug(city)}`], [o.name, path]]),
+        crumbs([['Ana Sayfa', '/'], [o.name, path]]),
         {
           '@type': 'Place',
           name: o.name,
           description: `Otomatik eksternal defibrilatör (OED / AED). ${o.note || ''}`.trim(),
           url: SITE + path,
-          address: { '@type': 'PostalAddress', streetAddress: parts.slice(0, -2).join(', ') || undefined, addressLocality: parts.length > 1 ? parts[parts.length - 2] : undefined, addressRegion: city, addressCountry: 'TR' },
+          address: { '@type': 'PostalAddress', streetAddress: parts.slice(0, -2).join(', ') || undefined, addressLocality: parts.length > 1 ? parts[parts.length - 2] : undefined, addressRegion: parts[parts.length - 1], addressCountry: 'TR' },
           geo: { '@type': 'GeoCoordinates', latitude: o.lat, longitude: o.lng },
           hasMap: `https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lng}`,
         },
       ],
     },
-    body: `<p><a href="/">Ana Sayfa</a> / <a href="/oed-noktalari">OED noktaları</a> / <a href="/oed-noktalari/${citySlug(city)}">${esc(city)}</a></p><h1>${esc(o.name)}</h1><p>Otomatik eksternal defibrilatör (OED / AED) · ${esc(o.address)}</p><p>Açık olduğu saat: ${esc(o.hours)}</p>${o.note ? `<p>${esc(o.note)}</p>` : ''}<p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${o.lat},${o.lng}&amp;travelmode=walking">Yol tarifi al</a> · <a href="tel:112">112'yi ara</a></p><p>Biri yere yığıldıysa önce 112'yi arayın, sonra kalp masajına başlayın. OED'yi açınca sesli talimatları izleyin.</p>${near.length ? `<h2>Yakındaki diğer OED'ler</h2><ul>${near.map(({ x, d }) => `<li><a href="/oed/${oedSlug(x)}">${esc(x.name)}</a> – ${d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km'}</li>`).join('')}</ul>` : ''}`,
+    body: `<p><a href="/">Ana Sayfa</a></p><h1>${esc(o.name)}</h1><p>Otomatik eksternal defibrilatör (OED / AED) · ${esc(o.address)}</p><p>Açık olduğu saat: ${esc(o.hours)}</p>${o.note ? `<p>${esc(o.note)}</p>` : ''}<p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${o.lat},${o.lng}&amp;travelmode=walking">Yol tarifi al</a> · <a href="tel:112">112'yi ara</a></p><p>Biri yere yığıldıysa önce 112'yi arayın, sonra kalp masajına başlayın. OED'yi açınca sesli talimatları izleyin.</p>${near.length ? `<h2>Yakındaki diğer OED'ler</h2><ul>${near.map(({ x, d }) => `<li><a href="/oed/${oedSlug(x)}">${esc(x.name)}</a> – ${d < 1000 ? Math.round(d) + ' m' : (d / 1000).toFixed(1) + ' km'}</li>`).join('')}</ul>` : ''}`,
   }));
 }
 
@@ -161,7 +129,7 @@ urls.push(page({
 }));
 
 // ---- sitemap.xml
-const pri = (p) => (p === '/' ? '1.0' : p.startsWith('/oed-noktalari') ? '0.8' : p.startsWith('/oed/') ? '0.6' : '0.5');
+const pri = (p) => (p === '/' ? '1.0' : p.startsWith('/oed/') ? '0.6' : '0.5');
 writeFileSync(
   join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
