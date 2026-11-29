@@ -132,6 +132,7 @@ export function HeaderBar() {
               ['Harita', () => scrollToSection('oed-map')],
               ['Ne yapmalı?', () => scrollToSection('tyd')],
               ['Bilgi', () => scrollToSection('information')],
+              ['Gönüllü ol', () => (window.location.pathname === '/' ? scrollToSection('gonullu') : goTo('/#gonullu'))],
               ['İlk yardım kursları', () => goTo('/ilk-yardim-kurslari')],
             ].map(([label, action]) => (
               <button

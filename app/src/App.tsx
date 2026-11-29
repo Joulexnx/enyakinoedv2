@@ -10,11 +10,14 @@ import { MapSection } from '@/sections/MapSection';
 import { NearbyOEDList } from '@/sections/NearbyOEDList';
 import { InformationPanel } from '@/sections/InformationPanel';
 import { TYDGuide } from '@/sections/TYDGuide';
+import { VolunteerSection } from '@/sections/VolunteerSection';
+import { AddOedSection } from '@/sections/AddOedSection';
 import { Footer } from '@/sections/Footer';
 
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import FirstAidCourses from '@/pages/FirstAidCourses';
 import CourseCenterManagement from '@/pages/CourseCenterManagement';
+import AdminPanel from '@/pages/AdminPanel';
 
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { EmergencyMode } from '@/components/EmergencyMode';
@@ -73,9 +76,13 @@ function HomePage() {
           oedLocations={sortedOEDs}
         />
 
+        <AddOedSection />
+
         <InformationPanel />
 
         <TYDGuide onOpenEmergency={() => setEmergencyOpen(true)} />
+
+        <VolunteerSection userLocation={userLocation} />
       </main>
 
       <Footer />
@@ -86,6 +93,7 @@ function HomePage() {
         oedLocations={sortedOEDs}
         geolocationStatus={status}
         onRequestLocation={requestLocation}
+        userLocation={userLocation}
       />
 
     </div>
@@ -97,7 +105,7 @@ export default function App() {
     window.location.pathname.replace(/\/+$/, '') || '/';
 
   const isManagementPage =
-    path === '/kurs-merkezi-yonetim';
+    path === '/kurs-merkezi-yonetim' || path === '/panel';
 
   return (
     <ThemeProvider>
@@ -107,6 +115,9 @@ export default function App() {
 
       ) : path === '/ilk-yardim-kurslari' ? (
         <FirstAidCourses />
+
+      ) : path === '/panel' ? (
+        <AdminPanel />
 
       ) : isManagementPage ? (
         <CourseCenterManagement />

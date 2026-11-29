@@ -11,7 +11,7 @@ import {
   CheckCircle,
 } from 'lucide-react';
 
-import { supabase } from '@/lib/supabase';
+import { registerVolunteer as registerVolunteerApi } from '@/lib/volunteerApi';
 import { requestOneSignalPermission } from '@/lib/onesignal';
 
 interface VolunteerModalProps {
@@ -27,6 +27,8 @@ export function VolunteerModal({
 }: VolunteerModalProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [certified, setCertified] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const [step, setStep] = useState<
     'form' | 'push' | 'success' | 'error'
@@ -35,14 +37,20 @@ export function VolunteerModal({
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [pushOk, setPushOk] = useState(true);
+
+  // Tek adım: form gönderilince bildirim izni ve konum arka planda istenir, kayıt yapılır.
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name.trim() || !phone.trim()) {
+    if (!name.trim() || !phone.trim() || !consent || loading) {
       return;
     }
 
-    setStep('push');
+    setLoading(true);
+    const subscriptionId = await requestOneSignalPermission().catch(() => null);
+    setPushOk(Boolean(subscriptionId));
+    await registerVolunteer(subscriptionId);
   };
 
   const getCurrentLocation = async () => {
@@ -91,48 +99,15 @@ export function VolunteerModal({
     try {
       const location = await getCurrentLocation();
 
-      const { data, error } = await supabase
-        .from('volunteers')
-        .insert({
-          name: name.trim(),
-          phone: phone.trim(),
-          lat: location.lat,
-          lng: location.lng,
-          certified: true,
-          player_id: subscriptionId,
-          updated_at: new Date().toISOString(),
-        })
-        .select('id')
-        .single();
-
-      if (error) {
-        console.error(
-          'Supabase volunteer registration error:',
-          error
-        );
-
-        throw new Error(
-          error.message ||
-            'Gönüllü kaydı oluşturulamadı.'
-        );
-      }
-
-      if (data?.id) {
-        localStorage.setItem(
-          'volunteer_id',
-          String(data.id)
-        );
-      }
-
-      localStorage.setItem(
-        'volunteer_name',
-        name.trim()
-      );
-
-      localStorage.setItem(
-        'volunteer_registered',
-        'true'
-      );
+      await registerVolunteerApi({
+        name: name.trim(),
+        phone: phone.trim(),
+        lat: location.lat,
+        lng: location.lng,
+        certified,
+        consent,
+        playerId: subscriptionId,
+      });
 
       // Canlı GPS takibine yeni gönüllünün
       // kayıt olduğunu bildir.
@@ -192,6 +167,8 @@ export function VolunteerModal({
   const reset = () => {
     setName('');
     setPhone('');
+    setCertified(false);
+    setConsent(false);
     setStep('form');
     setErrorMsg('');
     setLoading(false);
@@ -294,7 +271,7 @@ export function VolunteerModal({
                       }
                       placeholder="Adınız ve soyadınız"
                       required
-                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)] transition-all"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-red)] transition-all"
                     />
                   </div>
 
@@ -314,15 +291,15 @@ export function VolunteerModal({
                       }
                       placeholder="05XX XXX XX XX"
                       required
-                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-blue)] transition-all"
+                      className="w-full px-4 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-red)] transition-all"
                     />
                   </div>
 
-                  <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--accent-blue-light)]">
-                    <MapPin className="w-5 h-5 text-[var(--accent-blue)] flex-shrink-0 mt-0.5" />
+                  <div className="flex items-start gap-3 p-3 rounded-xl bg-[var(--accent-red-light)]">
+                    <MapPin className="w-5 h-5 text-[var(--accent-red)] flex-shrink-0 mt-0.5" />
 
                     <div>
-                      <p className="text-sm font-medium text-[var(--accent-blue)]">
+                      <p className="text-sm font-medium text-[var(--accent-red)]">
                         Konumunuz
                       </p>
 
@@ -338,12 +315,42 @@ export function VolunteerModal({
                     </div>
                   </div>
 
+                  <label className="flex items-start gap-3 text-sm text-[var(--text-secondary)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={certified}
+                      onChange={(e) => setCertified(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 accent-[var(--accent-red)]"
+                    />
+                    <span>Geçerli bir ilk yardım sertifikam var.</span>
+                  </label>
+
+                  <label className="flex items-start gap-3 text-sm text-[var(--text-secondary)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={consent}
+                      onChange={(e) => setConsent(e.target.checked)}
+                      required
+                      className="mt-0.5 w-4 h-4 accent-[var(--accent-red)]"
+                    />
+                    <span>
+                      Adımın, telefonumun ve site açıkken konumumun yalnızca yakındaki acil durumlarda bana haber vermek için
+                      işlenmesini kabul ediyorum (<a href="/gizlilik-politikasi" target="_blank" rel="noopener noreferrer" className="font-semibold text-[var(--accent-red)] underline">gizlilik politikası</a>).
+                      Gönüllülük 112'nin yerini tutmaz.
+                    </span>
+                  </label>
+
                   <button
                     type="submit"
-                    className="w-full py-3.5 rounded-xl bg-[var(--accent-green)] text-white font-semibold hover:bg-[var(--accent-green-hover)] active:scale-[0.98] transition-all"
+                    disabled={loading || !consent}
+                    className="w-full py-3.5 rounded-xl bg-[var(--accent-red)] text-white font-semibold hover:bg-[var(--accent-red-hover)] disabled:opacity-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
                   >
-                    Devam Et
+                    {loading && <Loader2 className="w-5 h-5 animate-spin" />}
+                    {loading ? 'Kaydediliyor…' : 'Gönüllü ol'}
                   </button>
+                  <p className="text-xs text-center text-[var(--text-muted)]">
+                    Tarayıcı bildirim ve konum izni isteyecek; acil çağrıları alabilmek için ikisine de izin verin.
+                  </p>
                 </form>
               )}
 
@@ -351,8 +358,8 @@ export function VolunteerModal({
 
               {step === 'push' && (
                 <div className="text-center space-y-5">
-                  <div className="w-16 h-16 rounded-full bg-[var(--accent-blue-light)] flex items-center justify-center mx-auto">
-                    <Bell className="w-8 h-8 text-[var(--accent-blue)]" />
+                  <div className="w-16 h-16 rounded-full bg-[var(--accent-red-light)] flex items-center justify-center mx-auto">
+                    <Bell className="w-8 h-8 text-[var(--accent-red)]" />
                   </div>
 
                   <div>
@@ -374,7 +381,7 @@ export function VolunteerModal({
                         handleEnablePush
                       }
                       disabled={loading}
-                      className="w-full py-3.5 rounded-xl bg-[var(--accent-blue)] text-white font-semibold hover:bg-[var(--accent-blue-hover)] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      className="w-full py-3.5 rounded-xl bg-[var(--accent-red)] text-white font-semibold hover:bg-[var(--accent-red-hover)] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                       {loading ? (
                         <Loader2 className="w-5 h-5 animate-spin" />
@@ -424,19 +431,19 @@ export function VolunteerModal({
 
                   <div>
                     <h4 className="text-lg font-semibold text-[var(--text-primary)]">
-                      Teşekkürler, {name}!
+                      Kayıt başarılı! Teşekkürler, {name}.
                     </h4>
 
                     <p className="text-sm text-[var(--text-secondary)] mt-2 leading-relaxed">
-                      Artık gönüllü ilk yardımcı
-                      ağımızdasınız. Yakınınızda acil durum
-                      olduğunda size bildirim gelecek.
+                      Yakınınızda bir acil durum olduğunda bildirim alacaksınız.
+                      Konumunuz yalnızca site açıkken güncellenir.
+                      {!pushOk && ' Bildirim izni verilmedi; almak için tarayıcı ayarlarından bu siteye bildirim izni verin.'}
                     </p>
                   </div>
 
                   <button
                     onClick={reset}
-                    className="w-full py-3.5 rounded-xl bg-[var(--accent-green)] text-white font-semibold hover:bg-[var(--accent-green-hover)] active:scale-[0.98] transition-all"
+                    className="w-full py-3.5 rounded-xl bg-[var(--accent-red)] text-white font-semibold hover:bg-[var(--accent-red-hover)] disabled:opacity-50 active:scale-[0.98] transition-all"
                   >
                     Tamam
                   </button>
@@ -467,7 +474,7 @@ export function VolunteerModal({
                       onClick={() =>
                         setStep('form')
                       }
-                      className="flex-1 py-3 rounded-xl bg-[var(--accent-blue)] text-white font-medium hover:bg-[var(--accent-blue-hover)] transition-all"
+                      className="flex-1 py-3 rounded-xl bg-[var(--accent-red)] text-white font-medium hover:bg-[var(--accent-red-hover)] transition-all"
                     >
                       Tekrar Dene
                     </button>

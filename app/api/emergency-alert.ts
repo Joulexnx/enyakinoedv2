@@ -1,0 +1,97 @@
+// Acil durumda yakındaki ONAYLI gönüllülere bildirim gönderir.
+// Gönüllü konumları ve kimlikleri asla tarayıcıya dönmez; yalnızca kaç kişiye gittiği döner.
+import { ONESIGNAL_APP_ID, allow, clientHash, distanceM, inTurkey, onlyPost, readBody, sb } from './_lib.js';
+
+declare const process: { env: Record<string, string | undefined> };
+
+const RADII = [500, 1000, 2000, 3000]; // metre; en az 3 kişiye ulaşana kadar genişler
+const MIN_TARGET = 3;
+const MAX_TARGET = 25;
+
+export default async function handler(req: any, res: any) {
+  if (!onlyPost(req, res)) return;
+  const b = readBody(req);
+  const lat = b.lat, lng = b.lng;
+
+  if (b.confirmed112 !== true) return res.status(400).json({ error: "Önce 112'yi aradığınızı onaylayın." });
+  if (!inTurkey(lat, lng)) return res.status(400).json({ error: 'Konum alınamadı.' });
+
+  const restKey = (process.env.ONESIGNAL_REST_API_KEY || process.env.ONESIGNAL_API_KEY);
+  if (!restKey) return res.status(500).json({ error: 'Bildirim servisi yapılandırılmamış.' });
+
+  const hash = clientHash(req);
+  try {
+    // Kötüye kullanım sınırları: aynı cihaz/ağ 10 dakikada 3, tüm sistem saatte 60 çağrı
+    if (!(await allow('emergency', hash, 3, 10))) {
+      return res.status(429).json({ error: 'Kısa sürede çok fazla çağrı yapıldı. 112 ile iletişimde kalın.' });
+    }
+    if (!(await allow('emergency-global', 'tum', 60, 60))) {
+      return res.status(429).json({ error: 'Sistem şu an yoğun. 112 ile iletişimde kalın.' });
+    }
+
+    // Kabaca 3,5 km'lik kutu içindeki onaylı, aktif, bildirimi açık gönüllüler
+    const dLat = 0.032, dLng = 0.042;
+    const q =
+      `volunteers?select=lat,lng,player_id&approved=eq.true&is_active=eq.true&player_id=not.is.null` +
+      `&lat=gte.${lat - dLat}&lat=lte.${lat + dLat}&lng=gte.${lng - dLng}&lng=lte.${lng + dLng}&limit=500`;
+    const rows: { lat: number; lng: number; player_id: string }[] = await sb(q);
+
+    const withDist = rows
+      .map((r) => ({ id: r.player_id, d: distanceM(lat, lng, r.lat, r.lng) }))
+      .sort((a, b2) => a.d - b2.d);
+
+    let radius = RADII[RADII.length - 1];
+    let targets = withDist.filter((v) => v.d <= radius);
+    for (const r of RADII) {
+      const inR = withDist.filter((v) => v.d <= r);
+      if (inR.length >= MIN_TARGET) { radius = r; targets = inR; break; }
+    }
+    targets = targets.slice(0, MAX_TARGET);
+
+    let onesignalId: string | null = null;
+    let error: string | null = null;
+
+    if (targets.length) {
+      const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
+      const r = await fetch('https://api.onesignal.com/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Key ${restKey}` },
+        body: JSON.stringify({
+          app_id: ONESIGNAL_APP_ID,
+          target_channel: 'push',
+          include_subscription_ids: targets.map((t) => t.id),
+          headings: { tr: '🚨 Yakınında acil durum', en: '🚨 Emergency near you' },
+          contents: {
+            tr: `Yaklaşık ${radius >= 1000 ? radius / 1000 + ' km' : radius + ' m'} içinde kalp masajı / OED yardımı gerekiyor. Konuma gitmek için dokun.`,
+            en: 'CPR / AED help is needed near you. Tap for directions.',
+          },
+          url: mapsUrl,
+          data: { latitude: lat, longitude: lng, type: 'emergency' },
+          priority: 10,
+          ttl: 900,
+        }),
+      });
+      const out: any = await r.json().catch(() => ({}));
+      if (!r.ok || out?.errors) error = JSON.stringify(out?.errors || out).slice(0, 300);
+      onesignalId = out?.id || null;
+    }
+
+    await sb('emergency_calls', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        lat, lng, client_hash: hash, radius_m: radius,
+        notified_count: error ? 0 : targets.length, onesignal_id: onesignalId, error,
+      }),
+    });
+
+    if (error) {
+      console.error('OneSignal hatası:', error);
+      return res.status(502).json({ error: 'Bildirim gönderilemedi. 112 ile iletişimde kalın.' });
+    }
+    return res.status(200).json({ notified: targets.length, radius });
+  } catch (e: any) {
+    console.error('emergency-alert hatası:', e?.message);
+    return res.status(500).json({ error: 'Gönüllüler şu anda çağrılamıyor. 112 ile iletişimde kalın.' });
+  }
+}

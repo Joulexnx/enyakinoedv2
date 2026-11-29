@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import type { UserLocation, GeolocationStatus, OEDLocation } from '@/types';
 import { OED_LOCATIONS } from '@/data/oed-locations';
 
@@ -25,46 +25,67 @@ function getWalkingTime(distanceMeters: number): number {
   return Math.ceil(seconds / 60);
 }
 
+/** Panelden onaylanan OED'leri (E-Tablo) sabit listeye ekler. Hata olursa sabit liste kalır. */
+function useApprovedOeds(): OEDLocation[] {
+  const [extra, setExtra] = useState<OEDLocation[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/oeds')
+      .then((r) => (r.ok ? r.json() : { data: [] }))
+      .then((j) => {
+        if (cancelled || !Array.isArray(j?.data)) return;
+        const list: OEDLocation[] = j.data
+          .filter((o: any) => Number.isFinite(o.lat) && Number.isFinite(o.lng))
+          .map((o: any, i: number) => ({
+            id: 100000 + i,
+            name: String(o.name || 'OED Noktası'),
+            address: [o.district, o.city].filter(Boolean).join(', ') || String(o.location || ''),
+            lat: o.lat,
+            lng: o.lng,
+            status: 'available' as const,
+            hours: String(o.hours || 'Saat bilgisi yok'),
+            note: o.location ? `Konum: ${o.location}` : undefined,
+            source: 'Gönüllü bildirimi',
+          }));
+        setExtra(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return extra;
+}
+
 export function useGeolocation() {
   const [status, setStatus] = useState<GeolocationStatus>('idle');
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
-  const [nearestDistance, setNearestDistance] = useState<string>('-');
-  const [walkingTime, setWalkingTime] = useState<string>('-');
-  const [sortedOEDs, setSortedOEDs] = useState<OEDLocation[]>(OED_LOCATIONS);
+  const extra = useApprovedOeds();
+  const all = useMemo(() => [...OED_LOCATIONS, ...extra], [extra]);
+
+  const sortedOEDs = useMemo<OEDLocation[]>(() => {
+    if (!userLocation) return all;
+    return all
+      .map((oed) => ({ ...oed, distance: getDistance(userLocation.lat, userLocation.lng, oed.lat, oed.lng) }))
+      .sort((a, b) => (a.distance || 0) - (b.distance || 0));
+  }, [all, userLocation]);
+
+  const nearest = userLocation ? sortedOEDs[0] : undefined;
+  const nearestDistance =
+    nearest?.distance === undefined ? '-' : nearest.distance < 1000 ? `${nearest.distance}m` : `${(nearest.distance / 1000).toFixed(1)}km`;
+  const walkingTime = nearest?.distance === undefined ? '-' : `${getWalkingTime(nearest.distance)}dk`;
 
   const requestLocation = useCallback(() => {
     if (!navigator.geolocation) {
       setStatus('error');
       return;
     }
-
     setStatus('loading');
-
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude, accuracy } = position.coords;
-        const location = { lat: latitude, lng: longitude, accuracy };
-        setUserLocation(location);
+        setUserLocation({ lat: latitude, lng: longitude, accuracy });
         setStatus('granted');
-
-        // Calculate distances and sort
-        const withDistances = OED_LOCATIONS.map((oed) => ({
-          ...oed,
-          distance: getDistance(latitude, longitude, oed.lat, oed.lng),
-        })).sort((a, b) => (a.distance || 0) - (b.distance || 0));
-
-        setSortedOEDs(withDistances);
-
-        const nearest = withDistances[0];
-        if (nearest.distance) {
-          if (nearest.distance < 1000) {
-            setNearestDistance(`${nearest.distance}m`);
-          } else {
-            setNearestDistance(`${(nearest.distance / 1000).toFixed(1)}km`);
-          }
-          const time = getWalkingTime(nearest.distance);
-          setWalkingTime(`${time}dk`);
-        }
       },
       () => {
         setStatus('denied');

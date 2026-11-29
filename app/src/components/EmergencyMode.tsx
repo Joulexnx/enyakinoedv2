@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, X, Navigation, Heart, Loader2, MapPin } from 'lucide-react';
-import type { GeolocationStatus, OEDLocation } from '@/types';
+import { Phone, X, Navigation, Heart, Loader2, MapPin, Users } from 'lucide-react';
+import type { GeolocationStatus, OEDLocation, UserLocation } from '@/types';
 
 interface EmergencyModeProps {
   open: boolean;
@@ -10,6 +10,90 @@ interface EmergencyModeProps {
   oedLocations: OEDLocation[];
   geolocationStatus: GeolocationStatus;
   onRequestLocation: () => void;
+  userLocation: UserLocation | null;
+}
+
+type CallState =
+  | { s: 'idle' }
+  | { s: 'confirm' }
+  | { s: 'sending' }
+  | { s: 'done'; notified: number; radius: number }
+  | { s: 'error'; message: string };
+
+/** Yakındaki gönüllüleri çağırma kutusu. Gönüllülerin kim/nerede olduğu asla gösterilmez. */
+function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: UserLocation | null; onRequestLocation: () => void }) {
+  const [state, setState] = useState<CallState>({ s: 'idle' });
+
+  const send = async () => {
+    if (!userLocation) {
+      onRequestLocation();
+      setState({ s: 'error', message: 'Gönüllüleri çağırmak için konumuna ihtiyaç var. Konum iznini verip tekrar dene.' });
+      return;
+    }
+    setState({ s: 'sending' });
+    try {
+      const r = await fetch('/api/emergency-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat: userLocation.lat, lng: userLocation.lng, confirmed112: true }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data?.error || `Gönüllüler çağrılamadı (sunucu kodu ${r.status}). 112 ile iletişimde kal.`);
+      setState({ s: 'done', notified: data.notified ?? 0, radius: data.radius ?? 0 });
+    } catch (e) {
+      setState({ s: 'error', message: e instanceof Error ? e.message : 'Gönüllüler çağrılamadı.' });
+    }
+  };
+
+  return (
+    <div className="rounded-[18px] bg-white/[0.07] p-4" aria-live="polite">
+      {state.s === 'idle' && (
+        <button
+          type="button"
+          onClick={() => setState({ s: 'confirm' })}
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3.5 font-extrabold text-[#140608]"
+        >
+          <Users className="h-5 w-5" /> Yakındaki gönüllüleri çağır
+        </button>
+      )}
+      {state.s === 'confirm' && (
+        <div>
+          <p className="font-bold">112'yi aradın mı?</p>
+          <p className="mt-1 text-sm text-[#e8c9cc]">
+            Gönüllüler 112'nin yerini tutmaz. Yakınındaki ilk yardım bilen gönüllülere bildirim gönderilecek.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={send} className="flex-1 rounded-xl bg-white px-4 py-3 font-extrabold text-[#140608]">
+              Evet, aradım. Çağır
+            </button>
+            <a href="tel:112" className="flex-1 rounded-xl bg-[#ff2e46] px-4 py-3 text-center font-extrabold">
+              Önce 112'yi ara
+            </a>
+          </div>
+        </div>
+      )}
+      {state.s === 'sending' && (
+        <p className="flex items-center gap-2 text-[#e8c9cc]">
+          <Loader2 className="h-4 w-4 animate-spin" /> Gönüllülere haber veriliyor…
+        </p>
+      )}
+      {state.s === 'done' && (
+        <p className="font-semibold">
+          {state.notified > 0
+            ? `✓ ${state.notified} gönüllüye bildirim gönderildi (yaklaşık ${state.radius >= 1000 ? state.radius / 1000 + ' km' : state.radius + ' m'} içinde). Kalp masajına devam et.`
+            : 'Yakınında şu an kayıtlı gönüllü yok. 112 ile iletişimde kal ve kalp masajına devam et.'}
+        </p>
+      )}
+      {state.s === 'error' && (
+        <div>
+          <p className="text-[#ffb3bb]">{state.message}</p>
+          <button type="button" onClick={() => setState({ s: 'idle' })} className="mt-2 text-sm font-bold underline">
+            Tekrar dene
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 const BPM = 110; // Önerilen aralık 100–120/dk
@@ -105,6 +189,7 @@ export function EmergencyMode({
   oedLocations,
   geolocationStatus,
   onRequestLocation,
+  userLocation,
 }: EmergencyModeProps) {
   const { running, count, beat, start, stop } = useCprMetronome();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -218,6 +303,8 @@ export function EmergencyMode({
             </div>
           )}
         </div>
+
+        <CallVolunteers userLocation={userLocation} onRequestLocation={onRequestLocation} />
 
         <div className="mt-auto flex flex-col items-center gap-3 pt-2">
           <button

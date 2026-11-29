@@ -1,82 +1,56 @@
 import { useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { getStoredVolunteer, sendVolunteerLocation } from '@/lib/volunteerApi';
 
+const MIN_INTERVAL_MS = 3 * 60_000; // en sık 3 dakikada bir
+const MIN_MOVE_M = 150; // ya da 150 m'den fazla hareket edince
+
+function distanceM(aLat: number, aLng: number, bLat: number, bLng: number) {
+  const R = 6371000;
+  const r = (x: number) => (x * Math.PI) / 180;
+  const h =
+    Math.sin(r(bLat - aLat) / 2) ** 2 + Math.cos(r(aLat)) * Math.cos(r(bLat)) * Math.sin(r(bLng - aLng) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+/**
+ * Bu cihaz gönüllü olarak kayıtlıysa, site açıkken konumu seyrek aralıklarla sunucuya bildirir.
+ * Not: Konum yalnızca site/uygulama açıkken güncellenir; arka planda takip yapılmaz.
+ */
 export function useVolunteerTracking() {
   useEffect(() => {
     let watchId: number | null = null;
-    let cancelled = false;
+    let last: { lat: number; lng: number; at: number } | null = null;
+    let sending = false;
 
-    const startTracking = async () => {
-      const volunteerId =
-        localStorage.getItem('volunteer_id');
-
-      if (!volunteerId) {
-        return;
-      }
-
-      if (!navigator.geolocation) {
-        console.warn(
-          'Bu cihaz konum takibini desteklemiyor.'
-        );
-        return;
-      }
-
+    const start = () => {
+      if (!getStoredVolunteer() || !navigator.geolocation || watchId !== null) return;
       watchId = navigator.geolocation.watchPosition(
-        async (position) => {
-          if (cancelled) {
-            return;
-          }
-
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-
-          console.log(
-            '[Volunteer GPS]',
-            lat,
-            lng
-          );
-
-          const { error } = await supabase
-            .from('volunteers')
-            .update({
-              lat,
-              lng,
-              updated_at:
-                new Date().toISOString(),
-            })
-            .eq('id', volunteerId);
-
-          if (error) {
-            console.error(
-              'Gönüllü konumu güncellenemedi:',
-              error
-            );
+        async ({ coords }) => {
+          const now = Date.now();
+          const moved = last ? distanceM(last.lat, last.lng, coords.latitude, coords.longitude) : Infinity;
+          if (sending || (last && now - last.at < MIN_INTERVAL_MS && moved < MIN_MOVE_M)) return;
+          sending = true;
+          try {
+            await sendVolunteerLocation(coords.latitude, coords.longitude);
+            last = { lat: coords.latitude, lng: coords.longitude, at: now };
+          } catch (e) {
+            console.warn('Gönüllü konumu güncellenemedi:', e);
+          } finally {
+            sending = false;
           }
         },
-        (error) => {
-          console.error(
-            'Gönüllü konum takip hatası:',
-            error
-          );
+        () => {
+          /* izin yok ya da konum alınamadı: sessizce geç */
         },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 5000,
-          timeout: 15000,
-        }
+        { enableHighAccuracy: false, maximumAge: 60_000, timeout: 20_000 }
       );
     };
 
-    startTracking();
-
+    start();
+    window.addEventListener('volunteer-registered', start);
     return () => {
-      cancelled = true;
-
-      if (watchId !== null) {
-        navigator.geolocation.clearWatch(
-          watchId
-        );
-      }
+      window.removeEventListener('volunteer-registered', start);
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
     };
   }, []);
 }

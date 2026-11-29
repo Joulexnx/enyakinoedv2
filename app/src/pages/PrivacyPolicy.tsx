@@ -59,6 +59,28 @@ export default function PrivacyPolicy() {
 
           <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
             <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
+              Gönüllü İlk Yardım Ağı
+            </h2>
+            <p>
+              Gönüllü olarak kayıt olan kullanıcıların adı, telefon numarası,
+              bildirim abonelik kimliği ve site açıkken güncellenen yaklaşık
+              konumu, yalnızca yakınlarındaki acil durumlarda kendilerine
+              bildirim gönderebilmek amacıyla işlenir. Bu bilgiler
+              herkese açık değildir; yalnızca sunucu tarafından, en yakın
+              gönüllüleri belirlemek için kullanılır ve üçüncü kişilerle
+              paylaşılmaz.
+            </p>
+            <p className="mt-3">
+              Acil çağrılar, kötüye kullanımı önlemek amacıyla çağrının konumu,
+              zamanı ve IP adresinden türetilmiş geri döndürülemez bir özetle
+              kayıt altına alınır. Gönüllüler sitedeki "Gönüllülükten ayrıl"
+              butonuyla istedikleri an ayrılabilir veya verilerinin silinmesi
+              için iletişim adresine yazabilir.
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 sm:p-6">
+            <h2 className="mb-3 text-xl font-bold text-[var(--text-primary)]">
               4. Çerezler ve Yerel Depolama
             </h2>
             <p>
