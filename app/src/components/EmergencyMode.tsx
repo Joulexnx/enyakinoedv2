@@ -1,7 +1,7 @@
 import { t, speechLang } from '@/i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Phone, X, Navigation, Heart, Loader2, MapPin, Users } from 'lucide-react';
+import { Phone, X, Navigation, Heart, Loader2, MapPin, Users, Copy, Check, MessageCircle, Send } from 'lucide-react';
 import type { GeolocationStatus, OEDLocation, UserLocation } from '@/types';
 
 interface EmergencyModeProps {
@@ -190,6 +190,86 @@ function CallVolunteers({ userLocation, onRequestLocation }: { userLocation: Use
   );
 }
 
+/** "112'ye söyleyeceğin adres": bulunduğun yerin adresi + koordinatı, yakınlara gönderme */
+function LocationCard({ userLocation }: { userLocation: UserLocation | null }) {
+  const [addr, setAddr] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const lat = userLocation?.lat, lng = userLocation?.lng;
+
+  useEffect(() => {
+    if (lat == null || lng == null) return;
+    let stop = false;
+    setAddr(null);
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=tr&lat=${lat}&lon=${lng}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (stop || !j?.address) return;
+        const a = j.address;
+        const street = [a.road || a.pedestrian || a.footway || a.square, a.house_number].filter(Boolean).join(' No: ');
+        const parts = [a.amenity || a.building || a.shop, street, a.neighbourhood || a.suburb || a.quarter, a.town || a.city_district || a.county, a.province || a.city || a.state];
+        setAddr([...new Set(parts.filter(Boolean))].join(', ') || j.display_name);
+      })
+      .catch(() => {});
+    return () => {
+      stop = true;
+    };
+  }, [lat, lng]);
+
+  if (lat == null || lng == null) return null;
+  const coords = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+  const map = `https://maps.google.com/?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+  const msg = `${t("ACİL DURUM! Buradayım, yardım lazım:")} ${addr ? addr + ' – ' : ''}${map}`;
+  const copy = async () => {
+    await navigator.clipboard?.writeText(addr ? `${addr}\n${coords}` : coords).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  return (
+    <div className="rounded-[18px] border-2 border-white/15 bg-white/[0.06] p-4">
+      <p className="text-xs font-bold uppercase tracking-[0.08em] text-[#ff8a97]">{t("112'ye söyleyeceğin adres")}</p>
+      <p className="mt-1.5 text-2xl font-extrabold leading-snug">{addr ?? <span className="text-lg text-[#d9a9ae]">{t("Adres bulunuyor…")}</span>}</p>
+      <p className="mt-1 font-mono text-lg font-bold tracking-wide text-[#ffd5da]">{coords}</p>
+      {userLocation?.accuracy ? <p className="text-xs text-[#d9a9ae]">{t("Konum doğruluğu ~{m} m", { m: Math.round(userLocation.accuracy) })}</p> : null}
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        <a href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-[#25D366] px-2 text-sm font-extrabold text-[#06230f]">
+          <MessageCircle className="h-4 w-4" /> WhatsApp
+        </a>
+        <a href={`sms:?&body=${encodeURIComponent(msg)}`} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white px-2 text-sm font-extrabold text-[#140608]">
+          <Send className="h-4 w-4" /> SMS
+        </a>
+        <button type="button" onClick={copy} className="flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-white/10 px-2 text-sm font-bold">
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? t("Kopyalandı") : t("Kopyala")}
+        </button>
+      </div>
+      <p className="mt-2 text-xs text-[#d9a9ae]">{t("Konumunu yakınlarına gönder: harita linki ve adres mesaja eklenir.")}</p>
+    </div>
+  );
+}
+
+/** Acil durum modu açıkken ekran kararmasın; sekmeye dönünce kilit yeniden alınır. */
+function useScreenAwake(active: boolean) {
+  useEffect(() => {
+    if (!active || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let stop = false;
+    const acquire = async () => {
+      if (stop || document.visibilityState !== 'visible') return;
+      try {
+        lock = await navigator.wakeLock.request('screen');
+      } catch {
+        /* pil tasarrufu vb. nedeniyle reddedildi */
+      }
+    };
+    acquire();
+    document.addEventListener('visibilitychange', acquire);
+    return () => {
+      stop = true;
+      document.removeEventListener('visibilitychange', acquire);
+      lock?.release().catch(() => {});
+    };
+  }, [active]);
+}
+
 const BPM = 110; // Önerilen aralık 100–120/dk
 const INTERVAL = 60 / BPM;
 const WALK_MPS = 1.4;
@@ -336,6 +416,7 @@ export function EmergencyMode({
   const { running, count, beat, start, stop, voice, setVoice } = useCprMetronome();
   const closeRef = useRef<HTMLButtonElement>(null);
   const nearest = oedLocations[0]?.distance !== undefined ? oedLocations[0] : null;
+  useScreenAwake(open);
 
   // Açılınca konum yoksa iste
   useEffect(() => {
@@ -397,6 +478,8 @@ export function EmergencyMode({
         <p className="text-center text-sm text-[#f3c3c8]">
           {t("Hoparlörü aç, operatörü dinle. Yanında biri varsa OED'yi getirmesini söyle.")}
         </p>
+
+        <LocationCard userLocation={userLocation} />
 
         <div className="rounded-[18px] bg-white/[0.07] p-4" aria-live="polite">
           {nearest ? (

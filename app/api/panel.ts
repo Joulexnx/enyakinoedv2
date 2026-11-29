@@ -1,5 +1,5 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
-import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, sb, setSession } from './_lib.js';
+import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, sb, setSession, storageSignedUrl } from './_lib.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OED_STATUSES = ['Beklemede', 'Onaylandı', 'Reddedildi'];
@@ -41,16 +41,29 @@ export default async function handler(req: any, res: any) {
       /* ---- Gönüllüler (Supabase) ---- */
       case 'volunteers':
         return res.status(200).json({
-          data: await sb('volunteers?select=id,name,phone,certified,approved,is_active,updated_at,created_at,player_id&order=created_at.desc&limit=1000'),
+          data: await sb('volunteers?select=id,name,phone,certified,approved,is_active,updated_at,created_at,player_id,cert_status,cert_path,cert_uploaded_at,call_responses(status)&order=created_at.desc&limit=1000'),
         });
       case 'updateVolunteer': {
         if (!UUID.test(String(b.id))) return res.status(400).json({ error: 'Geçersiz kayıt.' });
         const patch: Record<string, unknown> = {};
         if (typeof b.approved === 'boolean') patch.approved = b.approved;
         if (typeof b.is_active === 'boolean') patch.is_active = b.is_active;
+        if (['verified', 'rejected', 'pending'].includes(b.cert_status)) {
+          patch.cert_status = b.cert_status;
+          patch.cert_reviewed_at = new Date().toISOString();
+          if (b.cert_status === 'verified') patch.certified = true;
+        }
         if (!Object.keys(patch).length) return res.status(400).json({ error: 'Değişiklik yok.' });
         await sb(`volunteers?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
         return res.status(200).json({ ok: true });
+      }
+
+      case 'certUrl': {
+        if (!UUID.test(String(b.id))) return res.status(400).json({ error: 'Geçersiz kayıt.' });
+        const rows = await sb(`volunteers?select=cert_path&id=eq.${b.id}&limit=1`);
+        const path = rows?.[0]?.cert_path;
+        if (!path) return res.status(404).json({ error: 'Sertifika yüklenmemiş.' });
+        return res.status(200).json({ url: await storageSignedUrl('sertifikalar', path, 300) });
       }
 
       case 'deleteVolunteer': {

@@ -17,6 +17,8 @@ await build({
 export { FAQ } from './src/data/faq';
 export { oedSlug } from './src/lib/oedLink';
 export { cityGroups } from './src/lib/cities';
+export { GUIDES } from './src/data/guides';
+export { PRESS_TEXT } from './src/data/press';
 `,
     resolveDir: root,
     loader: 'ts',
@@ -28,7 +30,7 @@ export { cityGroups } from './src/lib/cities';
   alias: { '@': join(root, 'src') },
   logLevel: 'error',
 });
-const { OED_LOCATIONS, FAQ, oedSlug, cityGroups } = await import(pathToFileURL(tmp).href + `?t=${Date.now()}`);
+const { OED_LOCATIONS, FAQ, oedSlug, cityGroups, GUIDES, PRESS_TEXT } = await import(pathToFileURL(tmp).href + `?t=${Date.now()}`);
 rmSync(tmp);
 
 const tpl = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -68,6 +70,7 @@ const total = OED_LOCATIONS.length;
 const fitTitle = (...options) => options.find((t) => t.length <= 60) || options[options.length - 1].slice(0, 59) + '…';
 const fitDesc = (d) => (d.length <= 155 ? d : d.slice(0, d.lastIndexOf(' ', 152)).replace(/[,;:–-]$/, '') + '…');
 const groups = cityGroups(OED_LOCATIONS);
+const guideLinks = GUIDES.map((x) => `<a href="/rehber/${x.slug}">${esc(x.title)}</a>`).join(' · ');
 const cityLinks = groups.map((g) => `<a href="/oed-noktalari/${g.slug}">${esc(g.name)} OED noktaları</a>`).join(' · ');
 const urls = [];
 
@@ -87,7 +90,8 @@ ${g ? `<h2>${esc(g.name)} genelindeki ${g.oeds.length} OED</h2><ul>${g.oeds.map(
 <p>Haritada olmayan bir cihaz biliyorsanız fotoğrafıyla ekleyin; onaylandıktan sonra haritada görünür. Her OED'nin paylaşılabilir bir sayfası ve cihazın yanına asılabilecek QR kodlu afişi vardır.</p>
 <h2>Sık sorulan sorular</h2>${faqHtml}
 <p>OED noktaları: ${cityLinks}</p>
-<p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a> · <a href="https://www.instagram.com/basoftworks/" rel="noopener">Instagram</a></p>`;
+<h2>İlk yardım rehberleri</h2><p>${guideLinks} · <a href="/ilk-yardim-testi">İlk yardım testi</a></p>
+<p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/basin">Basın kiti</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a> · <a href="https://www.instagram.com/basoftworks/" rel="noopener">Instagram</a></p>`;
 urls.push(page({
   path: '/',
   title: 'En Yakın OED – En Yakın Şok Cihazı (Defibrilatör) Haritası',
@@ -143,6 +147,52 @@ for (const o of OED_LOCATIONS) {
   }));
 }
 
+// ---- İlk yardım rehberleri
+urls.push(page({
+  path: '/rehber',
+  title: 'İlk Yardım Rehberleri: Kalp Masajı, OED | En Yakın OED',
+  description: "Kalp masajı, OED kullanımı, bebek ve çocukta kalp masajı ve Heimlich manevrası: resimli, adım adım ilk yardım rehberleri. İnternetsiz de açılır.",
+  ld: { '@context': 'https://schema.org', ...crumbs([['Ana Sayfa', '/'], ['İlk yardım rehberleri', '/rehber']]) },
+  body: `<p><a href="/">Ana Sayfa</a></p><h1>İlk yardım rehberleri</h1><p>Acil anda ne yapacağını önceden öğren. Her rehber resimli ve adım adım.</p><ul>${GUIDES.map((x) => `<li><a href="/rehber/${x.slug}">${esc(x.title)}</a> – ${esc(x.description)}</li>`).join('')}</ul><p><a href="tel:112">Acil durumda önce 112'yi arayın.</a></p>`,
+}));
+for (const x of GUIDES) {
+  const path = `/rehber/${x.slug}`;
+  urls.push(page({
+    path,
+    title: fitTitle(`${x.seoTitle} | En Yakın OED`, x.seoTitle),
+    description: fitDesc(x.description),
+    ld: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        crumbs([['Ana Sayfa', '/'], ['İlk yardım rehberleri', '/rehber'], [x.title, path]]),
+        {
+          '@type': 'HowTo',
+          name: x.title,
+          description: x.description,
+          inLanguage: 'tr-TR',
+          totalTime: `PT${x.minutes}M`,
+          step: x.steps.map((st, i) => ({ '@type': 'HowToStep', position: i + 1, name: st.title, text: st.text, url: `${SITE}${path}#adim-${i + 1}` })),
+        },
+      ],
+    },
+    body: `<p><a href="/">Ana Sayfa</a> / <a href="/rehber">İlk yardım rehberleri</a></p><h1>${esc(x.title)}</h1><p>${esc(x.intro)}</p><p><a href="tel:112">Şu an acil bir durum varsa önce 112'yi arayın.</a></p><ol>${x.steps.map((st, i) => `<li id="adim-${i + 1}"><h2>${i + 1}. ${esc(st.title)}</h2><p>${esc(st.text)}</p></li>`).join('')}</ol><h2>Bilmen gerekenler</h2><ul>${x.tips.map((tp) => `<li>${esc(tp)}</li>`).join('')}</ul><p>Bu rehber bilgilendirme amaçlıdır ve ilk yardım eğitiminin yerini tutmaz.</p><p>Diğer rehberler: ${guideLinks}</p>`,
+  }));
+}
+
+// ---- İlk yardım testi ve basın kiti
+urls.push(page({
+  path: '/ilk-yardim-testi',
+  title: 'İlk Yardım Testi: Acil Durumda Ne Yapardın?',
+  description: '10 soruluk ilk yardım testi: kalp masajı, OED kullanımı ve boğulmada ne yapılır? Cevapları açıklamalarıyla öğren, sonuç kartını paylaş.',
+  body: `<p><a href="/">Ana Sayfa</a></p><h1>İlk yardım testi: acil durumda ne yapardın?</h1><p>Kalp masajı, OED kullanımı, bebekte ve yetişkinde boğulma üzerine 10 soru. Her sorudan sonra doğru cevabı ve nedenini gör; sonunda sonuç kartını Instagram ya da WhatsApp'ta paylaş.</p><p>Önce öğrenmek istersen: ${guideLinks}</p>`,
+}));
+urls.push(page({
+  path: '/basin',
+  title: 'Basın Kiti: Logo, Görseller ve Bilgiler | En Yakın OED',
+  description: 'En Yakın OED basın kiti: logo, ekran görüntüleri, kısa tanıtım metni ve rakamlar. Haberlerinizde serbestçe kullanabilirsiniz.',
+  body: `<p><a href="/">Ana Sayfa</a></p><h1>En Yakın OED basın kiti</h1><p>${esc(PRESS_TEXT)}</p><ul><li>${total} kayıtlı OED noktası</li><li>${groups.length} ilde kapsama</li><li>Türkçe, İngilizce, Arapça</li><li>Ücretsiz, reklamsız</li></ul><p><a href="/icon.svg">Logo (SVG)</a> · <a href="/logo-512.png">Logo (PNG)</a> · <a href="/og-image.png">Kapak görseli</a></p><p>İletişim: <a href="https://www.instagram.com/basoftworks/" rel="noopener">Instagram @basoftworks</a></p>`,
+}));
+
 // ---- Diğer sayfalar (yalnızca başlık/açıklama; içerik React'te)
 urls.push(page({
   path: '/ilk-yardim-kurslari',
@@ -158,7 +208,7 @@ urls.push(page({
 }));
 
 // ---- sitemap.xml
-const pri = (p) => (p === '/' ? '1.0' : p.startsWith('/oed-noktalari/') ? '0.8' : p.startsWith('/oed/') ? '0.6' : '0.5');
+const pri = (p) => (p === '/' ? '1.0' : p.startsWith('/oed-noktalari/') ? '0.8' : p.startsWith('/rehber') ? '0.8' : p.startsWith('/oed/') ? '0.6' : '0.5');
 writeFileSync(
   join(dist, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls

@@ -46,6 +46,30 @@ export async function sb(path: string, init: RequestInit = {}): Promise<any> {
   return body;
 }
 
+/** Supabase Storage: özel klasöre dosya yükle (service_role ile). */
+export async function storageUpload(bucket: string, path: string, bytes: Uint8Array, contentType: string) {
+  const key = serviceKey();
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, {
+    method: 'POST',
+    headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}), 'Content-Type': contentType, 'x-upsert': 'true' },
+    body: bytes as any,
+  });
+  if (!res.ok) throw new Error(`Dosya yüklenemedi (${res.status}): ${(await res.text()).slice(0, 200)}`);
+}
+
+/** Özel dosya için kısa süreli görüntüleme linki. */
+export async function storageSignedUrl(bucket: string, path: string, expiresIn = 600): Promise<string | null> {
+  const key = serviceKey();
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${bucket}/${path}`, {
+    method: 'POST',
+    headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ expiresIn }),
+  });
+  if (!res.ok) return null;
+  const j: any = await res.json();
+  return j?.signedURL ? `${SUPABASE_URL}/storage/v1${j.signedURL}` : null;
+}
+
 export const rpc = (fn: string, args: Record<string, unknown>) =>
   sb(`rpc/${fn}`, { method: 'POST', body: JSON.stringify(args) });
 

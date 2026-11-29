@@ -146,6 +146,10 @@ export function Footer() {
     <>
       <footer className="py-6 bg-[var(--bg-card)] border-t border-[var(--border-subtle)]">
         <nav aria-label={t("OED noktaları")} className="max-w-[1200px] mx-auto px-4 sm:px-6 pb-4 mb-4 border-b border-[var(--border-subtle)] text-xs text-[var(--text-muted)] text-center sm:text-left leading-6">
+          <a href="/rehber" className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">{t("İlk yardım rehberleri")}</a>
+          {' · '}<a href="/ilk-yardim-testi" className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">{t("İlk yardım testi")}</a>
+          {' · '}<a href="/basin" className="font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]">{t("Basın kiti")}</a>
+          <br />
           <span className="font-semibold text-[var(--text-secondary)]">{t("OED noktaları")}:</span>{' '}
           {cityGroups().map((g, i) => (
             <span key={g.slug}>
