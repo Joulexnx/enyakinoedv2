@@ -277,7 +277,7 @@ function CallsTab() {
         <div className={`${card} overflow-x-auto`}>
           <table className="w-full min-w-[600px] text-sm">
             <thead className="text-left text-[var(--text-muted)]">
-              <tr className="border-b border-[var(--border-subtle)]"><th className="p-3">Zaman</th><th className="p-3">Konum</th><th className="p-3">Yarıçap</th><th className="p-3">Bildirim giden</th><th className="p-3">Durum</th></tr>
+              <tr className="border-b border-[var(--border-subtle)]"><th className="p-3">Zaman</th><th className="p-3">Konum</th><th className="p-3">Yarıçap</th><th className="p-3">Bildirim giden</th><th className="p-3">Gelen gönüllü</th><th className="p-3">Durum</th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
@@ -286,6 +286,13 @@ function CallsTab() {
                   <td className="p-3"><a className="inline-flex items-center gap-1 underline" href={mapsLink(r.lat, r.lng)} target="_blank" rel="noopener noreferrer">Haritada <ExternalLink className="h-3 w-3" /></a></td>
                   <td className="p-3">{r.radius_m ? `${r.radius_m} m` : '–'}</td>
                   <td className="p-3 font-semibold">{r.notified_count}</td>
+                  <td className="p-3">
+                    {(() => {
+                      const rs: { status: string; role: string }[] = r.call_responses || [];
+                      const came = rs.filter((x) => x.status !== 'declined');
+                      return came.length ? `${came.length}${rs.some((x) => x.role === 'oed' && x.status !== 'declined') ? ' (OED dahil)' : ''}` : '–';
+                    })()}
+                  </td>
                   <td className="p-3">{r.error ? <span className="text-[var(--accent-red)]">Hata</span> : 'Gönderildi'}</td>
                 </tr>
               ))}

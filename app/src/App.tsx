@@ -18,6 +18,7 @@ import PrivacyPolicy from '@/pages/PrivacyPolicy';
 import FirstAidCourses from '@/pages/FirstAidCourses';
 import CourseCenterManagement from '@/pages/CourseCenterManagement';
 import AdminPanel from '@/pages/AdminPanel';
+import CallResponse from '@/pages/CallResponse';
 
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { EmergencyMode } from '@/components/EmergencyMode';
@@ -104,8 +105,10 @@ export default function App() {
   const path =
     window.location.pathname.replace(/\/+$/, '') || '/';
 
+  const callMatch = path.match(/^\/cagri\/([0-9a-f-]{36})$/i);
+
   const isManagementPage =
-    path === '/kurs-merkezi-yonetim' || path === '/panel';
+    path === '/kurs-merkezi-yonetim' || path === '/panel' || Boolean(callMatch);
 
   return (
     <ThemeProvider>
@@ -118,6 +121,9 @@ export default function App() {
 
       ) : path === '/panel' ? (
         <AdminPanel />
+
+      ) : callMatch ? (
+        <CallResponse callId={callMatch[1]} />
 
       ) : isManagementPage ? (
         <CourseCenterManagement />

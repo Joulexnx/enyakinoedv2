@@ -39,6 +39,12 @@ export function initOneSignal(): Promise<void> {
                 return
               }
 
+              // Acil çağrı bildirimi: "Geliyorum" sayfasını aç
+              if (typeof (data as any).url === 'string' && (data as any).url.startsWith('https://www.enyakinoed.com.tr/')) {
+                window.location.href = (data as any).url
+                return
+              }
+
               const latitude = data.latitude
               const longitude = data.longitude
 

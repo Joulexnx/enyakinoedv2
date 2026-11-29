@@ -62,7 +62,7 @@ export default async function handler(req: any, res: any) {
       /* ---- Acil çağrılar (Supabase) ---- */
       case 'calls':
         return res.status(200).json({
-          data: await sb('emergency_calls?select=id,created_at,lat,lng,radius_m,notified_count,error&order=created_at.desc&limit=300'),
+          data: await sb('emergency_calls?select=id,created_at,lat,lng,radius_m,notified_count,error,status,call_responses(status,role)&order=created_at.desc&limit=300'),
         });
 
       /* ---- Kurs merkezleri (mevcut E-Tablo) ---- */
