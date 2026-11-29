@@ -31,7 +31,10 @@ function HomePage({ city }: { city?: CityGroup }) {
   useVolunteerTracking();
 
   useEffect(() => {
-    if (city) document.title = `${city.name} OED Noktaları – En Yakın Şok Cihazı (Defibrilatör) | En Yakın OED`;
+    if (!city) return;
+    // scripts/prerender.mjs ile aynı: 60 karakteri geçmeyen ilk başlık
+    const options = [`${city.name} OED Noktaları – En Yakın Şok Cihazı | En Yakın OED`, `${city.name} OED Noktaları – En Yakın Defibrilatör`, `${city.name} OED Noktaları | En Yakın OED`];
+    document.title = options.find((o) => o.length <= 60) ?? options[2];
   }, [city]);
 
   const {
