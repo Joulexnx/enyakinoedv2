@@ -1,0 +1,410 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock } from 'lucide-react';
+
+type Tab = 'oed' | 'volunteers' | 'calls' | 'courses';
+type Row = Record<string, any>;
+
+async function api(action: string, body: Record<string, unknown> = {}) {
+  const r = await fetch('/api/panel', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
+    body: JSON.stringify({ action, ...body }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data?.error || `Sunucu hatası (${r.status})`), { status: r.status });
+  return data;
+}
+
+const fmtDate = (v: string) => {
+  if (!v) return '–';
+  const d = new Date(v.includes('T') || v.includes('Z') ? v : v.replace(' ', 'T'));
+  return isNaN(+d) ? v : d.toLocaleString('tr-TR', { dateStyle: 'short', timeStyle: 'short' });
+};
+const mapsLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+const card = 'rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]';
+const btn = 'inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 min-h-10 text-sm font-semibold';
+const btnGhost = `${btn} ring-[1.5px] ring-inset ring-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]`;
+const input = 'w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2.5 text-[var(--text-primary)] outline-none focus:border-[var(--accent-red)]';
+
+/* ---------------- Giriş ---------------- */
+
+function Login({ onDone }: { onDone: () => void }) {
+  const [u, setU] = useState('');
+  const [p, setP] = useState('');
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr('');
+    try {
+      await api('login', { username: u, password: p });
+      onDone();
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : 'Giriş yapılamadı.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4 bg-[var(--bg-primary)]">
+      <form onSubmit={submit} className={`${card} w-full max-w-sm p-7 shadow-[var(--shadow-card)]`}>
+        <img src="/icon.svg" alt="" className="h-11 w-11 rounded-xl" />
+        <h1 className="mt-4 text-2xl font-extrabold text-[var(--text-primary)]">Yönetim paneli</h1>
+        <p className="mt-1 text-sm text-[var(--text-muted)]">En Yakın OED</p>
+        <label className="mt-6 block text-sm font-semibold text-[var(--text-primary)]">
+          Kullanıcı adı
+          <input className={`${input} mt-1.5`} value={u} onChange={(e) => setU(e.target.value)} autoComplete="username" required />
+        </label>
+        <label className="mt-4 block text-sm font-semibold text-[var(--text-primary)]">
+          Şifre
+          <input className={`${input} mt-1.5`} type="password" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" required />
+        </label>
+        {err && <p className="mt-3 text-sm font-semibold text-[var(--accent-red)]" role="alert">{err}</p>}
+        <button disabled={busy} className={`${btn} mt-5 w-full min-h-12 bg-[var(--accent-red)] text-white hover:bg-[var(--accent-red-hover)] disabled:opacity-60`}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />} Giriş yap
+        </button>
+      </form>
+    </div>
+  );
+}
+
+/* ---------------- OED önerileri ---------------- */
+
+function OedTab() {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [filter, setFilter] = useState('Beklemede');
+  const [err, setErr] = useState('');
+  const [busyId, setBusyId] = useState('');
+  const [edits, setEdits] = useState<Record<string, { lat: string; lng: string }>>({});
+
+  const load = useCallback(async () => {
+    setRows(null);
+    setErr('');
+    try {
+      setRows((await api('oeds', { status: filter })).data || []);
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : 'Yüklenemedi');
+      setRows([]);
+    }
+  }, [filter]);
+  useEffect(() => { load(); }, [load]);
+
+  const update = async (r: Row, status: string) => {
+    setBusyId(r['ID']);
+    try {
+      const e = edits[r['ID']];
+      await api('updateOed', {
+        data: { id: r['ID'], status, ...(e ? { lat: Number(e.lat.replace(',', '.')), lng: Number(e.lng.replace(',', '.')) } : {}) },
+      });
+      setRows((rs) => (rs || []).filter((x) => filter === '' || x['ID'] !== r['ID']).map((x) => (x['ID'] === r['ID'] ? { ...x, Durum: status } : x)));
+    } catch (x) {
+      alert(x instanceof Error ? x.message : 'Güncellenemedi');
+    } finally {
+      setBusyId('');
+    }
+  };
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {['Beklemede', 'Onaylandı', 'Reddedildi', ''].map((s) => (
+          <button key={s || 'all'} onClick={() => setFilter(s)} className={`${btn} ${filter === s ? 'bg-[var(--text-primary)] text-[var(--bg-primary)]' : 'ring-[1.5px] ring-inset ring-[var(--border-subtle)] text-[var(--text-primary)]'}`}>
+            {s || 'Tümü'}
+          </button>
+        ))}
+        <button onClick={load} className={`${btnGhost} ml-auto`}><RefreshCw className="h-4 w-4" /> Yenile</button>
+      </div>
+      <p className="mb-4 text-sm text-[var(--text-muted)]">Onayladığın nokta birkaç dakika içinde sitedeki haritada görünür. Konum kaymışsa enlem/boylamı düzeltip onayla.</p>
+      {err && <p className="mb-3 font-semibold text-[var(--accent-red)]">{err}</p>}
+      {!rows ? <Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" /> : rows.length === 0 ? (
+        <p className={`${card} p-8 text-center text-[var(--text-muted)]`}>Bu durumda kayıt yok.</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {rows.map((r) => {
+            const lat = Number(r['Enlem']), lng = Number(r['Boylam']);
+            const e = edits[r['ID']] || { lat: String(r['Enlem'] ?? ''), lng: String(r['Boylam'] ?? '') };
+            return (
+              <article key={r['ID']} className={`${card} overflow-hidden`}>
+                {r['Fotoğraf'] ? (
+                  <a href={r['Fotoğraf']} target="_blank" rel="noopener noreferrer">
+                    <img src={r['Fotoğraf']} alt={`${r['Yer Adı']} fotoğrafı`} className="h-48 w-full object-cover bg-[var(--bg-sunken)]" loading="lazy" />
+                  </a>
+                ) : (
+                  <div className="flex h-20 items-center justify-center bg-[var(--bg-sunken)] text-sm text-[var(--text-muted)]">Fotoğraf yok</div>
+                )}
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="font-bold text-[var(--text-primary)]">{r['Yer Adı']}</h3>
+                      <p className="text-sm text-[var(--text-muted)]">{[r['İlçe'], r['İl']].filter(Boolean).join(', ') || '–'} · {fmtDate(r['Tarih'])}</p>
+                    </div>
+                    <span className="rounded-full bg-[var(--bg-sunken)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)]">{r['Durum']}</span>
+                  </div>
+                  {r['Cihazın Yeri'] && <p className="mt-2 text-sm text-[var(--text-secondary)]">📍 {r['Cihazın Yeri']}</p>}
+                  <p className="mt-1 text-sm text-[var(--text-muted)]">
+                    {r['Açık Saatler'] && <>Saatler: {r['Açık Saatler']} · </>}Bulan: {r['Bulan Kişi'] || '–'}
+                    {r['Konum Doğruluğu (m)'] && <> · Konum ±{r['Konum Doğruluğu (m)']} m</>}
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <input className={input} value={e.lat} aria-label="Enlem" onChange={(ev) => setEdits((s) => ({ ...s, [r['ID']]: { ...e, lat: ev.target.value } }))} />
+                    <input className={input} value={e.lng} aria-label="Boylam" onChange={(ev) => setEdits((s) => ({ ...s, [r['ID']]: { ...e, lng: ev.target.value } }))} />
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {Number.isFinite(lat) && Number.isFinite(lng) && (
+                      <a href={mapsLink(lat, lng)} target="_blank" rel="noopener noreferrer" className={btnGhost}><MapPin className="h-4 w-4" /> Haritada aç</a>
+                    )}
+                    <button disabled={busyId === r['ID']} onClick={() => update(r, 'Onaylandı')} className={`${btn} bg-[var(--accent-green)] text-white disabled:opacity-60`}><Check className="h-4 w-4" /> Onayla</button>
+                    <button disabled={busyId === r['ID']} onClick={() => update(r, 'Reddedildi')} className={`${btnGhost} disabled:opacity-60`}><X className="h-4 w-4" /> Reddet</button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Gönüllüler ---------------- */
+
+function VolunteersTab() {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    setRows(null);
+    try {
+      setRows((await api('volunteers')).data || []);
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : 'Yüklenemedi');
+      setRows([]);
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const toggle = async (r: Row, field: 'approved' | 'is_active') => {
+    const v = !r[field];
+    setRows((rs) => (rs || []).map((x) => (x.id === r.id ? { ...x, [field]: v } : x)));
+    try {
+      await api('updateVolunteer', { id: r.id, [field]: v });
+    } catch (x) {
+      alert(x instanceof Error ? x.message : 'Güncellenemedi');
+      load();
+    }
+  };
+
+  const active = (rows || []).filter((r) => r.approved && r.is_active && r.player_id).length;
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <p className="text-sm text-[var(--text-muted)]">{rows ? `${rows.length} gönüllü · ${active} kişi şu an bildirim alabiliyor` : ''}</p>
+        <button onClick={load} className={`${btnGhost} ml-auto`}><RefreshCw className="h-4 w-4" /> Yenile</button>
+      </div>
+      {err && <p className="mb-3 font-semibold text-[var(--accent-red)]">{err}</p>}
+      {!rows ? <Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" /> : (
+        <div className={`${card} overflow-x-auto`}>
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="text-left text-[var(--text-muted)]">
+              <tr className="border-b border-[var(--border-subtle)]">
+                <th className="p-3">Ad</th><th className="p-3">Telefon</th><th className="p-3">Sertifika</th><th className="p-3">Bildirim</th>
+                <th className="p-3">Son konum</th><th className="p-3">Bildirim alsın</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} className="border-b border-[var(--border-subtle)] last:border-0 text-[var(--text-primary)]">
+                  <td className="p-3 font-semibold">{r.name}</td>
+                  <td className="p-3">{r.phone ? <a className="underline" href={`tel:${r.phone}`}>{r.phone}</a> : '–'}</td>
+                  <td className="p-3">{r.certified ? 'Var' : '–'}</td>
+                  <td className="p-3">{r.player_id ? 'Açık' : <span className="text-[var(--text-muted)]">Kapalı</span>}</td>
+                  <td className="p-3 text-[var(--text-muted)]">{fmtDate(r.updated_at)}</td>
+                  <td className="p-3">
+                    <button onClick={() => toggle(r, 'approved')} className={`${btn} min-h-8 px-3 ${r.approved && r.is_active ? 'bg-[var(--accent-green-light)] text-[var(--accent-green)]' : 'bg-[var(--bg-sunken)] text-[var(--text-muted)]'}`}>
+                      {r.approved && r.is_active ? 'Evet' : 'Hayır'}
+                    </button>
+                    {!r.is_active && <span className="ml-2 text-xs text-[var(--text-muted)]">(kendisi ayrıldı)</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Acil çağrılar ---------------- */
+
+function CallsTab() {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    setRows(null);
+    try {
+      setRows((await api('calls')).data || []);
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : 'Yüklenemedi');
+      setRows([]);
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  return (
+    <div>
+      <div className="mb-4 flex"><button onClick={load} className={`${btnGhost} ml-auto`}><RefreshCw className="h-4 w-4" /> Yenile</button></div>
+      {err && <p className="mb-3 font-semibold text-[var(--accent-red)]">{err}</p>}
+      {!rows ? <Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" /> : rows.length === 0 ? (
+        <p className={`${card} p-8 text-center text-[var(--text-muted)]`}>Henüz acil çağrı yok.</p>
+      ) : (
+        <div className={`${card} overflow-x-auto`}>
+          <table className="w-full min-w-[600px] text-sm">
+            <thead className="text-left text-[var(--text-muted)]">
+              <tr className="border-b border-[var(--border-subtle)]"><th className="p-3">Zaman</th><th className="p-3">Konum</th><th className="p-3">Yarıçap</th><th className="p-3">Bildirim giden</th><th className="p-3">Durum</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} className="border-b border-[var(--border-subtle)] last:border-0 text-[var(--text-primary)]">
+                  <td className="p-3">{fmtDate(r.created_at)}</td>
+                  <td className="p-3"><a className="inline-flex items-center gap-1 underline" href={mapsLink(r.lat, r.lng)} target="_blank" rel="noopener noreferrer">Haritada <ExternalLink className="h-3 w-3" /></a></td>
+                  <td className="p-3">{r.radius_m ? `${r.radius_m} m` : '–'}</td>
+                  <td className="p-3 font-semibold">{r.notified_count}</td>
+                  <td className="p-3">{r.error ? <span className="text-[var(--accent-red)]">Hata</span> : 'Gönderildi'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Kurs merkezleri ---------------- */
+
+const pick = (r: Row, ...keys: string[]) => {
+  for (const k of keys) if (r[k] !== undefined && String(r[k]).trim() !== '') return String(r[k]);
+  return '';
+};
+
+function CoursesTab() {
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState('');
+  const load = useCallback(async () => {
+    setRows(null);
+    setErr('');
+    try {
+      setRows((await api('courses')).data || []);
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : 'Yüklenemedi');
+      setRows([]);
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const statuses = useMemo(() => {
+    const s = new Set(['Beklemede', 'Onaylandı', 'Pasif']);
+    (rows || []).forEach((r) => r['Durum'] && s.add(String(r['Durum'])));
+    return [...s];
+  }, [rows]);
+
+  const change = async (r: Row, status: string) => {
+    const id = r['Kurs ID'];
+    setBusy(id);
+    try {
+      await api('updateCourse', { data: { kursId: id, status } });
+      setRows((rs) => (rs || []).map((x) => (x['Kurs ID'] === id ? { ...x, Durum: status } : x)));
+    } catch (x) {
+      alert(x instanceof Error ? x.message : 'Güncellenemedi');
+    } finally {
+      setBusy('');
+    }
+  };
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <p className="text-sm text-[var(--text-muted)]">Kurs başvuruları E-Tablo'dan okunur; durum değişikliği tabloya yazılır.</p>
+        <button onClick={load} className={`${btnGhost} ml-auto`}><RefreshCw className="h-4 w-4" /> Yenile</button>
+      </div>
+      {err && <p className="mb-3 font-semibold text-[var(--accent-red)]">{err}</p>}
+      {!rows ? <Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" /> : (
+        <div className={`${card} overflow-x-auto`}>
+          <table className="w-full min-w-[820px] text-sm">
+            <thead className="text-left text-[var(--text-muted)]">
+              <tr className="border-b border-[var(--border-subtle)]"><th className="p-3">Merkez</th><th className="p-3">İl</th><th className="p-3">İletişim</th><th className="p-3">Paket</th><th className="p-3">Yayın</th><th className="p-3">Durum</th></tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r['Kurs ID'] || r._row} className="border-b border-[var(--border-subtle)] last:border-0 text-[var(--text-primary)] align-top">
+                  <td className="p-3"><span className="font-semibold">{pick(r, 'Kurs Merkezi', 'Merkez Adı', 'merkezAdı', 'Kurs Merkezi Adı') || '–'}</span><br /><span className="text-xs text-[var(--text-muted)]">{r['Kurs ID']}</span></td>
+                  <td className="p-3">{pick(r, 'İl', 'Şehir', 'şehir') || '–'}</td>
+                  <td className="p-3">{pick(r, 'Telefon', 'telefon')}<br /><span className="text-[var(--text-muted)]">{pick(r, 'E-posta', 'e-posta', 'Eposta')}</span></td>
+                  <td className="p-3">{pick(r, 'Paket') || '–'} {pick(r, 'Ödeme Dönemi') && <span className="text-[var(--text-muted)]">· {pick(r, 'Ödeme Dönemi')}</span>}</td>
+                  <td className="p-3 text-[var(--text-muted)]">{pick(r, 'Yayın Tarihi') || '–'}<br />{pick(r, 'Bitiş Tarihi')}</td>
+                  <td className="p-3">
+                    <select disabled={busy === r['Kurs ID'] || !r['Kurs ID']} value={r['Durum'] || ''} onChange={(e) => change(r, e.target.value)} className={`${input} py-2`}>
+                      {statuses.map((s) => <option key={s}>{s}</option>)}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Sayfa ---------------- */
+
+const TABS: [Tab, string][] = [['oed', 'OED önerileri'], ['volunteers', 'Gönüllüler'], ['calls', 'Acil çağrılar'], ['courses', 'Kurs merkezleri']];
+
+export default function AdminPanel() {
+  const [auth, setAuth] = useState<'checking' | 'in' | 'out'>('checking');
+  const [tab, setTab] = useState<Tab>('oed');
+
+  useEffect(() => {
+    document.title = 'Yönetim paneli – En Yakın OED';
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    api('me').then(() => setAuth('in')).catch(() => setAuth('out'));
+    return () => meta.remove();
+  }, []);
+
+  if (auth === 'checking') return <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)]"><Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" /></div>;
+  if (auth === 'out') return <Login onDone={() => setAuth('in')} />;
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-primary)]">
+      <header className="sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-primary)]/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 sm:px-6 h-16">
+          <img src="/icon.svg" alt="" className="h-9 w-9 rounded-xl" />
+          <span className="font-extrabold text-[var(--text-primary)]">Yönetim paneli</span>
+          <a href="/" className="ml-auto text-sm font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)]">Siteye dön</a>
+          <button onClick={async () => { await api('logout').catch(() => {}); setAuth('out'); }} className={btnGhost}><LogOut className="h-4 w-4" /> Çıkış</button>
+        </div>
+        <nav className="mx-auto flex max-w-[1200px] gap-1 overflow-x-auto px-4 sm:px-6 pb-2" aria-label="Panel bölümleri">
+          {TABS.map(([id, label]) => (
+            <button key={id} onClick={() => setTab(id)} aria-current={tab === id ? 'page' : undefined}
+              className={`${btn} whitespace-nowrap ${tab === id ? 'bg-[var(--accent-red-light)] text-[var(--accent-red)]' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}>
+              {label}
+            </button>
+          ))}
+        </nav>
+      </header>
+      <main className="mx-auto max-w-[1200px] px-4 sm:px-6 py-6">
+        {tab === 'oed' && <OedTab />}
+        {tab === 'volunteers' && <VolunteersTab />}
+        {tab === 'calls' && <CallsTab />}
+        {tab === 'courses' && <CoursesTab />}
+      </main>
+    </div>
+  );
+}

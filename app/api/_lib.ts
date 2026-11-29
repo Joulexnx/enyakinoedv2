@@ -1,5 +1,5 @@
 // Sunucu tarafı ortak yardımcılar. "_" ile başladığı için Vercel bunu ayrı bir uç nokta yapmaz.
-import { createHash } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -87,4 +87,83 @@ export function onlyPost(req: any, res: any): boolean {
     return false;
   }
   return true;
+}
+
+/* ---------------- Google Apps Script (OED önerileri + kurs tablosu) ---------------- */
+
+export async function gas(action: string, payload: Record<string, unknown> = {}): Promise<any> {
+  const url = process.env.APPS_SCRIPT_URL;
+  const secret = process.env.APPS_SCRIPT_SECRET;
+  if (!url || !secret) throw new Error('APPS_SCRIPT_URL / APPS_SCRIPT_SECRET tanımlı değil');
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, secret, ...payload }),
+    redirect: 'follow',
+  });
+  const text = await res.text();
+  let body: any;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    throw new Error('Apps Script geçersiz yanıt verdi');
+  }
+  if (!body?.success) throw new Error(body?.error || 'Apps Script hatası');
+  return body.data;
+}
+
+/* ---------------- Panel oturumu (kullanıcı adı + şifre, imzalı çerez) ---------------- */
+
+
+const SESSION_COOKIE = 'oed_panel';
+const SESSION_HOURS = 12;
+
+function sessionKey(): string {
+  const p = process.env.ADMIN_PASSWORD || '';
+  const s = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  if (!p) throw new Error('ADMIN_PASSWORD tanımlı değil');
+  return createHash('sha256').update('panel|' + p + '|' + s).digest('hex');
+}
+
+function sign(v: string) {
+  return createHmac('sha256', sessionKey()).update(v).digest('hex');
+}
+
+export function safeEqual(a: string, b: string): boolean {
+  const ha = createHash('sha256').update(a).digest();
+  const hb = createHash('sha256').update(b).digest();
+  return timingSafeEqual(ha, hb);
+}
+
+export function checkCredentials(user: unknown, pass: unknown): boolean {
+  const U = process.env.ADMIN_USERNAME, P = process.env.ADMIN_PASSWORD;
+  if (!U || !P) return false;
+  return safeEqual(String(user ?? ''), U) && safeEqual(String(pass ?? ''), P);
+}
+
+export function setSession(res: any) {
+  const exp = String(Date.now() + SESSION_HOURS * 3600_000);
+  res.setHeader(
+    'Set-Cookie',
+    `${SESSION_COOKIE}=${exp}.${sign(exp)}; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}`
+  );
+}
+
+export function clearSession(res: any) {
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; Path=/api; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
+}
+
+export function hasSession(req: any): boolean {
+  const raw = String(req.headers?.cookie || '')
+    .split(';')
+    .map((c) => c.trim())
+    .find((c) => c.startsWith(SESSION_COOKIE + '='));
+  if (!raw) return false;
+  const [exp, sig] = raw.slice(SESSION_COOKIE.length + 1).split('.');
+  if (!exp || !sig || Number(exp) < Date.now()) return false;
+  try {
+    return safeEqual(sig, sign(exp));
+  } catch {
+    return false;
+  }
 }
