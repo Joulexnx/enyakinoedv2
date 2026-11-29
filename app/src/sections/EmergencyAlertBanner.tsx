@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -19,9 +20,9 @@ export function EmergencyAlertBanner() {
             <span className="text-sm">&#x26A0;</span>
 
             <span className="text-sm font-medium text-[var(--accent-red)]">
-              <strong>Acil durumda önce 112'yi arayın</strong>
+              <strong>{t("Acil durumda önce 112'yi arayın")}</strong>
               <span className="hidden sm:inline">
-                {' '}— OED kullanmadan önce acil servisi arayın
+                {' '}{t('— OED kullanmadan önce acil servisi arayın')}
               </span>
             </span>
           </div>
@@ -29,7 +30,7 @@ export function EmergencyAlertBanner() {
           <button
             onClick={() => setVisible(false)}
             className="absolute right-4 p-1 rounded-lg hover:bg-[var(--accent-red)]/10 transition-colors"
-            aria-label="Kapat"
+            aria-label={t("Kapat")}
           >
             <X className="w-4 h-4 text-[var(--accent-red)]" />
           </button>

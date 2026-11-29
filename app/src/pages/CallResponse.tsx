@@ -1,3 +1,4 @@
+import { t, locale } from '@/i18n';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Hand, Navigation, Loader2, CheckCircle2, X, Zap, MapPin, Phone } from 'lucide-react';
 import { OED_LOCATIONS } from '@/data/oed-locations';
@@ -46,7 +47,7 @@ export default function CallResponse({ callId }: { callId: string }) {
   const volunteer = getStoredVolunteer();
 
   useEffect(() => {
-    document.title = 'Acil çağrı – En Yakın OED';
+    document.title = t("Acil çağrı – En Yakın OED");
     callApi({ action: 'get', id: callId }).then(setCall).catch((e) => setErr(e.message));
     getPosition().then(setMe);
     fetch('/api/oeds')
@@ -94,7 +95,7 @@ export default function CallResponse({ callId }: { callId: string }) {
         }
         setState(status);
       } catch (e) {
-        setErr(e instanceof Error ? e.message : 'Gönderilemedi.');
+        setErr(e instanceof Error ? e.message : t("Gönderilemedi."));
         setState('idle');
       }
     },
@@ -116,11 +117,11 @@ export default function CallResponse({ callId }: { callId: string }) {
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <div className="mx-auto max-w-[560px] px-4 pt-[max(20px,env(safe-area-inset-top))] pb-10">
         <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-muted)]">
-          <img src="/icon.svg" alt="" className="h-7 w-7 rounded-lg" /> En Yakın OED
+          <img src="/icon.svg" alt="" className="h-7 w-7 rounded-lg" /> {t("En Yakın OED")}
         </a>
 
-        <p className="mt-6 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">Acil çağrı</p>
-        <h1 className="mt-1 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">Yakınında yardım gerekiyor</h1>
+        <p className="mt-6 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">{t("Acil çağrı")}</p>
+        <h1 className="mt-1 text-[2rem] font-extrabold leading-tight tracking-[-0.02em]">{t("Yakınında yardım gerekiyor")}</h1>
 
         {err && <p className="mt-4 rounded-xl bg-[var(--accent-red-light)] p-4 font-semibold text-[var(--accent-red)]">{err}</p>}
         {!call && !err && <Loader2 className="mt-8 h-7 w-7 animate-spin text-[var(--text-muted)]" />}
@@ -131,23 +132,23 @@ export default function CallResponse({ callId }: { callId: string }) {
               <div className="flex items-center gap-3">
                 <MapPin className="h-5 w-5 text-[var(--accent-red)]" />
                 <p className="font-semibold">
-                  {me ? `Olay yeri ${fmt(dist(me, incident))} uzakta · ~${minutes(dist(me, incident))} dk yürüme` : 'Mesafe için konum izni gerekiyor'}
+                  {me ? t('Olay yeri {d} uzakta · ~{m} dk yürüme', { d: fmt(dist(me, incident)), m: minutes(dist(me, incident)) }) : t("Mesafe için konum izni gerekiyor")}
                 </p>
               </div>
               <p className="mt-2 text-sm text-[var(--text-muted)]">
-                {call.coming > 0 ? `${call.coming} gönüllü yanıt verdi.` : 'Henüz kimse yanıt vermedi; ilk sen olabilirsin.'}{' '}
-                Çağrı {new Date(call.createdAt).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}'de yapıldı.
+                {call.coming > 0 ? t('{n} gönüllü yanıt verdi.', { n: call.coming }) : t("Henüz kimse yanıt vermedi; ilk sen olabilirsin.")}{' '}
+                {t("Çağrı {time}'de yapıldı.", { time: new Date(call.createdAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}
               </p>
             </div>
 
             {!call.open ? (
-              <p className={`${card} font-semibold text-[var(--text-muted)]`}>Bu çağrı kapandı. İlgin için teşekkürler!</p>
+              <p className={`${card} font-semibold text-[var(--text-muted)]`}>{t("Bu çağrı kapandı. İlgin için teşekkürler!")}</p>
             ) : !volunteer?.token ? (
               <div className={card}>
-                <p className="font-semibold">Bu cihaz gönüllü olarak kayıtlı değil.</p>
-                <p className="mt-1 text-sm text-[var(--text-muted)]">Yine de gidebilirsin; 112 aranmış durumda.</p>
+                <p className="font-semibold">{t("Bu cihaz gönüllü olarak kayıtlı değil.")}</p>
+                <p className="mt-1 text-sm text-[var(--text-muted)]">{t("Yine de gidebilirsin; 112 aranmış durumda.")}</p>
                 <a href={`https://www.google.com/maps/dir/?api=1&destination=${incident.lat},${incident.lng}&travelmode=walking`} target="_blank" rel="noopener noreferrer" className={`${big} mt-4 bg-[var(--text-primary)] text-[var(--bg-primary)]`}>
-                  <Navigation className="h-5 w-5" /> Yol tarifi
+                  <Navigation className="h-5 w-5" /> {t("Yol tarifi")}
                 </a>
               </div>
             ) : state === 'idle' || state === 'sending' ? (
@@ -156,40 +157,40 @@ export default function CallResponse({ callId }: { callId: string }) {
                   {state === 'sending' ? <Loader2 className="h-6 w-6 animate-spin" /> : <Hand className="h-6 w-6" />} Geliyorum
                 </button>
                 <button type="button" disabled={state === 'sending'} onClick={() => respond('declined')} className={`${big} text-base font-semibold text-[var(--text-muted)] ring-[1.5px] ring-inset ring-[var(--border-subtle)]`}>
-                  <X className="h-5 w-5" /> Gelemiyorum
+                  <X className="h-5 w-5" /> {t("Gelemiyorum")}
                 </button>
               </div>
             ) : state === 'declined' ? (
-              <p className={`${card} font-semibold`}>Tamam, teşekkürler. Diğer gönüllüler yönlendiriliyor.</p>
+              <p className={`${card} font-semibold`}>{t("Tamam, teşekkürler. Diğer gönüllüler yönlendiriliyor.")}</p>
             ) : (
               <div className="space-y-3">
                 <div className={`${card} border-[var(--accent-red)]/40`}>
-                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">Görevin</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">{t("Görevin")}</p>
                   {plan?.viaOed ? (
                     <>
-                      <p className="mt-1 flex items-center gap-2 text-xl font-extrabold"><Zap className="h-5 w-5 text-[var(--accent-red)]" /> Önce OED'yi al, sonra gel</p>
+                      <p className="mt-1 flex items-center gap-2 text-xl font-extrabold"><Zap className="h-5 w-5 text-[var(--accent-red)]" /> {t("Önce OED'yi al, sonra gel")}</p>
                       <p className="mt-2 text-[var(--text-secondary)]"><b>{nearestOed!.name}</b> — {nearestOed!.address}</p>
-                      <p className="mt-1 text-sm text-[var(--text-muted)]">Cihaz olay yerine {fmt(nearestOed!.d)} uzaklıkta. Bir gönüllü zaten kalp masajına gidiyor.</p>
+                      <p className="mt-1 text-sm text-[var(--text-muted)]">{t('Cihaz olay yerine {d} uzaklıkta. Bir gönüllü zaten kalp masajına gidiyor.', { d: fmt(nearestOed!.d) })}</p>
                     </>
                   ) : (
                     <>
-                      <p className="mt-1 text-xl font-extrabold">Doğrudan olay yerine git</p>
-                      <p className="mt-2 text-sm text-[var(--text-muted)]">Varınca kalp masajına başla ya da devral (dakikada 100–120 bası). Diğer gönüllüler OED getirecek.</p>
+                      <p className="mt-1 text-xl font-extrabold">{t("Doğrudan olay yerine git")}</p>
+                      <p className="mt-2 text-sm text-[var(--text-muted)]">{t("Varınca kalp masajına başla ya da devral (dakikada 100–120 bası). Diğer gönüllüler OED getirecek.")}</p>
                     </>
                   )}
-                  {plan?.eta != null && <p className="mt-3 font-semibold">Tahmini varış: ~{plan.eta} dk</p>}
+                  {plan?.eta != null && <p className="mt-3 font-semibold">{t('Tahmini varış: ~{m} dk', { m: plan.eta })}</p>}
                 </div>
                 <a href={plan?.url} target="_blank" rel="noopener noreferrer" className={`${big} bg-[var(--text-primary)] text-[var(--bg-primary)]`}>
-                  <Navigation className="h-5 w-5" /> Yol tarifini aç
+                  <Navigation className="h-5 w-5" /> {t("Yol tarifini aç")}
                 </a>
                 {state === 'arrived' ? (
-                  <p className={`${card} flex items-center gap-2 font-semibold text-[var(--accent-green)]`}><CheckCircle2 className="h-5 w-5" /> Vardın olarak işaretlendi. Kolay gelsin!</p>
+                  <p className={`${card} flex items-center gap-2 font-semibold text-[var(--accent-green)]`}><CheckCircle2 className="h-5 w-5" /> {t("Vardın olarak işaretlendi. Kolay gelsin!")}</p>
                 ) : (
                   <button type="button" onClick={() => respond('arrived')} className={`${big} text-base ring-[1.5px] ring-inset ring-[var(--border-subtle)]`}>
-                    <CheckCircle2 className="h-5 w-5" /> Vardım
+                    <CheckCircle2 className="h-5 w-5" /> {t("Vardım")}
                   </button>
                 )}
-                <a href="tel:112" className="flex items-center justify-center gap-2 py-2 text-sm font-semibold text-[var(--accent-red)]"><Phone className="h-4 w-4" /> Gerekirse 112</a>
+                <a href="tel:112" className="flex items-center justify-center gap-2 py-2 text-sm font-semibold text-[var(--accent-red)]"><Phone className="h-4 w-4" /> {t("Gerekirse 112")}</a>
               </div>
             )}
           </div>

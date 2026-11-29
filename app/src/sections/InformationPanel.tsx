@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -13,49 +14,49 @@ const infoCards = [
     icon: <HeartPulse className="w-7 h-7 text-[var(--accent-red)]" />,
     iconBg: 'bg-[var(--accent-red-light)]',
     image: './oed-device.jpg',
-    title: 'OED Nedir?',
+    title: t("OED Nedir?"),
     shortText:
-      'Otomatik Eksternal Defibrilatör (OED), ani kalp durması durumunda kalbi elektrik şoku ile normale döndüren taşınabilir bir cihazdır.',
+      t("Otomatik Eksternal Defibrilatör (OED), ani kalp durması durumunda kalbi elektrik şoku ile normale döndüren taşınabilir bir cihazdır."),
     fullContent: [
-      'Otomatik Eksternal Defibrilatör (OED), ani kalp durması durumunda kalbi elektrik şoku ile normale döndüren taşınabilir bir cihazdır.',
-      'OED cihazları kalbin düzensiz atmaya başladığı durumlarda (ventriküler fibrilasyon) kalbe kontrollü bir elektrik şoku uygulayarak kalbin normal ritmine dönmesini sağlar.',
-      'Cihaz tamamen otomatiktir. Kullanıcı herhangi bir tıbbi bilgiye sahip olmasa bile, cihazın sesli ve görsel yönergelerini takip ederek kolayca kullanabilir.',
-      "Her yıl Türkiye'de binlerce insan ani kalp durması nedeniyle hayatını kaybetmektedir. OED kullanımı ile bu ölümlerin büyük bir kısmı önlenebilir.",
-      "OED cihazları artık havaalanları, alışveriş merkezleri, spor salonları, okullar ve parklar gibi kamu alanlarında yaygın olarak bulunmaktadır. Türkiye'de Sağlık Bakanlığı tarafından yerleştirilen OED'ler yukarıdaki görseldeki gibi kırmızı kutular içindedir.",
+      t("Otomatik Eksternal Defibrilatör (OED), ani kalp durması durumunda kalbi elektrik şoku ile normale döndüren taşınabilir bir cihazdır."),
+      t("OED cihazları kalbin düzensiz atmaya başladığı durumlarda (ventriküler fibrilasyon) kalbe kontrollü bir elektrik şoku uygulayarak kalbin normal ritmine dönmesini sağlar."),
+      t("Cihaz tamamen otomatiktir. Kullanıcı herhangi bir tıbbi bilgiye sahip olmasa bile, cihazın sesli ve görsel yönergelerini takip ederek kolayca kullanabilir."),
+      t("Her yıl Türkiye'de binlerce insan ani kalp durması nedeniyle hayatını kaybetmektedir. OED kullanımı ile bu ölümlerin büyük bir kısmı önlenebilir."),
+      t("OED cihazları artık havaalanları, alışveriş merkezleri, spor salonları, okullar ve parklar gibi kamu alanlarında yaygın olarak bulunmaktadır. Türkiye'de Sağlık Bakanlığı tarafından yerleştirilen OED'ler yukarıdaki görseldeki gibi kırmızı kutular içindedir."),
     ],
   },
   {
     icon: <BookOpen className="w-7 h-7 text-[var(--accent-blue)]" />,
     iconBg: 'bg-[var(--accent-blue-light)]',
     image: './tyd-training.jpg',
-    title: 'Nasıl Kullanılır?',
+    title: t("Nasıl Kullanılır?"),
     shortText:
-      'OED cihazları sesli ve görsel talimatlarla yönlendirme yapar. Cihazı açın, pedleri göğüse yerleştirin ve cihazın yönergelerini izleyin.',
+      t("OED cihazları sesli ve görsel talimatlarla yönlendirme yapar. Cihazı açın, pedleri göğüse yerleştirin ve cihazın yönergelerini izleyin."),
     fullContent: [
-      '1. Cihazı Açın: OED kutusunun kapağını açın veya üzerindeki açma düğmesine basın. Cihaz otomatik olarak açılacak ve sesli talimatlar vermeye başlayacaktır.',
-      '2. Pedleri Yerleştirin: Cihazın üzerindeki görsel şekle bakarak pedleri göğüs bölgesine yapışkan tarafıyla yapıştırın. Bir ped sağ göğsün üst kısmına, diğeri sol göğsün alt kısmına yerleştirilir.',
-      '3. Analiz Etmesini Bekleyin: OED otomatik olarak kalp ritmini analiz eder. Bu sırada kimse hastaya dokunmamalıdır. Cihaz şok gerekip gerekmediğini belirler.',
-      '4. Şok Gerekirse: Cihaz şok yapılması gerektiğinde "ŞOK" düğmesine basın uyarısını verir. Otomatik OED\'lerde şok cihaz tarafından otomatik verilir.',
-      '5. CPR Devam Edin: Şoku uyguladıktan sonra cihaz size kalp masajı ve suni solunum yapmaya devam etmeniz gerektiğini söyleyecektir.',
-      '6. 112\'yi Arayın: OED kullanırken mutlaka 112\'yi arayın. Profesyonel yardım gelene kadar cihazın talimatlarını izlemeye devam edin.',
+      t("1. Cihazı Açın: OED kutusunun kapağını açın veya üzerindeki açma düğmesine basın. Cihaz otomatik olarak açılacak ve sesli talimatlar vermeye başlayacaktır."),
+      t("2. Pedleri Yerleştirin: Cihazın üzerindeki görsel şekle bakarak pedleri göğüs bölgesine yapışkan tarafıyla yapıştırın. Bir ped sağ göğsün üst kısmına, diğeri sol göğsün alt kısmına yerleştirilir."),
+      t("3. Analiz Etmesini Bekleyin: OED otomatik olarak kalp ritmini analiz eder. Bu sırada kimse hastaya dokunmamalıdır. Cihaz şok gerekip gerekmediğini belirler."),
+      t("4. Şok Gerekirse: Cihaz şok yapılması gerektiğinde \"ŞOK\" düğmesine basın uyarısını verir. Otomatik OED'lerde şok cihaz tarafından otomatik verilir."),
+      t("5. CPR Devam Edin: Şoku uyguladıktan sonra cihaz size kalp masajı ve suni solunum yapmaya devam etmeniz gerektiğini söyleyecektir."),
+      t("6. 112'yi Arayın: OED kullanırken mutlaka 112'yi arayın. Profesyonel yardım gelene kadar cihazın talimatlarını izlemeye devam edin."),
     ],
   },
   {
     icon: <Phone className="w-7 h-7 text-[var(--accent-green)]" />,
     iconBg: 'bg-[var(--accent-green-light)]',
     image: null,
-    title: "Önce 112'yi Arayın",
+    title: t("Önce 112'yi Arayın"),
     shortText:
-      "Acil durumda ilk adım her zaman 112'yi aramaktır. Operatör size OED kullanımı ve temel yaşam desteği konusunda rehberlik edecektir.",
+      t("Acil durumda ilk adım her zaman 112'yi aramaktır. Operatör size OED kullanımı ve temel yaşam desteği konusunda rehberlik edecektir."),
     fullContent: [
-      "Acil durumda ilk adım her zaman 112'yi aramaktır. Operatör size OED kullanımı ve temel yaşam desteği konusunda rehberlik edecektir.",
-      "112 aradığınızda operatöre şu bilgileri verin:",
-      '- Olay yerinin tam adresi',
-      '- Hastanın bilinç durumu',
-      '- Hastanın solunum durumu',
-      '- OED cihazının bulunduğu yer (varsa)',
-      '- Varsa diğer kişilerden yardım alınıp alınmadığı',
-      "112 operatörü size telefon üzerinden kalp masajı ve OED kullanımı konusunda rehberlik edebilir. Telefonu açık tutun ve operatörün talimatlarını dikkatlice dinleyin.",
+      t("Acil durumda ilk adım her zaman 112'yi aramaktır. Operatör size OED kullanımı ve temel yaşam desteği konusunda rehberlik edecektir."),
+      t("112 aradığınızda operatöre şu bilgileri verin:"),
+      t("- Olay yerinin tam adresi"),
+      t("- Hastanın bilinç durumu"),
+      t("- Hastanın solunum durumu"),
+      t("- OED cihazının bulunduğu yer (varsa)"),
+      t("- Varsa diğer kişilerden yardım alınıp alınmadığı"),
+      t("112 operatörü size telefon üzerinden kalp masajı ve OED kullanımı konusunda rehberlik edebilir. Telefonu açık tutun ve operatörün talimatlarını dikkatlice dinleyin."),
     ],
   },
 ];
@@ -121,12 +122,12 @@ function InfoCard({
           {isOpen ? (
             <>
               <ChevronUp className="w-4 h-4" />
-              Daha az göster
+              {t("Daha az göster")}
             </>
           ) : (
             <>
               <ChevronDown className="w-4 h-4" />
-              Daha fazla bilgi
+              {t("Daha fazla bilgi")}
             </>
           )}
         </button>
@@ -174,13 +175,13 @@ export function InformationPanel() {
     >
       <div className="max-w-[1200px] mx-auto">
         <div className="mb-8">
-          <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">Bilgi merkezi</p>
+          <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">{t("Bilgi merkezi")}</p>
           <h2 className="text-2xl sm:text-[1.9rem] font-extrabold leading-tight tracking-[-0.02em] text-[var(--text-primary)]">
-            OED hakkında bilmeniz gerekenler
+            {t("OED hakkında bilmeniz gerekenler")}
           </h2>
 
           <p className="text-sm sm:text-base text-[var(--text-muted)] mt-1.5">
-            Cihazı tanıyın, ilk adımları bilin, acil anda sakin kalın.
+            {t("Cihazı tanıyın, ilk adımları bilin, acil anda sakin kalın.")}
           </p>
         </div>
 

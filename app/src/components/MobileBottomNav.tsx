@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useState } from 'react';
 
 import {
@@ -15,31 +16,31 @@ interface MobileBottomNavProps {
 const navItems = [
   {
     id: 'home',
-    label: 'Ana Sayfa',
+    label: t("Ana Sayfa"),
     icon: Home,
     action: 'home',
   },
   {
     id: 'map',
-    label: 'Harita',
+    label: t("Harita"),
     icon: Map,
     action: 'map',
   },
   {
     id: 'devices',
-    label: 'Cihazlar',
+    label: t("Cihazlar"),
     icon: Activity,
     action: 'devices',
   },
   {
     id: 'info',
-    label: 'Bilgi',
+    label: t("Bilgi"),
     icon: BookOpen,
     action: 'info',
   },
   {
     id: 'courses',
-    label: 'Kurslar',
+    label: t("Kurslar"),
     icon: GraduationCap,
     action: 'courses',
   },
@@ -171,7 +172,7 @@ export function MobileBottomNav({
           sm:hidden
           pointer-events-none
         "
-        aria-label="Mobil navigasyon"
+        aria-label={t("Mobil navigasyon")}
       >
         <div
           className="

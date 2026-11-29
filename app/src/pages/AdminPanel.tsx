@@ -311,6 +311,19 @@ const pick = (r: Row, ...keys: string[]) => {
   return '';
 };
 
+/** "06.11.2026 14:54:51", "2026-11-06 14:54" ya da "06.11.2026" biçimlerindeki bitiş tarihi geçti mi? */
+function isExpired(v: string): boolean {
+  if (!v) return false;
+  let d: Date | null = null;
+  const tr = /^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(v);
+  if (tr) d = new Date(+tr[3], +tr[2] - 1, +tr[1], tr[4] ? +tr[4] : 23, tr[5] ? +tr[5] : 59);
+  else {
+    const p = new Date(v.replace(' ', 'T'));
+    if (!isNaN(+p)) d = p;
+  }
+  return !!d && d.getTime() < Date.now();
+}
+
 function CoursesTab() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [err, setErr] = useState('');
@@ -349,7 +362,7 @@ function CoursesTab() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <p className="text-sm text-[var(--text-muted)]">Kurs başvuruları E-Tablo'dan okunur; durum değişikliği tabloya yazılır.</p>
+        <p className="text-sm text-[var(--text-muted)]">Kurs başvuruları E-Tablo'dan okunur; durum değişikliği tabloya yazılır. Sitede görünmesi için durum "Onaylandı" ve bugün yayın–bitiş tarihleri arasında olmalı.</p>
         <button onClick={load} className={`${btnGhost} ml-auto`}><RefreshCw className="h-4 w-4" /> Yenile</button>
       </div>
       {err && <p className="mb-3 font-semibold text-[var(--accent-red)]">{err}</p>}
@@ -366,7 +379,14 @@ function CoursesTab() {
                   <td className="p-3">{pick(r, 'İl', 'Şehir', 'şehir') || '–'}</td>
                   <td className="p-3">{pick(r, 'Telefon', 'telefon')}<br /><span className="text-[var(--text-muted)]">{pick(r, 'E-posta', 'e-posta', 'Eposta')}</span></td>
                   <td className="p-3">{pick(r, 'Paket') || '–'} {pick(r, 'Ödeme Dönemi') && <span className="text-[var(--text-muted)]">· {pick(r, 'Ödeme Dönemi')}</span>}</td>
-                  <td className="p-3 text-[var(--text-muted)]">{pick(r, 'Yayın Tarihi') || '–'}<br />{pick(r, 'Bitiş Tarihi')}</td>
+                  <td className="p-3 text-[var(--text-muted)]">
+                    {pick(r, 'Yayın Tarihi') || '–'}<br />{pick(r, 'Bitiş Tarihi')}
+                    {isExpired(pick(r, 'Bitiş Tarihi')) && (
+                      <span className="mt-1 block w-fit rounded-full bg-[var(--accent-amber-light)] px-2 py-0.5 text-xs font-semibold text-[var(--accent-amber)]" title="Bitiş tarihi geçtiği için sitede gösterilmiyor">
+                        Süresi doldu · sitede görünmüyor
+                      </span>
+                    )}
+                  </td>
                   <td className="p-3">
                     <select disabled={busy === r['Kurs ID'] || !r['Kurs ID']} value={r['Durum'] || ''} onChange={(e) => change(r, e.target.value)} className={`${input} py-2`}>
                       {statuses.map((s) => <option key={s}>{s}</option>)}

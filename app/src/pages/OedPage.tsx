@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, TileLayer, Marker } from 'react-leaflet';
 import L from 'leaflet';
@@ -32,7 +33,7 @@ export default function OedPage({ slug }: { slug: string }) {
         const o = (j.data || []).find((x: any) => String(x.id) === raw);
         setOed(
           o
-            ? { id: 0, ref: String(o.id), name: o.name, address: [o.district, o.city].filter(Boolean).join(', '), lat: o.lat, lng: o.lng, status: 'available', hours: o.hours || 'Saat bilgisi yok', note: o.location ? `Konum: ${o.location}` : undefined }
+            ? { id: 0, ref: String(o.id), name: o.name, address: [o.district, o.city].filter(Boolean).join(', '), lat: o.lat, lng: o.lng, status: 'available', hours: o.hours || t("Saat bilgisi yok"), note: o.location ? `Konum: ${o.location}` : undefined }
             : null
         );
       })
@@ -71,9 +72,9 @@ export default function OedPage({ slug }: { slug: string }) {
       {oed === undefined && <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-7 w-7 animate-spin text-[var(--text-muted)]" /></div>}
       {oed === null && (
         <div className="mx-auto max-w-xl px-4 pt-[120px] text-center">
-          <h1 className="text-2xl font-extrabold">Bu OED bulunamadı</h1>
-          <p className="mt-2 text-[var(--text-muted)]">Link hatalı olabilir ya da nokta kaldırılmış olabilir.</p>
-          <a href="/#oed-map" className={`${btn} mt-6 bg-[var(--accent-red)] text-white`}>Haritaya git</a>
+          <h1 className="text-2xl font-extrabold">{t("Bu OED bulunamadı")}</h1>
+          <p className="mt-2 text-[var(--text-muted)]">{t("Link hatalı olabilir ya da nokta kaldırılmış olabilir.")}</p>
+          <a href="/#oed-map" className={`${btn} mt-6 bg-[var(--accent-red)] text-white`}>{t("Haritaya git")}</a>
         </div>
       )}
 
@@ -81,7 +82,7 @@ export default function OedPage({ slug }: { slug: string }) {
         <>
           {/* Ekran görünümü */}
           <main className="mx-auto max-w-[900px] px-4 sm:px-6 pt-[104px] sm:pt-[120px] pb-16 print:hidden">
-            <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">Otomatik eksternal defibrilatör</p>
+            <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">{t("Otomatik eksternal defibrilatör")}</p>
             <h1 className="mt-2 text-[2rem] sm:text-[2.6rem] font-extrabold leading-tight tracking-[-0.02em]">{oed.name}</h1>
             <p className="mt-2 flex items-start gap-2 text-[var(--text-muted)]"><MapPin className="mt-1 h-4 w-4 flex-shrink-0" /> {oed.address}</p>
             <p className="mt-1 flex items-center gap-2 text-[var(--text-muted)]"><Clock3 className="h-4 w-4" /> {oed.hours}</p>
@@ -91,13 +92,13 @@ export default function OedPage({ slug }: { slug: string }) {
 
             <div className="mt-6 flex flex-wrap gap-2.5">
               <a href={`https://www.google.com/maps/dir/?api=1&destination=${oed.lat},${oed.lng}&travelmode=walking`} target="_blank" rel="noopener noreferrer" className={`${btn} bg-[var(--accent-red)] text-white`}>
-                <Navigation className="h-4 w-4" /> Yol tarifi
+                <Navigation className="h-4 w-4" /> {t("Yol tarifi")}
               </a>
               <button type="button" onClick={share} className={`${btn} bg-[var(--text-primary)] text-[var(--bg-primary)]`}>
-                {copied ? <Check className="h-4 w-4" /> : typeof navigator.share === "function" ? <Share2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? 'Link kopyalandı' : 'Paylaş'}
+                {copied ? <Check className="h-4 w-4" /> : typeof navigator.share === "function" ? <Share2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {copied ? t("Link kopyalandı") : t("Paylaş")}
               </button>
               <button type="button" onClick={() => window.print()} className={`${btn} ring-[1.5px] ring-inset ring-[var(--border-subtle)]`}>
-                <Printer className="h-4 w-4" /> QR afişi yazdır
+                <Printer className="h-4 w-4" /> {t("QR afişi yazdır")}
               </button>
             </div>
 
@@ -110,12 +111,12 @@ export default function OedPage({ slug }: { slug: string }) {
               </div>
               <div className="rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5 text-center">
                 {qr ? <img src={qr} alt={`${oed.name} sayfasının QR kodu`} className="mx-auto w-full max-w-[200px] rounded-lg bg-white p-2" /> : <Loader2 className="mx-auto h-6 w-6 animate-spin" />}
-                <p className="mt-3 text-sm text-[var(--text-muted)]">Bu QR kodu cihazın yanına asın; okutan herkes bu sayfaya ve yol tarifine ulaşır.</p>
+                <p className="mt-3 text-sm text-[var(--text-muted)]">{t("Bu QR kodu cihazın yanına asın; okutan herkes bu sayfaya ve yol tarifine ulaşır.")}</p>
               </div>
             </div>
 
             <p className="mt-6 rounded-2xl bg-[var(--accent-red-light)] px-5 py-4 text-sm font-semibold text-[var(--accent-red)]">
-              Biri yere yığıldıysa önce 112'yi arayın, sonra kalp masajına başlayın. OED'yi açınca sesli talimatları izleyin.
+              {t("Biri yere yığıldıysa önce 112'yi arayın, sonra kalp masajına başlayın. OED'yi açınca sesli talimatları izleyin.")}
             </p>
           </main>
 
@@ -131,7 +132,7 @@ export default function OedPage({ slug }: { slug: string }) {
               {oed.note && <div style={{ fontSize: 16, marginTop: 4 }}>{oed.note}</div>}
               {qr && <img src={qr} alt="" style={{ width: '80mm', height: '80mm', margin: '8mm auto 4mm' }} />}
               <div style={{ fontSize: 16 }}>Konum ve yol tarifi için okutun · {url.replace('https://', '')}</div>
-              <div style={{ fontSize: 26, fontWeight: 900, marginTop: '10mm', color: '#d7263d' }}>Acil durumda önce 112'yi arayın</div>
+              <div style={{ fontSize: 26, fontWeight: 900, marginTop: '10mm', color: '#d7263d' }}>{t("Acil durumda önce 112'yi arayın")}</div>
               <div style={{ fontSize: 14, marginTop: '6mm', color: '#555' }}>enyakinoed.com.tr</div>
             </div>
           </section>
