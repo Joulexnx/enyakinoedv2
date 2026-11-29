@@ -34,8 +34,44 @@ async function post(body: Record<string, unknown>) {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data?.error || `İşlem yapılamadı (sunucu kodu ${res.status}).`);
+  if (!res.ok) throw Object.assign(new Error(data?.error || `İşlem yapılamadı (sunucu kodu ${res.status}).`), { status: res.status });
   return data;
+}
+
+/** Sunucu "kayıt yok / doğrulanamadı" dedi mi? (gönüllü panelden silinmiş olabilir) */
+const isGone = (e: unknown) => [400, 403, 404].includes((e as { status?: number })?.status ?? 0);
+
+/** Bu cihazdaki gönüllü kaydını siler ve sayfaya haber verir */
+export function clearStoredVolunteer() {
+  try {
+    ['volunteer_id', 'volunteer_token', 'volunteer_name', 'volunteer_registered'].forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* yok say */
+  }
+  window.dispatchEvent(new Event('volunteer-cleared'));
+}
+
+/**
+ * Cihazdaki kayıt sunucuda hâlâ var mı? Yoksa (ör. panelden silindiyse) cihazı temizler ve false döner.
+ * Ağ hatasında kayda dokunmaz.
+ */
+export async function verifyStoredVolunteer(): Promise<boolean> {
+  const v = getStoredVolunteer();
+  if (!v) return false;
+  if (!v.token) {
+    clearStoredVolunteer();
+    return false;
+  }
+  try {
+    await post({ action: 'me', id: v.id, token: v.token });
+    return true;
+  } catch (e) {
+    if (isGone(e)) {
+      clearStoredVolunteer();
+      return false;
+    }
+    return true;
+  }
 }
 
 export async function registerVolunteer(input: {
@@ -58,19 +94,27 @@ export async function registerVolunteer(input: {
 export async function sendVolunteerLocation(lat: number, lng: number, playerId?: string | null) {
   const v = getStoredVolunteer();
   if (!v) return;
-  const data = await post({ action: 'location', id: v.id, token: v.token, lat, lng, playerId: playerId ?? null });
-  if (data?.token) safeSet(KEY_TOKEN, data.token);
+  try {
+    const data = await post({ action: 'location', id: v.id, token: v.token, lat, lng, playerId: playerId ?? null });
+    if (data?.token) safeSet(KEY_TOKEN, data.token);
+  } catch (e) {
+    // Kayıt sunucuda yoksa cihazdaki eski kaydı temizle
+    if ((e as { status?: number })?.status === 403) clearStoredVolunteer();
+    throw e;
+  }
 }
 
 export async function leaveVolunteering() {
   const v = getStoredVolunteer();
-  if (!v?.token) return false;
-  await post({ action: 'leave', id: v.id, token: v.token });
-  try {
-    ['volunteer_id', 'volunteer_token', 'volunteer_name', 'volunteer_registered'].forEach((k) => localStorage.removeItem(k));
-  } catch {
-    /* yok say */
+  if (v?.token) {
+    try {
+      await post({ action: 'leave', id: v.id, token: v.token });
+    } catch (e) {
+      // Kayıt zaten silinmişse ayrılma başarılı sayılır; diğer hatalarda (ağ vb.) kullanıcıya söyle
+      if (!isGone(e)) throw e;
+    }
   }
+  clearStoredVolunteer();
   return true;
 }
 
