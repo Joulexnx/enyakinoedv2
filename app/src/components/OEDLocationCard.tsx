@@ -11,7 +11,7 @@ interface OEDCardProps {
 export function OEDLocationCard({ oed, index }: OEDCardProps) {
   const isAvailable = oed.status === 'available';
   const statusColor = isAvailable
-    ? 'bg-[var(--accent-blue)]'
+    ? 'bg-[var(--text-muted)]'
     : oed.status === 'in-use'
       ? 'bg-[var(--accent-amber)]'
       : 'bg-[var(--text-muted)]';
@@ -38,7 +38,7 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
         delay: index * 0.08,
         ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
       }}
-      className="bg-[var(--bg-card)] rounded-xl p-4 shadow-sm hover:shadow-md border-l-[3px] border-l-transparent hover:border-l-[var(--accent-blue)] transition-all duration-200"
+      className="bg-[var(--bg-card)] rounded-xl p-4 shadow-sm hover:shadow-md border-l-[3px] border-l-transparent hover:border-l-[var(--accent-red)] transition-all duration-200"
     >
       <div className="flex items-start justify-between">
         <div className="flex items-start gap-3">
@@ -65,7 +65,7 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
 
         <div className="flex flex-col items-end gap-2">
           {oed.distance !== undefined && (
-            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--accent-blue-light)] text-[var(--accent-blue)]">
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-[var(--accent-red-light)] text-[var(--accent-red)]">
               {formatDistance(oed.distance)}
             </span>
           )}
@@ -74,7 +74,7 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
             title={STATUS_HINT}
             className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
               isAvailable
-                ? 'bg-[var(--accent-blue-light)] text-[var(--accent-blue)]'
+                ? 'bg-[var(--bg-sunken)] text-[var(--text-secondary)]'
                 : 'bg-[var(--accent-amber-light)] text-[var(--accent-amber)]'
             }`}
           >
@@ -97,7 +97,7 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
       <div className="flex items-center gap-3 mt-3 pt-3 border-t border-[var(--border-subtle)]">
         <button
           onClick={handleDirections}
-          className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent-blue)] hover:underline"
+          className="flex items-center gap-1.5 text-xs font-medium text-[var(--accent-red)] hover:underline"
         >
           <Navigation className="w-3.5 h-3.5" />
           Yol Tarifi

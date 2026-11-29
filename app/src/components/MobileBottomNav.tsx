@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 
 import {
   Home,
@@ -186,9 +186,10 @@ export function MobileBottomNav({
               overflow-hidden
               rounded-2xl
               border
-              border-[#2a3040]
-              bg-[#11141d]
-              shadow-[0_-8px_35px_rgba(0,0,0,0.45)]
+              border-[var(--border-subtle)]
+              bg-[var(--bg-card)]/95
+              backdrop-blur-xl
+              shadow-[0_-8px_30px_rgba(0,0,0,0.12)]
             "
           >
             <div className="grid grid-cols-5 h-[72px] px-1">
@@ -233,7 +234,7 @@ export function MobileBottomNav({
                           w-12
                           h-8
                           rounded-xl
-                          bg-[#1d4ed8]/20
+                          bg-[var(--accent-red-light)]
                         "
                       />
                     )}
@@ -246,7 +247,7 @@ export function MobileBottomNav({
                           w-7
                           h-0.5
                           rounded-full
-                          bg-[#3b82f6]
+                          bg-[var(--accent-red)]
                         "
                       />
                     )}
@@ -264,8 +265,8 @@ export function MobileBottomNav({
                         duration-200
                         ${
                           isActive
-                            ? 'text-[#3b82f6]'
-                            : 'text-[#9ca6b8]'
+                            ? 'text-[var(--accent-red)]'
+                            : 'text-[var(--text-muted)]'
                         }
                       `}
                     >
@@ -283,15 +284,15 @@ export function MobileBottomNav({
                       className={`
                         relative
                         z-10
-                        text-[9px]
+                        text-[10.5px]
                         font-semibold
                         leading-none
                         transition-colors
                         duration-200
                         ${
                           isActive
-                            ? 'text-[#3b82f6]'
-                            : 'text-[#9ca6b8]'
+                            ? 'text-[var(--accent-red)]'
+                            : 'text-[var(--text-muted)]'
                         }
                       `}
                     >
@@ -305,7 +306,7 @@ export function MobileBottomNav({
             <div
               className="
                 h-[env(safe-area-inset-bottom)]
-                bg-[#11141d]
+                bg-[var(--bg-card)]
               "
             />
           </div>
