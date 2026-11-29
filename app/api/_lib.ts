@@ -57,6 +57,31 @@ export async function storageUpload(bucket: string, path: string, bytes: Uint8Ar
   if (!res.ok) throw new Error(`Dosya yüklenemedi (${res.status}): ${(await res.text()).slice(0, 200)}`);
 }
 
+/** Özel klasördeki dosyaları sil (ör. gönüllü silinince sertifikası). */
+export async function storageDelete(bucket: string, paths: string[]) {
+  if (!paths.length) return;
+  const key = serviceKey();
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}`, {
+    method: 'DELETE',
+    headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prefixes: paths }),
+  });
+  if (!res.ok) throw new Error(`Dosya silinemedi (${res.status})`);
+}
+
+/** Bir klasördeki tüm dosya adları (en fazla 100). */
+export async function storageList(bucket: string, prefix: string): Promise<string[]> {
+  const key = serviceKey();
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/list/${bucket}`, {
+    method: 'POST',
+    headers: { apikey: key, ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prefix, limit: 100 }),
+  });
+  if (!res.ok) return [];
+  const rows: any[] = await res.json();
+  return rows.filter((r) => r?.name).map((r) => `${prefix}/${r.name}`);
+}
+
 /** Özel dosya için kısa süreli görüntüleme linki. */
 export async function storageSignedUrl(bucket: string, path: string, expiresIn = 600): Promise<string | null> {
   const key = serviceKey();

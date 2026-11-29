@@ -1,5 +1,5 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
-import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, sb, setSession, storageSignedUrl } from './_lib.js';
+import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OED_STATUSES = ['Beklemede', 'Onaylandı', 'Reddedildi'];
@@ -68,6 +68,8 @@ export default async function handler(req: any, res: any) {
 
       case 'deleteVolunteer': {
         if (!UUID.test(String(b.id))) return res.status(400).json({ error: 'Geçersiz kayıt.' });
+        // Kişisel veri: gönüllünün yüklediği sertifika dosyaları da silinir
+        await storageDelete('sertifikalar', await storageList('sertifikalar', String(b.id))).catch((e) => console.error('sertifika silinemedi:', e?.message));
         await sb(`volunteers?id=eq.${b.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
         return res.status(200).json({ ok: true });
       }
