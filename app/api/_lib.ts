@@ -19,7 +19,9 @@ export async function sb(path: string, init: RequestInit = {}): Promise<any> {
     ...init,
     headers: {
       apikey: key,
-      Authorization: `Bearer ${key}`,
+      // Eski service_role anahtarı bir JWT'dir ve Bearer olarak da gönderilir.
+      // Yeni "sb_secret_..." anahtarları JWT değildir; yalnızca apikey başlığında gider.
+      ...(key.startsWith('eyJ') ? { Authorization: `Bearer ${key}` } : {}),
       'Content-Type': 'application/json',
       ...(init.headers || {}),
     },
