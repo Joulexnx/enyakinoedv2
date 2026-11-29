@@ -20,12 +20,19 @@ import CourseCenterManagement from '@/pages/CourseCenterManagement';
 import AdminPanel from '@/pages/AdminPanel';
 import CallResponse from '@/pages/CallResponse';
 import OedPage from '@/pages/OedPage';
+import { FaqSection } from '@/sections/FaqSection';
+import { CityOedList } from '@/sections/CityOedList';
+import { cityGroups, type CityGroup } from '@/lib/cities';
 
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { EmergencyMode } from '@/components/EmergencyMode';
 
-function HomePage() {
+function HomePage({ city }: { city?: CityGroup }) {
   useVolunteerTracking();
+
+  useEffect(() => {
+    if (city) document.title = `${city.name} OED Noktaları – En Yakın Şok Cihazı (Defibrilatör) | En Yakın OED`;
+  }, [city]);
 
   const {
     status,
@@ -68,6 +75,7 @@ function HomePage() {
           geolocationStatus={status}
           userLocation={userLocation}
           onPickAddress={setManualLocation}
+          city={city?.name}
         />
 
         <MapSection
@@ -75,11 +83,18 @@ function HomePage() {
           geolocationStatus={status}
           oedLocations={sortedOEDs}
           onRequestLocation={requestLocation}
+          focus={city?.oeds}
         />
 
         <NearbyOEDList
-          oedLocations={sortedOEDs}
+          oedLocations={
+            city && !userLocation
+              ? [...sortedOEDs.filter((o) => city.oeds.some((c) => c.id === o.id)), ...sortedOEDs.filter((o) => !city.oeds.some((c) => c.id === o.id))]
+              : sortedOEDs
+          }
         />
+
+        {city && <CityOedList group={city} />}
 
         <AddOedSection />
 
@@ -88,6 +103,8 @@ function HomePage() {
         <TYDGuide onOpenEmergency={() => setEmergencyOpen(true)} />
 
         <VolunteerSection userLocation={userLocation} />
+
+        <FaqSection />
       </main>
 
       <Footer />
@@ -111,6 +128,8 @@ export default function App() {
 
   const callMatch = path.match(/^\/cagri\/([0-9a-f-]{36})$/i);
   const oedMatch = path.match(/^\/oed\/([^/]+)$/);
+  const citySlugMatch = path.match(/^\/oed-noktalari\/([a-z0-9-]+)$/)?.[1];
+  const city = citySlugMatch ? cityGroups().find((g) => g.slug === citySlugMatch) : undefined;
 
   const isManagementPage =
     path === '/kurs-merkezi-yonetim' || path === '/panel' || Boolean(callMatch);
@@ -137,7 +156,7 @@ export default function App() {
         <CourseCenterManagement />
 
       ) : (
-        <HomePage />
+        <HomePage city={city} />
       )}
 
       {!isManagementPage && (

@@ -30,6 +30,8 @@ interface MapSectionProps {
   geolocationStatus: string;
   oedLocations: OEDLocation[];
   onRequestLocation: () => void;
+  /** Şehir sayfasında harita bu noktalara odaklanır */
+  focus?: OEDLocation[];
 }
 
 const ANKARA_CENTER: [number, number] = [39.925533, 32.866287];
@@ -269,10 +271,12 @@ function MapController({
   userLocation,
   emergencyLocation,
   oedLocations,
+  focus,
 }: {
   userLocation: UserLocation | null;
   emergencyLocation: [number, number] | null;
   oedLocations: OEDLocation[];
+  focus?: OEDLocation[];
 }) {
 
   const map = useMap();
@@ -294,7 +298,19 @@ function MapController({
       return;
     }
 
-        if (oedLocations.length > 0) {
+    if (focus && focus.length > 0) {
+      // Harita kutusu boyutunu alana kadar birkaç kez yeniden odakla
+      const bounds = L.latLngBounds(focus.map((o) => [o.lat, o.lng] as [number, number]));
+      const fit = () => {
+        map.invalidateSize();
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13, animate: false });
+      };
+      fit();
+      const timers = [300, 900].map((ms) => setTimeout(fit, ms));
+      return () => timers.forEach(clearTimeout);
+    }
+
+    if (oedLocations.length > 0) {
       const bounds = L.latLngBounds(
         oedLocations.map((oed) => [oed.lat, oed.lng] as [number, number])
       );
@@ -310,7 +326,7 @@ function MapController({
     }
 
     map.setView([39, 35], 6);
-  }, [userLocation, emergencyLocation, oedLocations, map]);
+  }, [userLocation, emergencyLocation, oedLocations, focus, map]);
 
   return null;
 }
@@ -450,6 +466,7 @@ export function MapSection({
   geolocationStatus,
   oedLocations,
   onRequestLocation,
+  focus,
 }: MapSectionProps) {
   const [mapRef, isInView] = useInView<HTMLDivElement>();
   const [isMapReady, setIsMapReady] = useState(false);
@@ -651,6 +668,7 @@ export function MapSection({
                   userLocation={userLocation}
                   emergencyLocation={emergencyLocation}
                   oedLocations={oedLocations}
+                  focus={focus}
                 />
 
                 {emergencyLocation && (
