@@ -183,8 +183,8 @@ for (const x of GUIDES) {
 urls.push(page({
   path: '/ilk-yardim-testi',
   title: 'İlk Yardım Testi: Acil Durumda Ne Yapardın?',
-  description: '10 soruluk ilk yardım testi: kalp masajı, OED kullanımı ve boğulmada ne yapılır? Cevapları açıklamalarıyla öğren, sonuç kartını paylaş.',
-  body: `<p><a href="/">Ana Sayfa</a></p><h1>İlk yardım testi: acil durumda ne yapardın?</h1><p>Kalp masajı, OED kullanımı, bebekte ve yetişkinde boğulma üzerine 10 soru. Her sorudan sonra doğru cevabı ve nedenini gör; sonunda sonuç kartını Instagram ya da WhatsApp'ta paylaş.</p><p>Önce öğrenmek istersen: ${guideLinks}</p>`,
+  description: 'İlk yardım testi: her seferinde farklı 10 soru. Kalp masajı, OED, boğulma, kanama, yanık. Cevapları açıklamalarıyla öğren, sonucunu paylaş.',
+  body: `<p><a href="/">Ana Sayfa</a></p><h1>İlk yardım testi: acil durumda ne yapardın?</h1><p>Kalp masajı, OED kullanımı, boğulma, kanama, yanık ve diğer acil durumlar üzerine 42 soruluk havuzdan her seferinde farklı 10 soru. Her sorudan sonra doğru cevabı ve nedenini gör; sonunda sonuç kartını Instagram ya da WhatsApp'ta paylaş.</p><p>Önce öğrenmek istersen: ${guideLinks}</p>`,
 }));
 urls.push(page({
   path: '/basin',

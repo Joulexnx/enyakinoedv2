@@ -3,20 +3,26 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, X, Share2, RotateCcw, BookOpen, GraduationCap, Download } from 'lucide-react';
 import { HeaderBar } from '@/sections/HeaderBar';
 
-type Q = { q: string; options: string[]; answer: number; why: string; guide?: string };
+import { pickQuiz, QUESTION_BANK, type QuizQuestion } from '@/data/quizBank';
 
-export const QUIZ: Q[] = [
-  { q: 'Biri yere yığıldı; yanıt vermiyor ve normal nefes almıyor. İlk ne yaparsın?', options: ["112'yi arar, hemen kalp masajına başlarım", 'Yüzüne su serperim, kendine gelmesini beklerim', 'Bacaklarını kaldırıp beklerim', 'Ambulans gelene kadar dokunmam'], answer: 0, why: "Normal nefes almayan, yanıtsız kişide kalp durmuş olabilir. Her dakika önemli: 112'yi ara ve basılara başla.", guide: 'kalp-masaji-nasil-yapilir' },
-  { q: 'Kalp masajında ellerini nereye koyarsın?', options: ['Sol göğse, kalbin üstüne', 'Göğsün ortasına, göğüs kemiğinin alt yarısına', 'Karnın üst kısmına', 'Boynun yanına'], answer: 1, why: 'Eller göğsün tam ortasına, göğüs kemiğinin alt yarısına konur. Kalp "solda" diye yana basılmaz.', guide: 'kalp-masaji-nasil-yapilir' },
-  { q: 'Yetişkinde göğsü ne kadar derine bastırmalısın?', options: ['2–3 cm', '5–6 cm', '10 cm', 'Hafifçe, acıtmadan'], answer: 1, why: 'Etkili bası için göğüs 5–6 cm aşağı inmeli ve her basıdan sonra tamamen geri gelmelidir.', guide: 'kalp-masaji-nasil-yapilir' },
-  { q: 'Basıların hızı ne olmalı?', options: ['Dakikada yaklaşık 60', 'Dakikada 100–120', 'Olabildiğince hızlı, 150 üstü', 'Dakikada 30'], answer: 1, why: "Dakikada 100–120 bası önerilir. En Yakın OED'deki sesli rehber bu ritmi senin için sayar.", guide: 'kalp-masaji-nasil-yapilir' },
-  { q: "OED'yi (şok cihazı) kimler kullanabilir?", options: ['Sadece doktorlar', 'Sadece sertifikalı ilk yardımcılar', 'Herkes: cihaz sesli olarak yönlendirir', 'Sadece ambulans ekibi'], answer: 2, why: 'OED eğitimsiz kişiler için tasarlanmıştır; ne yapacağını söyler ve yalnızca gerekiyorsa şok verir.', guide: 'oed-nasil-kullanilir' },
-  { q: 'OED kalp ritmini analiz ederken ne yapmalısın?', options: ['Kimsenin kişiye dokunmadığından emin olmalıyım', 'Basmaya devam etmeliyim', 'Pedleri çıkarıp yeniden takmalıyım', 'Kişiyi yan yatırmalıyım'], answer: 0, why: 'Analiz ve şok sırasında kimse dokunmamalı; dokunmak analizi bozar ve şok anında tehlikelidir.', guide: 'oed-nasil-kullanilir' },
-  { q: 'OED şok verdikten sonra ne yaparsın?', options: ['Hemen kalp masajına devam ederim', 'Nabız için bir dakika beklerim', 'Cihazı kapatırım', 'Pedleri çıkarırım'], answer: 0, why: 'Şoktan hemen sonra basılara dönülür. Cihaz açık ve pedler takılı kalır; 2 dakikada bir yeniden analiz eder.', guide: 'oed-nasil-kullanilir' },
-  { q: 'Lokması boğazına kaçan kişi güçlü öksürüyor ve konuşabiliyor. Ne yaparsın?', options: ['Öksürmeye devam etmesini söyler, yanında kalırım', 'Hemen karın basısı (Heimlich) yaparım', 'Su içmesini isterim', 'Parmağımla çıkarmaya çalışırım'], answer: 0, why: 'Öksürebiliyorsa tıkanma kısmidir; en etkili yöntem öksürmektir. Konuşamaz hale gelirse sırt vuruşu ve karın basısına geç.', guide: 'heimlich-manevrasi' },
-  { q: '1 yaşından küçük bebekte kalp masajı nasıl yapılır?', options: ['İki parmakla, yaklaşık 4 cm derinlikte', 'İki elle, 6 cm derinlikte', 'Bebeği hafifçe sallayarak', 'Sırtına vurarak'], answer: 0, why: 'Bebekte iki parmak göğüs kemiğinin alt yarısına konur; göğüs derinliğinin üçte biri (~4 cm) bastırılır.', guide: 'bebek-ve-cocukta-kalp-masaji' },
-  { q: 'Bebek boğuluyor, ağlayamıyor ve öksüremiyor. Ne yaparsın?', options: ['Sırtına 5 vuruş, ardından 5 göğüs basısı', 'Yetişkin gibi karın basısı (Heimlich)', 'Ayaklarından tutup sallarım', 'Su veririm'], answer: 0, why: 'Bebekte yüzüstü 5 sırt vuruşu ve sırtüstü 5 göğüs basısı dönüşümlü yapılır. Bebekte karın basısı yapılmaz.', guide: 'heimlich-manevrasi' },
-];
+const LAST_KEY = 'quiz_last_set';
+/** Bir önceki çözülen setin soruları (tekrar gelmesin diye) */
+function lastSet(): string[] {
+  try {
+    return JSON.parse(localStorage.getItem(LAST_KEY) || '[]');
+  } catch {
+    return [];
+  }
+}
+function newQuiz(): QuizQuestion[] {
+  const set = pickQuiz(10, lastSet());
+  try {
+    localStorage.setItem(LAST_KEY, JSON.stringify(set.map((x) => x.q)));
+  } catch {
+    /* gizli sekme */
+  }
+  return set;
+}
 
 function tier(score: number) {
   if (score === 10) return { title: 'Hayat kurtarıcı', text: 'Tüm soruları doğru bildin. Şimdi gönüllü olup bu bilgiyi sahada kullanabilirsin.' };
@@ -68,13 +74,14 @@ async function drawCard(score: number): Promise<Blob> {
 }
 
 export default function QuizPage() {
+  const [quiz, setQuiz] = useState<QuizQuestion[]>(newQuiz);
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [shareMsg, setShareMsg] = useState('');
-  const done = answers.length === QUIZ.length;
+  const done = answers.length === quiz.length;
   const score = useMemo(() => answers.filter(Boolean).length, [answers]);
-  const q = QUIZ[i];
+  const q = quiz[i];
 
   useEffect(() => {
     document.title = 'İlk Yardım Testi: Acil Durumda Ne Yapardın? | En Yakın OED';
@@ -91,6 +98,7 @@ export default function QuizPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const restart = () => {
+    setQuiz(newQuiz());
     setI(0);
     setPicked(null);
     setAnswers([]);
@@ -119,7 +127,7 @@ export default function QuizPage() {
   };
 
   const tr = tier(score);
-  const wrong = QUIZ.filter((_, k) => answers[k] === false);
+  const wrong = quiz.filter((_, k) => answers[k] === false);
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
@@ -127,14 +135,17 @@ export default function QuizPage() {
       <main className="mx-auto max-w-[720px] px-4 sm:px-6 pt-[104px] sm:pt-[120px] pb-28">
         <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--accent-red)]">{t("İlk yardım testi")}</p>
         <h1 className="mt-2 text-[2rem] sm:text-[2.4rem] font-extrabold leading-tight tracking-[-0.02em]">{t("Acil durumda ne yapardın?")}</h1>
+        {!done && i === 0 && picked === null && (
+          <p className="mt-2 text-[var(--text-muted)]">{t("{n} soruluk havuzdan her seferinde farklı 10 soru gelir.", { n: QUESTION_BANK.length })}</p>
+        )}
 
         {!done ? (
           <>
             <div className="mt-5 flex items-center gap-3">
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-sunken)]">
-                <div className="h-full rounded-full bg-[var(--accent-red)] transition-all" style={{ width: `${(i / QUIZ.length) * 100}%` }} />
+                <div className="h-full rounded-full bg-[var(--accent-red)] transition-all" style={{ width: `${(i / quiz.length) * 100}%` }} />
               </div>
-              <span className="text-sm font-bold tabular-nums text-[var(--text-muted)]">{i + 1}/{QUIZ.length}</span>
+              <span className="text-sm font-bold tabular-nums text-[var(--text-muted)]">{i + 1}/{quiz.length}</span>
             </div>
 
             <h2 className="mt-6 text-xl font-extrabold leading-snug">{q.q}</h2>
@@ -165,7 +176,7 @@ export default function QuizPage() {
                 <p className="font-extrabold">{picked === q.answer ? t("Doğru!") : t("Doğru cevap bu değildi.")}</p>
                 <p className="mt-1 text-[var(--text-secondary)]">{q.why}</p>
                 <button type="button" onClick={next} className="mt-4 min-h-12 w-full rounded-xl bg-[var(--accent-red)] px-5 font-bold text-white sm:w-auto">
-                  {i + 1 === QUIZ.length ? t("Sonucu gör") : t("Sonraki soru")}
+                  {i + 1 === quiz.length ? t("Sonucu gör") : t("Sonraki soru")}
                 </button>
               </div>
             )}
@@ -183,7 +194,7 @@ export default function QuizPage() {
                 {typeof navigator.share === 'function' ? <Share2 className="h-5 w-5" /> : <Download className="h-5 w-5" />} {t("Sonuç kartını paylaş")}
               </button>
               <button type="button" onClick={restart} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 font-bold ring-[1.5px] ring-inset ring-[var(--border-subtle)]">
-                <RotateCcw className="h-5 w-5" /> {t("Tekrar çöz")}
+                <RotateCcw className="h-5 w-5" /> {t("Yeni sorularla tekrar çöz")}
               </button>
             </div>
             {shareMsg && <p className="mt-2 text-sm text-[var(--text-muted)]">{shareMsg}</p>}

@@ -13,6 +13,9 @@ import {
   GraduationCap,
   ShieldCheck,
   ChevronRight,
+  ClipboardCheck,
+  Newspaper,
+  BookHeart,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '@/hooks/useTheme';
@@ -385,7 +388,37 @@ export function HeaderBar() {
                         goTo('/ilk-yardim-kurslari')
                       }
                     />
+
+                    {/* REHBERLER */}
+                    <MenuItem
+                      icon={<BookHeart className="w-[18px] h-[18px]" />}
+                      title={t("İlk Yardım Rehberleri")}
+                      description={t("Kalp masajı, OED, Heimlich: resimli, adım adım")}
+                      onClick={() => goTo('/rehber')}
+                    />
+
+                    {/* TEST */}
+                    <MenuItem
+                      icon={<ClipboardCheck className="w-[18px] h-[18px]" />}
+                      title={t("İlk Yardım Testi")}
+                      description={t("10 soruda kendini dene, sonucunu paylaş")}
+                      onClick={() => goTo('/ilk-yardim-testi')}
+                    />
                   </div>
+
+                  <div className="my-6 h-px bg-[var(--border-subtle)]" />
+
+                  {/* KURUMSAL */}
+                  <div className="px-3 mb-3 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                    {t("Kurumsal")}
+                  </div>
+
+                  <MenuItem
+                    icon={<Newspaper className="w-[18px] h-[18px]" />}
+                    title={t("Basın Kiti")}
+                    description={t("Logo, görseller, tanıtım metni ve rakamlar")}
+                    onClick={() => goTo('/basin')}
+                  />
 
                   <div className="my-6 h-px bg-[var(--border-subtle)]" />
 
