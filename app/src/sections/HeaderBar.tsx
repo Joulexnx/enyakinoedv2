@@ -131,12 +131,11 @@ export function HeaderBar() {
           </button>
 
           {/* DESKTOP CENTER */}
-          <nav className="hidden xl:flex items-center gap-0.5" aria-label={t("Ana menü")}>
+          <nav className="hidden lg:flex items-center gap-1" aria-label={t("Ana menü")}>
             {[
               [t("Harita"), () => scrollToSection('oed-map')],
               [t("Ne yapmalı?"), () => scrollToSection('tyd')],
-              [t("Rehberler"), () => goTo('/rehber')],
-              [t("İlk yardım testi"), () => goTo('/ilk-yardim-testi')],
+              [t("Bilgi"), () => scrollToSection('information')],
               [t("Gönüllü ol"), () => (window.location.pathname === '/' ? scrollToSection('gonullu') : goTo('/#gonullu'))],
               [t("İlk yardım kursları"), () => goTo('/ilk-yardim-kurslari')],
             ].map(([label, action]) => (
@@ -144,10 +143,8 @@ export function HeaderBar() {
                 key={label as string}
                 type="button"
                 onClick={action as () => void}
-                className={`whitespace-nowrap px-3 py-2 rounded-[10px] text-[15px] font-medium transition-colors ${
-                  (label === t("İlk yardım kursları") && window.location.pathname.startsWith('/ilk-yardim-kurslari')) ||
-                  (label === t("Rehberler") && window.location.pathname.startsWith('/rehber')) ||
-                  (label === t("İlk yardım testi") && window.location.pathname.startsWith('/ilk-yardim-testi'))
+                className={`px-3 py-2 rounded-[10px] text-[15px] font-medium transition-colors ${
+                  label === t("İlk yardım kursları") && window.location.pathname.startsWith('/ilk-yardim-kurslari')
                     ? 'text-[var(--text-primary)] bg-[var(--bg-sunken)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-sunken)]'
                 }`}
