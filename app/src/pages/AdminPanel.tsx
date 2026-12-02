@@ -188,6 +188,8 @@ function VolunteersTab() {
 
   const toggle = async (r: Row, field: 'approved' | 'is_active') => {
     const v = !r[field];
+    // Kapatmak çağrı bildirimlerini durdurur; yanlışlıkla dokunulmasın
+    if (field === 'approved' && !v && !window.confirm(`${r.name} artık acil çağrı bildirimi almayacak. Kapatılsın mı?`)) return;
     setRows((rs) => (rs || []).map((x) => (x.id === r.id ? { ...x, [field]: v } : x)));
     try {
       await api('updateVolunteer', { id: r.id, [field]: v });

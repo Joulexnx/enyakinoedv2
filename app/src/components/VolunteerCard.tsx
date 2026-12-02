@@ -30,7 +30,8 @@ export function VolunteerCard() {
     }
   };
 
-  if (!s) return null;
+  // Eksik/beklenmedik yanıtta kartı hiç gösterme (sayfanın geri kalanı çökmesin)
+  if (!s || typeof s.name !== 'string' || !s.name) return null;
   const first = s.name.split(' ')[0];
   return (
     <div className="mt-6 rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-sunken)] p-5">
