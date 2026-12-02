@@ -130,6 +130,8 @@
 
   body {
     overscroll-behavior-y: none;
+    /* Telefonun saat çubuğu (mobil uygulama / ana ekran uygulaması): içerik altına kaysın, üst çubuk o alanı tema rengiyle doldurur */
+    padding-top: env(safe-area-inset-top);
     @apply bg-[var(--bg-primary)] text-[var(--text-primary)] antialiased;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }

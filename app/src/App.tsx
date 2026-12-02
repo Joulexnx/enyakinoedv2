@@ -15,6 +15,7 @@ import { AddOedSection } from '@/sections/AddOedSection';
 import { Footer } from '@/sections/Footer';
 
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import DataDeletion from '@/pages/DataDeletion';
 import FirstAidCourses from '@/pages/FirstAidCourses';
 import CourseCenterManagement from '@/pages/CourseCenterManagement';
 import AdminPanel from '@/pages/AdminPanel';
@@ -149,6 +150,9 @@ export default function App() {
 
       {path === '/gizlilik-politikasi' ? (
         <PrivacyPolicy />
+
+      ) : path === '/veri-silme' ? (
+        <DataDeletion />
 
       ) : path === '/ilk-yardim-kurslari' ? (
         <FirstAidCourses />

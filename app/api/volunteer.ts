@@ -1,6 +1,6 @@
 // Gönüllü kaydı, konum güncelleme ve ayrılma. Veritabanına yalnızca bu sunucu kodu yazar.
 import { Buffer } from 'node:buffer';
-import { NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, inTurkey, notifyAdmins, onlyPost, readBody, rpc, sb, storageUpload } from './_lib.js';
+import { NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, inTurkey, notifyAdmins, onlyPost, readBody, rpc, sb, storageDelete, storageList, storageUpload } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -64,8 +64,13 @@ export default async function handler(req: any, res: any) {
 
     if (b.action === 'leave') {
       if (!UUID.test(String(b.id)) || !UUID.test(String(b.token))) return res.status(400).json({ error: 'Geçersiz kayıt.' });
-      const ok = await rpc('leave_volunteering', { p_id: b.id, p_token: b.token });
-      return res.status(ok ? 200 : 403).json({ ok: !!ok });
+      // Ayrılmak = verilerin silinmesi (Play hesap silme şartı): önce bu cihazın kaydı olduğu doğrulanır,
+      // sonra sertifika dosyaları ve kayıt (ad, telefon, konum, bildirim kimliği) kalıcı olarak silinir.
+      const own = await sb(`volunteers?select=id&id=eq.${b.id}&device_token=eq.${b.token}&limit=1`);
+      if (!Array.isArray(own) || !own.length) return res.status(403).json({ ok: false });
+      await storageDelete('sertifikalar', await storageList('sertifikalar', String(b.id))).catch((e) => console.error('sertifika silinemedi:', e?.message));
+      await sb(`volunteers?id=eq.${b.id}&device_token=eq.${b.token}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
+      return res.status(200).json({ ok: true });
     }
 
     if (b.action === 'test') {

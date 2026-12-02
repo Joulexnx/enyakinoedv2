@@ -32,7 +32,7 @@ export function VolunteerSection({ userLocation }: VolunteerSectionProps) {
   }, []);
 
   const leave = async () => {
-    if (!window.confirm(t("Gönüllülükten ayrılmak istediğinize emin misiniz? Artık acil çağrı bildirimi almayacaksınız."))) return;
+    if (!window.confirm(t("Gönüllülükten ayrılmak istediğinize emin misiniz? Adınız, telefonunuz, konumunuz ve sertifikanız kalıcı olarak silinir; artık acil çağrı bildirimi almazsınız."))) return;
     setLeaving(true);
     try {
       await leaveVolunteering();
