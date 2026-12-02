@@ -37,11 +37,11 @@ export default async function handler(req: any, res: any) {
     // 1 km çevredeki onaylı, aktif, bildirimi açık gönüllüler (önce kutuyla kaba eleme)
     const dLat = 0.012, dLng = 0.016; // ~1,3 km'lik ön eleme kutusu
     const q =
-      `volunteers?select=lat,lng,player_id&approved=eq.true&is_active=eq.true&player_id=not.is.null` +
+      `volunteers?select=lat,lng,player_id,phone,updated_at&approved=eq.true&is_active=eq.true&player_id=not.is.null` +
       `&lat=gte.${lat - dLat}&lat=lte.${lat + dLat}&lng=gte.${lng - dLng}&lng=lte.${lng + dLng}&limit=500`;
-    const rows: { lat: number; lng: number; player_id: string }[] = await sb(q);
+    const rows: { lat: number; lng: number; player_id: string; phone: string | null; updated_at: string | null }[] = await sb(q);
 
-    const withDist = rows
+    const withDist = dedupeByPhone(rows)
       .map((r) => ({ id: r.player_id, d: distanceM(lat, lng, r.lat, r.lng) }))
       .sort((a, b2) => a.d - b2.d);
 
@@ -130,4 +130,21 @@ export default async function handler(req: any, res: any) {
     console.error('emergency-alert hatası:', e?.message);
     return res.status(500).json({ error: 'Gönüllüler şu anda çağrılamıyor. 112 ile iletişimde kalın.' });
   }
+}
+
+/**
+ * Aynı kişi hem siteden hem mobil uygulamadan kayıtlıysa (aynı telefon) bildirimi bir kez alsın:
+ * konumu en son güncellenen kayıt (o an kullandığı cihaz) seçilir. Telefonsuz kayıtlara dokunulmaz.
+ */
+export function dedupeByPhone<T extends { phone: string | null; updated_at: string | null }>(rows: T[]): T[] {
+  const byPhone = new Map<string, T>();
+  const out: T[] = [];
+  for (const r of rows) {
+    const digits = (r.phone || '').replace(/\D/g, '');
+    const key = digits.length >= 10 ? digits.slice(-10) : '';
+    if (!key) { out.push(r); continue; }
+    const prev = byPhone.get(key);
+    if (!prev || Date.parse(r.updated_at || '') > Date.parse(prev.updated_at || '')) byPhone.set(key, r);
+  }
+  return out.concat([...byPhone.values()]);
 }
