@@ -87,7 +87,7 @@ export default async function handler(req: any, res: any) {
           include_subscription_ids: [playerId],
           headings: { tr: 'Bildirimler hazır ✓', en: 'Notifications ready ✓' },
           contents: { tr: 'Yakınında biri yardım istediğinde bu şekilde haber alacaksın. Teşekkürler, gönüllü!', en: 'You will be notified like this when someone nearby needs help.' },
-          url: 'https://www.enyakinoed.com.tr/',
+          web_url: 'https://www.enyakinoed.com.tr/',
           ...NOTIFICATION_STYLE,
         }),
       });
