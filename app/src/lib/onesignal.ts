@@ -39,10 +39,20 @@ export function initOneSignal(): Promise<void> {
                 return
               }
 
-              // Acil çağrı bildirimi: "Geliyorum" sayfasını aç
-              if (typeof (data as any).url === 'string' && (data as any).url.startsWith('https://www.enyakinoed.com.tr/')) {
-                // Uygulama içinde kal: yalnız yol kısmını aç (sayfalar telefonda)
-                const u = new URL((data as any).url)
+              const d = data as { url?: unknown; mapsUrl?: unknown }
+              const actionId = (event as { result?: { actionId?: string } }).result?.actionId
+
+              // "Yol tarifi" butonu: harita uygulamasında aç
+              if (actionId === 'yol' && typeof d.mapsUrl === 'string' && d.mapsUrl.startsWith('https://www.google.com/maps/')) {
+                // Capacitor site dışı adresleri sistemde (Haritalar) açar
+                window.location.href = d.mapsUrl
+                return
+              }
+
+              // Acil çağrı / site bağlantısı: uygulama içinde, yalnız yol kısmını aç (sayfalar telefonda)
+              if (typeof d.url === 'string' && d.url.startsWith('https://www.enyakinoed.com.tr/')) {
+                const u = new URL(d.url)
+                if (actionId === 'geliyorum') u.searchParams.set('yanit', 'geliyorum')
                 window.location.href = u.pathname + u.search + u.hash
                 return
               }

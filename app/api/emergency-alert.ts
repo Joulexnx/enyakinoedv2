@@ -78,7 +78,8 @@ export default async function handler(req: any, res: any) {
             tr: `Yaklaşık ${radius >= 1000 ? radius / 1000 + ' km' : radius + ' m'} içinde kalp masajı / OED yardımı gerekiyor. Gelebiliyorsan "Geliyorum"a dokun.`,
             en: "CPR / AED help is needed near you. Tap \"I'm coming\" if you can help.",
           },
-          url: callUrl,
+          // web_url: yalnız tarayıcı aboneleri; mobil uygulama data.url ile kendi içinde açar (url tarayıcıya atardı)
+          web_url: callUrl,
           ...NOTIFICATION_STYLE,
           chrome_web_image: NOTIFICATION_BANNER,
           big_picture: NOTIFICATION_BANNER,
@@ -88,7 +89,7 @@ export default async function handler(req: any, res: any) {
           ],
           buttons: [{ id: 'geliyorum', text: 'Geliyorum' }, { id: 'yol', text: 'Yol tarifi' }],
           require_interaction: true,
-          data: { latitude: lat, longitude: lng, type: 'emergency', callId: call.id, url: callUrl },
+          data: { latitude: lat, longitude: lng, type: 'emergency', callId: call.id, url: callUrl, mapsUrl },
           priority: 10,
           ttl: 900,
         }),
