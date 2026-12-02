@@ -14,6 +14,16 @@ createRoot(document.getElementById('root')!).render(
   <App />
 )
 
+// Anonim ziyaret sayacı (panel → Ziyaretler); yalnız canlı site ve mobil uygulamada
+if (isNativeApp || location.hostname.endsWith('enyakinoed.com.tr')) {
+  fetch('/api/visit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path: location.pathname, source: isNativeApp ? 'app' : 'web' }),
+    keepalive: true,
+  }).catch(() => {})
+}
+
 // Uygulamada dosyalar zaten telefonda ve bildirimler yerel SDK ile geliyor: service worker gerekmez
 if (!isNativeApp && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {

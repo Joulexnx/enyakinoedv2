@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock, Trash2, BellRing, BellOff } from 'lucide-react';
 import { getOneSignalSubscriptionId, requestOneSignalPermission } from '@/lib/onesignal';
 
-type Tab = 'oed' | 'volunteers' | 'calls' | 'courses';
+type Tab = 'visits' | 'oed' | 'volunteers' | 'calls' | 'courses';
 type Row = Record<string, any>;
 
 async function api(action: string, body: Record<string, unknown> = {}) {
@@ -527,14 +527,102 @@ function PushCard() {
   );
 }
 
-const TABS: [Tab, string][] = [['oed', 'OED önerileri'], ['volunteers', 'Gönüllüler'], ['calls', 'Acil çağrılar'], ['courses', 'Kurs merkezleri']];
+type VisitDay = { day: string; visitors: number; app_visitors: number; views: number };
+type VisitStats = {
+  daily: VisitDay[] | null;
+  today: { visitors: number; views: number } | null;
+  week: { visitors: number } | null;
+  month: { visitors: number } | null;
+  weekViews: number;
+  monthViews: number;
+  topPages: { path: string; views: number }[] | null;
+};
+
+function VisitsTab() {
+  const [s, setS] = useState<VisitStats | null>(null);
+  const [err, setErr] = useState('');
+  const load = useCallback(async () => {
+    setS(null);
+    setErr('');
+    try {
+      setS((await api('visits')).data);
+    } catch (x) {
+      setErr(x instanceof Error ? x.message : 'Yüklenemedi');
+    }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const daily = s?.daily || [];
+  const max = Math.max(1, ...daily.map((d) => d.visitors));
+  const stat = (label: string, value: number | undefined, sub: string) => (
+    <div className={`${card} p-4`}>
+      <p className="text-sm text-[var(--text-muted)]">{label}</p>
+      <p className="mt-1 text-3xl font-extrabold text-[var(--text-primary)]">{(value ?? 0).toLocaleString('tr-TR')}</p>
+      <p className="mt-1 text-xs text-[var(--text-muted)]">{sub}</p>
+    </div>
+  );
+  return (
+    <div>
+      <div className="mb-4 flex items-center gap-3">
+        <p className="text-sm text-[var(--text-muted)]">Çerezsiz, anonim sayım. Botlar ve panel sayılmaz.</p>
+        <button onClick={load} className={`${btnGhost} ml-auto`}><RefreshCw className="h-4 w-4" /> Yenile</button>
+      </div>
+      {err && <p className="mb-3 font-semibold text-[var(--accent-red)]">{err}</p>}
+      {!s && !err ? <Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" /> : s && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {stat('Bugün ziyaretçi', s.today?.visitors, `${(s.today?.views ?? 0).toLocaleString('tr-TR')} sayfa görüntüleme`)}
+            {stat('Son 7 gün', s.week?.visitors, `${s.weekViews.toLocaleString('tr-TR')} sayfa görüntüleme`)}
+            {stat('Son 30 gün', s.month?.visitors, `${s.monthViews.toLocaleString('tr-TR')} sayfa görüntüleme`)}
+            {stat('Bugün uygulamadan', daily[0]?.app_visitors, 'mobil uygulama ziyaretçisi')}
+          </div>
+
+          <div className={`${card} p-4`}>
+            <h3 className="mb-3 font-bold text-[var(--text-primary)]">Günlük ziyaretçi (son 30 gün)</h3>
+            <div className="space-y-1.5">
+              {daily.map((d) => (
+                <div key={d.day} className="flex items-center gap-3 text-sm">
+                  <span className="w-20 shrink-0 text-[var(--text-muted)]">{new Date(d.day + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' })}</span>
+                  <div className="h-5 flex-1 rounded bg-[var(--bg-sunken)]">
+                    <div className="h-5 rounded bg-[var(--accent-red)]" style={{ width: `${(d.visitors / max) * 100}%` }} />
+                  </div>
+                  <span className="w-24 shrink-0 text-right font-semibold text-[var(--text-primary)]">
+                    {d.visitors}{d.app_visitors ? <span className="font-normal text-[var(--text-muted)]"> ({d.app_visitors} uyg.)</span> : null}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={`${card} overflow-x-auto`}>
+            <h3 className="p-4 pb-2 font-bold text-[var(--text-primary)]">En çok görüntülenen sayfalar (30 gün)</h3>
+            {(s.topPages || []).length === 0 ? <p className="p-4 pt-0 text-[var(--text-muted)]">Henüz veri yok.</p> : (
+              <table className="w-full text-sm">
+                <tbody>
+                  {(s.topPages || []).map((p) => (
+                    <tr key={p.path} className="border-t border-[var(--border-subtle)] text-[var(--text-primary)]">
+                      <td className="p-3"><a className="underline" href={p.path} target="_blank" rel="noopener noreferrer">{p.path}</a></td>
+                      <td className="p-3 text-right font-semibold">{Number(p.views).toLocaleString('tr-TR')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+          <p className="text-xs text-[var(--text-muted)]">Ziyaretçi sayısı yaklaşıktır: aynı kişi farklı cihaz veya ağdan gelirse ayrı sayılır.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+const TABS: [Tab, string][] = [['visits', 'Ziyaretler'], ['oed', 'OED önerileri'], ['volunteers', 'Gönüllüler'], ['calls', 'Acil çağrılar'], ['courses', 'Kurs merkezleri']];
 
 export default function AdminPanel() {
   const [auth, setAuth] = useState<'checking' | 'in' | 'out'>('checking');
   const [tab, setTab] = useState<Tab>(() => {
     // Bildirimden gelindiyse ilgili sekme (ör. /panel?sekme=calls)
     const q = new URLSearchParams(window.location.search).get('sekme');
-    return (['oed', 'volunteers', 'calls', 'courses'] as Tab[]).includes(q as Tab) ? (q as Tab) : 'oed';
+    return (['visits', 'oed', 'volunteers', 'calls', 'courses'] as Tab[]).includes(q as Tab) ? (q as Tab) : 'oed';
   });
 
   useEffect(() => {
@@ -570,6 +658,7 @@ export default function AdminPanel() {
       </header>
       <main className="mx-auto max-w-[1200px] px-4 sm:px-6 py-6">
         <PushCard />
+        {tab === 'visits' && <VisitsTab />}
         {tab === 'oed' && <OedTab />}
         {tab === 'volunteers' && <VolunteersTab />}
         {tab === 'calls' && <CallsTab />}
