@@ -5,9 +5,10 @@ import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
 import './index.css'
 import App from './App.tsx'
-import { installNativeFetchShim, isNativeApp } from './lib/native'
+import { installBackButton, installNativeFetchShim, isNativeApp } from './lib/native'
 
 installNativeFetchShim()
+installBackButton()
 
 createRoot(document.getElementById('root')!).render(
   <App />

@@ -1,4 +1,17 @@
 import { Capacitor } from '@capacitor/core'
+import { App } from '@capacitor/app'
+
+/**
+ * Android geri tuşu: önce sayfa geçmişinde geri gider (açık pencere, önceki sayfa);
+ * geçmiş bitince uygulamayı kapatır. Eklenti olmadan uygulama ilk basışta kapanıyordu.
+ */
+export function installBackButton() {
+  if (!isNativeApp) return
+  App.addListener('backButton', ({ canGoBack }) => {
+    if (canGoBack) window.history.back()
+    else App.exitApp()
+  })
+}
 
 /** Mobil uygulamada (Capacitor) mı çalışıyoruz? */
 export const isNativeApp = Capacitor.isNativePlatform()

@@ -1,6 +1,7 @@
 /* eslint-disable */
 // Türkçe metin → [İngilizce, Arapça]. Anahtar, ekranda görünen Türkçe metnin birebir aynısıdır.
 export const DICT: Record<string, [string, string]> = {
+  "Verilerimi sil": ["Delete my data", "احذف بياناتي"],
   // ---------- Üst menü / alt menü / genel ----------
   "En Yakın OED": ["En Yakın OED", "En Yakın OED"],
   "Türkiye OED Haritası": ["Turkey AED Map", "خريطة أجهزة الصدمات في تركيا"],
@@ -343,7 +344,7 @@ export const DICT: Record<string, [string, string]> = {
   "Gönüllülükten ayrıl": ["Leave volunteering", "إلغاء التطوع"],
   "Çıkılıyor…": ["Leaving…", "جارٍ الإلغاء…"],
   "Bana test bildirimi gönder": ["Send me a test notification", "أرسل لي إشعاراً تجريبياً"],
-  "Gönüllülükten ayrılmak istediğinize emin misiniz? Artık acil çağrı bildirimi almayacaksınız.": ["Are you sure? You will no longer receive emergency alerts.", "هل أنت متأكد؟ لن تتلقى تنبيهات الطوارئ بعد الآن."],
+  "Gönüllülükten ayrılmak istediğinize emin misiniz? Adınız, telefonunuz, konumunuz ve sertifikanız kalıcı olarak silinir; artık acil çağrı bildirimi almazsınız.": ["Are you sure? Your name, phone, location and certificate will be permanently deleted and you will no longer receive emergency alerts.", "هل أنت متأكد؟ سيتم حذف اسمك وهاتفك وموقعك وشهادتك نهائياً ولن تتلقى تنبيهات الطوارئ بعد الآن."],
   "Şu anda işlem yapılamadı, lütfen tekrar deneyin.": ["That didn't work, please try again.", "تعذّر ذلك، حاول مجدداً."],
   "Gönderiliyor…": ["Sending…", "جارٍ الإرسال…"],
   "Gönderildi. Birkaç saniye içinde bildirim gelmeli.": ["Sent. The notification should arrive in a few seconds.", "تم الإرسال. يجب أن يصل الإشعار خلال ثوانٍ."],

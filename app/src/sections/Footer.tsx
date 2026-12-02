@@ -177,6 +177,17 @@ export function Footer() {
             </span>
 
             <a
+              href="/veri-silme"
+              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            >
+              {t('Verilerimi sil')}
+            </a>
+
+            <span className="text-xs text-[var(--text-muted)]">
+              ·
+            </span>
+
+            <a
               href="https://www.instagram.com/basoftworks/"
               target="_blank"
               rel="noopener noreferrer"

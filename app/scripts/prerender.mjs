@@ -91,7 +91,7 @@ ${g ? `<h2>${esc(g.name)} genelindeki ${g.oeds.length} OED</h2><ul>${g.oeds.map(
 <h2>Sık sorulan sorular</h2>${faqHtml}
 <p>OED noktaları: ${cityLinks}</p>
 <h2>İlk yardım rehberleri</h2><p>${guideLinks} · <a href="/ilk-yardim-testi">İlk yardım testi</a></p>
-<p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/basin">Basın kiti</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a> · <a href="https://www.instagram.com/basoftworks/" rel="noopener">Instagram</a></p>`;
+<p><a href="/ilk-yardim-kurslari">İlk yardım kursları</a> · <a href="/basin">Basın kiti</a> · <a href="/gizlilik-politikasi">Gizlilik politikası</a> · <a href="/veri-silme">Verilerimi sil</a> · <a href="https://www.instagram.com/basoftworks/" rel="noopener">Instagram</a></p>`;
 urls.push(page({
   path: '/',
   title: 'En Yakın OED – En Yakın Şok Cihazı (Defibrilatör) Haritası',
@@ -205,6 +205,12 @@ urls.push(page({
   title: 'Gizlilik Politikası | En Yakın OED',
   description: 'En Yakın OED gizlilik politikası: konum, gönüllü bilgileri ve tarayıcı depolama verilerinin nasıl kullanıldığı.',
   body: '<h1>Gizlilik politikası</h1><p>En Yakın OED konum, gönüllü ve tarayıcı verilerini nasıl kullandığını bu sayfada açıklar.</p>',
+}));
+urls.push(page({
+  path: '/veri-silme',
+  title: 'Verilerimi Sil | En Yakın OED',
+  description: 'En Yakın OED gönüllü kaydınızı ve kişisel verilerinizi nasıl silebileceğiniz: uygulamadan hemen veya e-postayla talep ederek.',
+  body: '<h1>Verilerimi sil</h1><p>Gönüllü kaydınızı uygulamada veya sitede Gönüllülükten ayrıl düğmesiyle hemen silebilir ya da enyakinoed@gmail.com adresine yazarak talep edebilirsiniz.</p>',
 }));
 
 // ---- sitemap.xml
