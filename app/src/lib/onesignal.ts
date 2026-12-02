@@ -41,7 +41,9 @@ export function initOneSignal(): Promise<void> {
 
               // Acil çağrı bildirimi: "Geliyorum" sayfasını aç
               if (typeof (data as any).url === 'string' && (data as any).url.startsWith('https://www.enyakinoed.com.tr/')) {
-                window.location.href = (data as any).url
+                // Uygulama içinde kal: yalnız yol kısmını aç (sayfalar telefonda)
+                const u = new URL((data as any).url)
+                window.location.href = u.pathname + u.search + u.hash
                 return
               }
 
