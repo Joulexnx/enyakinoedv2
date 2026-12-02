@@ -1,5 +1,5 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
-import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
+import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OED_STATUSES = ['Beklemede', 'Onaylandı', 'Reddedildi'];
@@ -106,6 +106,10 @@ export default async function handler(req: any, res: any) {
         return res.status(200).json({
           data: await sb('emergency_calls?select=id,created_at,lat,lng,radius_m,notified_count,error,status,call_responses(status,role)&order=created_at.desc&limit=300'),
         });
+
+      /* ---- Ziyaret sayacı (anonim) ---- */
+      case 'visits':
+        return res.status(200).json({ data: await rpc('visit_stats', {}) });
 
       /* ---- Kurs merkezleri (mevcut E-Tablo) ---- */
       case 'courses':

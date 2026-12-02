@@ -93,10 +93,16 @@ export default function PrivacyPolicy() {
         </p>
       </Section>
 
-      <Section title="5. Kötüye kullanımı önleme">
+      <Section title="5. Kötüye kullanımı önleme ve ziyaret istatistiği">
         <p>
           Sahte veya tekrarlı çağrıları önlemek için acil çağrılar, OED bildirimleri ve form gönderimleri; zaman ve IP
           adresinden türetilmiş, geri döndürülemez bir özet ile kayıt altına alınır. IP adresinin kendisi saklanmaz.
+        </p>
+        <p>
+          <strong>Ziyaret istatistiği:</strong> Kaç kişinin siteyi ve uygulamayı kullandığını görmek için yalnızca açılan
+          sayfanın yolu (ör. /rehber) ve gün bazında sayılar tutulur. Aynı ziyaretçiyi bir kez saymak için IP adresi ve
+          tarayıcı bilgisinden her ay değişen, geri döndürülemez bir özet kullanılır; bu özet 90 gün sonra silinir. Çerez
+          veya reklam takibi kullanılmaz, Google Analytics gibi bir analiz hizmeti yoktur.
         </p>
       </Section>
 
