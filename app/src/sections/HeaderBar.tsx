@@ -102,7 +102,7 @@ export function HeaderBar() {
             number
           ],
         }}
-        className={`fixed top-0 left-0 right-0 z-[60] h-[72px] flex items-center transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-[60] h-[calc(72px+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] flex items-center transition-all duration-300 ${
           scrolled
             ? 'bg-[var(--bg-primary)]/90 backdrop-blur-xl border-b border-[var(--border-subtle)]'
             : 'bg-[var(--bg-primary)]/85 backdrop-blur-md border-b border-[var(--border-subtle)]'
@@ -288,7 +288,7 @@ export function HeaderBar() {
               }}
               className="fixed top-0 right-0 bottom-0 z-[10001] h-[100dvh] w-[min(390px,88vw)] bg-[var(--bg-card)] border-l border-[var(--border-subtle)] shadow-[-20px_0_60px_rgba(0,0,0,0.18)]"
             >
-              <div className="h-full flex flex-col overflow-y-auto overscroll-contain pb-[max(12px,env(safe-area-inset-bottom))]">
+              <div className="h-full flex flex-col overflow-y-auto overscroll-contain pt-[env(safe-area-inset-top)] pb-[max(12px,env(safe-area-inset-bottom))]">
 
                 {/* PANEL HEADER */}
                 <div className="h-[72px] px-5 sm:px-6 flex items-center justify-between border-b border-[var(--border-subtle)]">

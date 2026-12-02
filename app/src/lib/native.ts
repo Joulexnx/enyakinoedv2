@@ -1,5 +1,15 @@
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
 import { App } from '@capacitor/app'
+
+/**
+ * Mobil uygulamada saat ve alt gezinme çubuğu simgelerini temaya uydurur.
+ * Çubukların zemini sayfanın kendisi (viewport-fit=cover + safe-area); Android 15+ zemin rengi ayarlatmıyor.
+ */
+export function setNativeStatusBar(dark: boolean) {
+  if (!isNativeApp) return
+  // Dark = koyu zemin üzerinde açık renk simgeler
+  SystemBars.setStyle({ style: dark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {})
+}
 
 /**
  * Android geri tuşu: önce sayfa geçmişinde geri gider (açık pencere, önceki sayfa);

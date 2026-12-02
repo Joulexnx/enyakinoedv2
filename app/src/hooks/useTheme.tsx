@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { setNativeStatusBar } from '@/lib/native';
 
 type Theme = 'light' | 'dark';
 
@@ -37,6 +38,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     meta.content = color;
     document.head.appendChild(meta);
     root.style.colorScheme = theme;
+    // Mobil uygulamada theme-color etkisiz: saat/gezinme çubuğu simgeleri yerel olarak ayarlanır
+    setNativeStatusBar(theme === 'dark');
   }, [theme]);
 
   // Listen for system preference changes

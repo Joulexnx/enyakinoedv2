@@ -115,7 +115,7 @@ export default function CallResponse({ callId }: { callId: string }) {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      <div className="mx-auto max-w-[560px] px-4 pt-[max(20px,env(safe-area-inset-top))] pb-10">
+      <div className="mx-auto max-w-[560px] px-4 pt-5 pb-10">
         <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--text-muted)]">
           <img src="/icon.svg" alt="" className="h-7 w-7 rounded-lg" /> {t("En Yakın OED")}
         </a>
