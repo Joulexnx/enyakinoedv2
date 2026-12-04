@@ -626,9 +626,47 @@ const LINKS: [string, string][] = [
 ];
 const TARGETS: [string, string, string][] = [
   ['app', 'Uygulama kullanıcıları', 'Mobil uygulamada bildirim izni veren herkes'],
-  ['all', 'Herkes', 'Uygulama + sitede bildirim izni veren gönüllüler'],
+  ['all', 'Herkes', 'Uygulama + sitede bildirim izni veren herkes'],
+  ['volunteers', 'Tüm gönüllüler', 'Onaylı ve aktif, bildirimi açık gönüllüler'],
+  ['selected', 'Seçtiğim gönüllüler', 'Listeden işaretlediğin gönüllüler'],
   ['me', 'Sadece bana (deneme)', 'Panel bildirimleri açık olan kendi cihazların'],
 ];
+
+/** "Seçtiğim gönüllüler" için işaretlenebilir liste */
+function VolunteerPicker({ selected, setSelected }: { selected: string[]; setSelected: (v: string[]) => void }) {
+  const [list, setList] = useState<Row[] | null>(null);
+  const [q, setQ] = useState('');
+  useEffect(() => { api('volunteers').then((r) => setList(r.data || [])).catch(() => setList([])); }, []);
+  if (!list) return <p className="flex items-center gap-2 text-sm text-[var(--text-muted)]"><Loader2 className="h-4 w-4 animate-spin" /> Gönüllüler yükleniyor…</p>;
+  const ok = (v: Row) => !!v.player_id;
+  const shown = list.filter((v) => !q || `${v.name} ${v.phone}`.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr')));
+  const toggle = (id: string) => setSelected(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  const allShown = shown.filter(ok).map((v) => v.id as string);
+  return (
+    <div className="rounded-xl border border-[var(--border-subtle)] p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <input className={`${input} flex-1`} value={q} onChange={(e) => setQ(e.target.value)} placeholder="İsim veya telefon ara" />
+        <button type="button" className="text-sm font-semibold text-[var(--accent-red)]" onClick={() => setSelected([...new Set([...selected, ...allShown])])}>Tümünü seç</button>
+        <button type="button" className="text-sm font-semibold text-[var(--text-muted)]" onClick={() => setSelected([])}>Temizle</button>
+      </div>
+      <p className="mt-2 text-xs text-[var(--text-muted)]">{selected.length} gönüllü seçildi</p>
+      <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto">
+        {shown.length === 0 && <li className="text-sm text-[var(--text-muted)]">Gönüllü bulunamadı.</li>}
+        {shown.map((v) => (
+          <li key={v.id}>
+            <label className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm ${ok(v) ? 'cursor-pointer hover:bg-[var(--bg-sunken)]' : 'opacity-50'}`}>
+              <input type="checkbox" disabled={!ok(v)} checked={selected.includes(v.id)} onChange={() => toggle(v.id)} />
+              <span className="font-semibold text-[var(--text-primary)]">{v.name || 'İsimsiz'}</span>
+              <span className="text-xs text-[var(--text-muted)]">
+                {!ok(v) ? 'bildirimi kapalı' : !v.approved ? 'onay bekliyor' : !v.is_active ? 'pasif' : v.certified ? 'sertifikalı' : ''}
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function PushTab() {
   const [title, setTitle] = useState('');
@@ -636,6 +674,7 @@ function PushTab() {
   const [path, setPath] = useState('/');
   const [target, setTarget] = useState('me');
   const [image, setImage] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [hist, setHist] = useState<Row[]>([]);
@@ -644,12 +683,13 @@ function PushTab() {
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
-    const label = TARGETS.find((t) => t[0] === target)?.[1];
+    if (target === 'selected' && !picked.length) { setMsg({ ok: false, text: 'En az bir gönüllü seçin.' }); return; }
+    const label = target === 'selected' ? `${picked.length} seçili gönüllü` : TARGETS.find((t) => t[0] === target)?.[1];
     if (target !== 'me' && !window.confirm(`"${title}" bildirimi şu kitleye gönderilecek: ${label}. Geri alınamaz. Gönderilsin mi?`)) return;
     setBusy(true);
     setMsg(null);
     try {
-      const r = await api('broadcast', { title, body, path, target, image });
+      const r = await api('broadcast', { title, body, path, target, image, volunteerIds: target === 'selected' ? picked : undefined });
       setMsg({ ok: true, text: r.recipients === 0 ? 'Gönderildi ama bu kitlede bildirim izni veren kimse yok.' : `Gönderildi${typeof r.recipients === 'number' ? ` · ${r.recipients} cihaz` : ''}.` });
       if (target !== 'me') { setTitle(''); setBody(''); }
       loadHist();
@@ -685,7 +725,7 @@ function PushTab() {
         </label>
         <fieldset>
           <legend className="text-sm font-semibold text-[var(--text-primary)]">Kime</legend>
-          <div className="mt-1.5 grid gap-2 sm:grid-cols-3">
+          <div className="mt-1.5 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
             {TARGETS.map(([v, l, d]) => (
               <label key={v} className={`cursor-pointer rounded-xl border p-3 text-sm ${target === v ? 'border-[var(--accent-red)] bg-[var(--accent-red-light)]' : 'border-[var(--border-subtle)]'}`}>
                 <input type="radio" name="target" value={v} checked={target === v} onChange={() => setTarget(v)} className="sr-only" />
@@ -694,6 +734,7 @@ function PushTab() {
               </label>
             ))}
           </div>
+          {target === 'selected' && <div className="mt-3"><VolunteerPicker selected={picked} setSelected={setPicked} /></div>}
         </fieldset>
         <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
           <input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} /> Büyük görsel ekle (En Yakın OED duyuru afişi)
