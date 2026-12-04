@@ -100,7 +100,7 @@ export default function PressPage() {
               </a>
             ))}
           </div>
-          <a href="/basin/tanitim-gorseli.png" download="en-yakin-oed-tanitim.png" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent-red)]">
+          <a href="/basin/tanitim-gorseli.jpg" download="en-yakin-oed-tanitim.jpg" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent-red)]">
             <Download className="h-4 w-4" /> {t("Dikey tanıtım görseli (1080×1920)")}
           </a>
         </section>
