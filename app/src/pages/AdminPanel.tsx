@@ -713,7 +713,7 @@ function PushTab() {
           className={`${btnGhost} w-full sm:w-auto`}
           onClick={() => {
             setTitle('Yeni sürüm hazır 🎉');
-            setBody('En Yakın OED güncellendi: daha iyi bildirimler ve iyileştirmeler. Güncellemek için dokun, Google Play açılsın.');
+            setBody('En Yakın OED güncellendi: daha iyi bildirimler ve iyileştirmeler. Güncellemek için dokun.');
             setPath('play');
             setTarget('app');
             setImage(true);
