@@ -60,7 +60,10 @@ export default async function handler(req: any, res: any) {
         if (title.length < 3 || body.length < 3) return res.status(400).json({ error: 'Başlık ve mesaj yazın.' });
         const toPlay = path === 'play';
         if (!toPlay && !/^\/[\w\-./?=&%#]*$/.test(path)) return res.status(400).json({ error: "Bağlantı '/' ile başlayan bir site sayfası olmalı (ör. /rehber)." });
-        if (!(await allow('panel-broadcast', 'panel', 10, 60))) return res.status(429).json({ error: 'Saatte en fazla 10 duyuru gönderilebilir.' });
+        // Kendine denemeler ayrı ve geniş sınırda; gerçek duyurular saatte 20
+        if (target === 'me') {
+          if (!(await allow('panel-broadcast-test', 'panel', 60, 60))) return res.status(429).json({ error: 'Saatte en fazla 60 deneme bildirimi gönderilebilir.' });
+        } else if (!(await allow('panel-broadcast', 'panel', 20, 60))) return res.status(429).json({ error: 'Saatte en fazla 20 duyuru gönderilebilir.' });
         let audience: Record<string, unknown>;
         if (target === 'me') {
           const ids = (await sb('admin_push_devices?select=subscription_id')).map((r: any) => r.subscription_id).filter(Boolean);
