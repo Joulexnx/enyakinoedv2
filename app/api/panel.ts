@@ -1,5 +1,5 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
-import { CHANNEL, ANNOUNCEMENT_BANNER, allow, checkCredentials, linkTo, sendPush, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
+import { CHANNEL, ANNOUNCEMENT_BANNER, UPDATE_BANNER, allow, checkCredentials, linkTo, sendPush, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
 
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=tr.com.enyakinoed.twa';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -90,7 +90,7 @@ export default async function handler(req: any, res: any) {
           contents: { tr: body, en: body },
           // 'play': güncelleme duyurusu. app_url uygulamada Play Store'u açar, web_url tarayıcıda.
           ...(toPlay ? { app_url: PLAY_URL, web_url: PLAY_URL } : linkTo(path)),
-          ...(b.image ? { big_picture: ANNOUNCEMENT_BANNER, chrome_web_image: ANNOUNCEMENT_BANNER } : {}),
+          ...(b.image ? { big_picture: toPlay ? UPDATE_BANNER : ANNOUNCEMENT_BANNER, chrome_web_image: toPlay ? UPDATE_BANNER : ANNOUNCEMENT_BANNER } : {}),
           existing_android_channel_id: CHANNEL.news,
           ttl: 3 * 86400,
         });
