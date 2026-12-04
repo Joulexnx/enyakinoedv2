@@ -1,5 +1,5 @@
 // İlk yardım testi soru havuzu. Her açılışta buradan rastgele 10 soru seçilir, şıklar karıştırılır.
-// İçerik Avrupa Resüsitasyon Konseyi (ERC) ve temel ilk yardım eğitimi önerilerine göre yazılmıştır.
+// İçerik ERC 2025 / AHA 2025 kılavuzları (2026–2027'de geçerli) ve temel ilk yardım eğitimi önerilerine göre yazılmıştır.
 // answer: doğru şıkkın options içindeki sırası (0'dan başlar).
 
 export interface QuizQuestion {
@@ -35,7 +35,7 @@ export const QUESTION_BANK: QuizQuestion[] = [
   { q: 'OED geldi ama kişinin göğsü yağmurdan ıslak. Ne yaparsın?', options: ['Göğsü hızlıca kurulayıp pedleri yapıştırırım', 'Kuruyana kadar beklerim', 'OED kullanmaktan vazgeçerim', 'Pedleri giysinin üstüne yapıştırırım'], answer: 0, why: 'OED ıslak ortamda da kullanılabilir; pedlerin yapışması için göğsü kurula ve şok anında kimse dokunmasın.', guide: AED },
   { q: 'OED "şok önerilmiyor" dedi. Ne yaparsın?', options: ['Kalp masajına devam ederim', 'Cihaz bozuk diye kapatırım', 'Kişinin iyileştiğini düşünüp dururum', 'Pedleri değiştiririm'], answer: 0, why: 'Şok her ritimde gerekmez. Cihazın talimatına uyarak basılara devam et; OED birkaç dakikada bir yeniden kontrol eder.', guide: AED },
   // --- Bebek ve çocuk ---
-  { q: '1 yaşından küçük bebekte kalp masajı nasıl yapılır?', options: ['İki parmakla, yaklaşık 4 cm derinlikte', 'İki elle, 6 cm derinlikte', 'Bebeği hafifçe sallayarak', 'Sırtına vurarak'], answer: 0, why: 'Bebekte iki parmak göğüs kemiğinin alt yarısına konur; göğüs derinliğinin üçte biri (~4 cm) bastırılır.', guide: KID },
+  { q: '1 yaşından küçük bebekte kalp masajı nasıl yapılır?', options: ['Göğsü çevreleyip iki başparmakla, yaklaşık 4 cm derinlikte', 'İki elle, 6 cm derinlikte', 'Bebeği hafifçe sallayarak', 'Sırtına vurarak'], answer: 0, why: 'Bebekte göğüs iki elle çevrelenir, iki başparmak göğüs kemiğinin alt yarısına konur ve göğüs derinliğinin üçte biri (~4 cm) bastırılır. Çevreleyemiyorsan tek elinin topuğunu kullan.', guide: KID },
   { q: 'Bebek ve çocukta kalp masajına başlamadan önce ne yapılması önerilir?', options: ['5 kurtarıcı nefes vermek', 'Bebeği ayaklarından tutup sallamak', 'Yüzüne soğuk su dökmek', 'Hiçbir şey; hemen OED aramak'], answer: 0, why: 'Çocuklarda kalp durması çoğunlukla nefes sorunundan kaynaklanır; bu yüzden önce 5 kurtarıcı nefes verilir.', guide: KID },
   { q: 'Eğitimli biri çocukta kalp masajını hangi oranda yapar?', options: ['15 bası, 2 nefes', '30 bası, 1 nefes', '5 bası, 1 nefes', 'Sadece nefes'], answer: 0, why: 'Çocuk ve bebekte eğitimli kurtarıcı için 15 bası ve 2 nefes önerilir.', guide: KID },
   // --- Boğulma ---

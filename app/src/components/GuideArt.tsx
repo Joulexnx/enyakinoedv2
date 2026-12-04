@@ -155,7 +155,11 @@ function Scene({ art }: { art: Art }) {
         <>
           <ellipse cx="120" cy="96" rx="48" ry="34" {...P} />
           <line x1="120" y1="68" x2="120" y2="122" {...P} strokeWidth={3} opacity={0.5} />
-          <path d="M112 100 v-50 M128 100 v-50" {...A} strokeWidth={7} />
+          {/* iki el göğsü çevreler, iki başparmak göğüs kemiğinde yan yana */}
+          <path d="M70 76 q-12 20 0 40 M170 76 q12 20 0 40" {...A} strokeWidth={7} />
+          <path d="M72 104 h40 M168 104 h-40" {...A} strokeWidth={7} />
+          <circle cx="114" cy="104" r="6" fill={R} />
+          <circle cx="126" cy="104" r="6" fill={R} />
           <path d="M150 42 v24 M142 58 l8 8 l8 -8" {...A} />
           <text x="164" y="58" fill={R} fontSize="15" fontWeight="800">~4 cm</text>
         </>
