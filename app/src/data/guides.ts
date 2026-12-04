@@ -1,5 +1,5 @@
 // İlk yardım rehberleri: /rehber/:slug sayfaları ve derlemede (scripts/prerender.mjs) üretilen HTML aynı içeriği kullanır.
-// İçerik Avrupa Resüsitasyon Konseyi (ERC) temel yaşam desteği önerilerine göre sadeleştirilmiştir.
+// İçerik ERC 2025 ve AHA 2025 temel yaşam desteği kılavuzlarına (2026–2027'de geçerli) göre sadeleştirilmiştir.
 
 export type GuideArt =
   | 'check'
@@ -50,8 +50,8 @@ export const GUIDES: Guide[] = [
       'Ani kalp durmasında ilk dakikalar hayatidir. Kalp masajı, kalp yeniden çalışana ya da yardım gelene kadar beyne kan gitmesini sağlar. Eğitimin olmasa da yapabilirsin: hiçbir şey yapmamak en büyük hatadır.',
     minutes: 2,
     steps: [
-      { title: 'Güvenliği sağla, yanıtı kontrol et', text: 'Ortam güvenliyse kişinin omuzlarına hafifçe dokun ve yüksek sesle "İyi misiniz?" diye seslen. Yanıt yoksa ağzının içine bak, görünen bir cisim varsa çıkar; sonra baş-çene pozisyonu ver (başı geriye, çeneyi yukarı) ve en fazla 10 saniye normal nefes alıp almadığına bak. Normal nefes almıyorsa (ya da yalnızca ara ara hırıltılı soluyorsa) kalbi durmuş olabilir.', art: 'check' },
-      { title: "112'yi ara, OED iste", text: "Telefonu hoparlöre al ve 112'yi ara. Yanında biri varsa en yakın OED'yi getirmesini söyle. Operatörün talimatlarını dinle; telefonu kapatma.", art: 'call' },
+      { title: 'Güvenliği sağla, yanıtı kontrol et', text: 'Ortam güvenliyse kişinin omuzlarına hafifçe dokun ve yüksek sesle "İyi misiniz?" diye seslen. Yanıt yoksa ağzının içine bak, görünen bir cisim varsa çıkar; sonra baş-çene pozisyonu ver (başı geriye, çeneyi yukarı) ve en fazla 10 saniye normal nefes alıp almadığına bak. Normal nefes almıyorsa (ya da yalnızca ara ara hırıltılı soluyorsa) kalbi durmuş olabilir. İlk dakikalarda, özellikle sporcularda, nefes normale yakın ya da hızlı görünebilir: emin değilsen kalbi durmuş gibi davran.', art: 'check' },
+      { title: "112'yi ara, OED iste", text: "Nefesinden emin olmasan da beklemeden telefonu hoparlöre al ve 112'yi ara. Yalnızsan ve telefonun yoksa yüksek sesle yardım çağırıp basılara başla; kimse gelmezse ara verip 112'yi ara. Yanında biri varsa en yakın OED'yi getirmesini söyle. Operatörün talimatlarını dinle; telefonu kapatma.", art: 'call' },
       { title: 'Ellerini göğsün ortasına koy', text: 'Kişiyi sert bir zemine sırt üstü yatır. Bir elinin topuğunu göğüs kemiğinin alt yarısına, göğsün tam ortasına koy; diğer elini üstüne koyup parmaklarını kenetle. Kollarını dirseklerden bükmeden dik tut.', art: 'hands' },
       { title: 'Sert ve hızlı bas: 5–6 cm, dakikada 100–120', text: 'Omuzların ellerinin tam üstünde olacak şekilde vücut ağırlığınla göğsü 5–6 cm aşağı it. Her basıdan sonra göğsün tamamen geri gelmesine izin ver. Ritim için En Yakın OED\'deki sesli kalp masajı rehberini aç.', art: 'push' },
       { title: 'Eğitimliysen 30 bası, 2 nefes', text: 'İlk yardım eğitimin varsa 30 basıdan sonra önce ağzın içini kontrol et; görünen bir cisim varsa çıkar (körlemesine parmak sokma). Sonra baş-çene pozisyonu ver: başı geriye eğip çeneyi kaldır ve 2 kurtarıcı nefes ver. Emin değilsen nefes verme; basılara ara vermeden devam et.', art: 'breath' },
@@ -60,8 +60,10 @@ export const GUIDES: Guide[] = [
     ],
     tips: [
       'Kaburga kırılabilir; bu normaldir ve hayat kurtarmak için kabul edilebilir bir risktir. Korkup durma.',
+      'Kalbi durmamış birine kalp masajı yapmanın ciddi zarar riski çok düşüktür; tereddüt ediyorsan başla.',
       'Nefes verme konusunda emin değilsen sadece göğüs basısı yapmak da hayat kurtarır.',
       "112 operatörü telefonda kalp masajını adım adım anlatabilir; hoparlörü açık tut ve talimatları uygula.",
+      'Böyle bir olaydan sonra üzüntü, suçluluk ya da uykusuzluk yaşamak normaldir; bunları biriyle konuşmaktan ve destek almaktan çekinme.',
     ],
   },
   {
@@ -75,7 +77,7 @@ export const GUIDES: Guide[] = [
     steps: [
       { title: 'Cihazı aç', text: 'Kapağı aç ya da açma düğmesine bas. Cihaz konuşmaya başlar; ekrandaki ve sesteki talimatları adım adım izle. Bu sırada biri kalp masajına devam etsin.', art: 'aed-open' },
       { title: 'Göğsü aç ve kurula', text: 'Kişinin göğsünü tamamen aç. Göğüs ıslaksa sil; çok kıllıysa ve cihazın içinde jilet varsa ped bölgelerini hızlıca tıraş et. Kolye, metal sutyen teli gibi şeyleri pedlerin yolundan çek.', art: 'pads' },
-      { title: 'Pedleri resimdeki yerlere yapıştır', text: 'Bir ped sağ köprücük kemiğinin hemen altına, göğüs kemiğinin sağına; diğeri sol koltuk altının birkaç parmak altına, göğsün yan tarafına. Pedlerin üzerindeki çizim de yerlerini gösterir.', art: 'pads' },
+      { title: 'Pedleri resimdeki yerlere yapıştır', text: 'Bir ped sağ köprücük kemiğinin hemen altına, göğüs kemiğinin sağına; diğeri sol koltuk altının birkaç parmak altına, göğsün yan tarafına. Pedlerin üzerindeki çizim de yerlerini gösterir. İki kişiyseniz biri pedleri yapıştırırken diğeri basılara ara vermesin.', art: 'pads' },
       { title: 'Analiz sırasında kimse dokunmasın', text: 'Cihaz kalp ritmini analiz ederken "Herkes çekilsin!" de ve kimsenin kişiye dokunmadığından emin ol. Kalp masajına bu birkaç saniye ara ver.', art: 'clear' },
       { title: 'Şok önerilirse düğmeye bas', text: 'Cihaz şok önerirse herkesin çekildiğini tekrar kontrol et ve yanıp sönen şok düğmesine bas. Tam otomatik cihazlar şoku kendileri verir. Şok gerekmezse cihaz bunu söyler.', art: 'shock' },
       { title: 'Hemen kalp masajına dön', text: 'Şoktan hemen sonra, cihaz söyleyene kadar beklemeden kalp masajına devam et. Pedleri çıkarma, cihazı kapatma: OED her 2 dakikada bir yeniden analiz edip ne yapacağını söyler.', art: 'continue' },
@@ -83,6 +85,7 @@ export const GUIDES: Guide[] = [
     tips: [
       '1–8 yaş arası çocuklarda varsa çocuk pedini ya da cihazın çocuk modunu kullan; yoksa yetişkin pedleriyle devam et (biri göğsün önüne, diğeri sırta).',
       'OED şok vermediyse bu cihazın bozuk olduğu anlamına gelmez; kalp masajına devam et.',
+      'OED kullanmak için eğitim şart değildir; cihazın sesli komutları yeterlidir.',
       'Yağmurda ya da ıslak zeminde de kullanılabilir; sadece göğsü kurula ve şok anında kimse kişiye dokunmasın.',
     ],
   },

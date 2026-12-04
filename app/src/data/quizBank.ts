@@ -1,5 +1,5 @@
 // İlk yardım testi soru havuzu. Her açılışta buradan rastgele 10 soru seçilir, şıklar karıştırılır.
-// İçerik Avrupa Resüsitasyon Konseyi (ERC) ve temel ilk yardım eğitimi önerilerine göre yazılmıştır.
+// İçerik ERC 2025 / AHA 2025 kılavuzları (2026–2027'de geçerli) ve temel ilk yardım eğitimi önerilerine göre yazılmıştır.
 // answer: doğru şıkkın options içindeki sırası (0'dan başlar).
 
 export interface QuizQuestion {
