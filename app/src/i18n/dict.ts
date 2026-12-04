@@ -1,6 +1,9 @@
 /* eslint-disable */
 // Türkçe metin → [İngilizce, Arapça]. Anahtar, ekranda görünen Türkçe metnin birebir aynısıdır.
 export const DICT: Record<string, [string, string]> = {
+  "Uygulamanın yeni sürümü var": ["A new version of the app is available", "يتوفر إصدار جديد من التطبيق"],
+  "Acil çağrı bildirimleri için güncelleyin.": ["Update to receive emergency alerts reliably.", "حدّث التطبيق لتلقي تنبيهات الطوارئ."],
+  "Güncelle": ["Update", "تحديث"],
   "Verilerimi sil": ["Delete my data", "احذف بياناتي"],
   // ---------- Üst menü / alt menü / genel ----------
   "En Yakın OED": ["En Yakın OED", "En Yakın OED"],

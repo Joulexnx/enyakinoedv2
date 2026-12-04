@@ -30,6 +30,7 @@ import PressPage from '@/pages/PressPage';
 import { cityGroups, type CityGroup } from '@/lib/cities';
 
 import { MobileBottomNav } from '@/components/MobileBottomNav';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import { EmergencyMode } from '@/components/EmergencyMode';
 
 function HomePage({ city }: { city?: CityGroup }) {
@@ -181,6 +182,8 @@ export default function App() {
       ) : (
         <HomePage city={city} />
       )}
+
+      {!isManagementPage && <UpdateBanner />}
 
       {!isManagementPage && (
         <MobileBottomNav

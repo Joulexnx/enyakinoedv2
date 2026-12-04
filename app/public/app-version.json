@@ -1,0 +1,4 @@
+{
+  "_not": "Play'de yayında olan en yeni Android sürüm kodu. Yeni sürüm Google onayından geçince artır; daha eski sürümü kullananlara 'Güncelle' şeridi çıkar. 3 = eski TWA (şerit kimseye çıkmaz).",
+  "latest": 3
+}

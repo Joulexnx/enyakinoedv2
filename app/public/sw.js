@@ -66,6 +66,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Uygulama sürüm bilgisi her zaman canlı okunur (güncelleme şeridi)
+  if (url.pathname === '/app-version.json') return;
+
   // Sürüm adlı dosyalar değişmez: önce önbellek
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => put(req, res))));
