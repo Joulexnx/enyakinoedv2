@@ -1,6 +1,7 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
 import { CHANNEL, ANNOUNCEMENT_BANNER, allow, checkCredentials, linkTo, sendPush, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
 
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=tr.com.enyakinoed.twa';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OED_STATUSES = ['Beklemede', 'Onaylandı', 'Reddedildi'];
 
@@ -57,7 +58,8 @@ export default async function handler(req: any, res: any) {
         const path = String(b.path || '/').trim() || '/';
         const target = ['all', 'me', 'volunteers', 'selected'].includes(b.target) ? String(b.target) : 'app';
         if (title.length < 3 || body.length < 3) return res.status(400).json({ error: 'Başlık ve mesaj yazın.' });
-        if (!/^\/[\w\-./?=&%#]*$/.test(path)) return res.status(400).json({ error: "Bağlantı '/' ile başlayan bir site sayfası olmalı (ör. /rehber)." });
+        const toPlay = path === 'play';
+        if (!toPlay && !/^\/[\w\-./?=&%#]*$/.test(path)) return res.status(400).json({ error: "Bağlantı '/' ile başlayan bir site sayfası olmalı (ör. /rehber)." });
         if (!(await allow('panel-broadcast', 'panel', 10, 60))) return res.status(429).json({ error: 'Saatte en fazla 10 duyuru gönderilebilir.' });
         let audience: Record<string, unknown>;
         if (target === 'me') {
@@ -86,7 +88,8 @@ export default async function handler(req: any, res: any) {
           ...audience,
           headings: { tr: title, en: title },
           contents: { tr: body, en: body },
-          ...linkTo(path),
+          // 'play': güncelleme duyurusu. app_url uygulamada Play Store'u açar, web_url tarayıcıda.
+          ...(toPlay ? { app_url: PLAY_URL, web_url: PLAY_URL } : linkTo(path)),
           ...(b.image ? { big_picture: ANNOUNCEMENT_BANNER, chrome_web_image: ANNOUNCEMENT_BANNER } : {}),
           existing_android_channel_id: CHANNEL.news,
           ttl: 3 * 86400,

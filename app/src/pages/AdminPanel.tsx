@@ -623,6 +623,7 @@ const LINKS: [string, string][] = [
   ['/rehber/kalp-masaji-nasil-yapilir', 'Kalp masajı rehberi'],
   ['/ilk-yardim-testi', 'İlk yardım testi'],
   ['/ilk-yardim-kurslari', 'İlk yardım kursları'],
+  ['play', 'Uygulamayı güncelle (Google Play)'],
 ];
 const TARGETS: [string, string, string][] = [
   ['app', 'Uygulama kullanıcıları', 'Mobil uygulamada bildirim izni veren herkes'],
