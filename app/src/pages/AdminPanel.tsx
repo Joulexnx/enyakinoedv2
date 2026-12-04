@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock, Trash2, BellRing, BellOff, Send } from 'lucide-react';
+import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock, Trash2, BellRing, BellOff, Send, Download } from 'lucide-react';
 import { getOneSignalSubscriptionId, requestOneSignalPermission } from '@/lib/onesignal';
 
 type Tab = 'visits' | 'oed' | 'volunteers' | 'calls' | 'courses' | 'push';
@@ -708,6 +708,20 @@ function PushTab() {
           <h2 className="text-lg font-extrabold text-[var(--text-primary)]">Özel bildirim gönder</h2>
           <p className="text-sm text-[var(--text-muted)]">Duyuru, yeni özellik, hatırlatma… Telefonlarda "Duyurular" kanalından gelir; kullanıcı bu kanalı acil çağrılardan ayrı kapatabilir.</p>
         </div>
+        <button
+          type="button"
+          className={`${btnGhost} w-full sm:w-auto`}
+          onClick={() => {
+            setTitle('Yeni sürüm hazır 🎉');
+            setBody('En Yakın OED güncellendi: daha iyi bildirimler ve iyileştirmeler. Güncellemek için dokun.');
+            setPath('play');
+            setTarget('app');
+            setImage(true);
+            setMsg(null);
+          }}
+        >
+          <Download className="h-4 w-4" /> Hazır güncelleme mesajını doldur
+        </button>
         <label className="block text-sm font-semibold text-[var(--text-primary)]">
           Başlık <span className="font-normal text-[var(--text-muted)]">({title.length}/65)</span>
           <input className={`${input} mt-1.5`} value={title} maxLength={65} onChange={(e) => setTitle(e.target.value)} placeholder="Ör. Yeni: sesli kalp masajı rehberi" required />
@@ -738,7 +752,7 @@ function PushTab() {
           {target === 'selected' && <div className="mt-3"><VolunteerPicker selected={picked} setSelected={setPicked} /></div>}
         </fieldset>
         <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
-          <input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} /> Büyük görsel ekle (En Yakın OED duyuru afişi)
+          <input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} /> Büyük görsel ekle ({path === 'play' ? 'güncelleme afişi' : 'duyuru afişi'})
         </label>
         {msg && <p className={`text-sm font-semibold ${msg.ok ? 'text-green-600' : 'text-[var(--accent-red)]'}`} role="status">{msg.text}</p>}
         <button disabled={busy} className={`${btn} min-h-12 w-full bg-[var(--accent-red)] text-white hover:bg-[var(--accent-red-hover)] disabled:opacity-60`}>
@@ -760,7 +774,7 @@ function PushTab() {
               </div>
               <img src="/notification-icon.png" alt="" className="h-10 w-10 shrink-0 rounded-full" />
             </div>
-            {image && <img src="/duyuru-banner.png" alt="" className="mt-2 w-full rounded-lg" />}
+            {image && <img src={path === 'play' ? '/guncelleme-banner.png' : '/duyuru-banner.png'} alt="" className="mt-2 w-full rounded-lg" />}
           </div>
         </div>
         <div className={`${card} p-4`}>
