@@ -14,6 +14,20 @@ createRoot(document.getElementById('root')!).render(
   <App />
 )
 
+// Açılış logosu (yalnız uygulamada görünür): sayfa çizilince kısa bir anda kaybolur. Acil durumda bekletmemek için
+// en fazla açılıştan ~0,7 sn sonrasına kadar kalır.
+{
+  const splash = document.getElementById('acilis')
+  if (splash && splash.style.display !== 'none') {
+    const hide = () => {
+      splash.style.opacity = '0'
+      splash.style.pointerEvents = 'none'
+      window.setTimeout(() => splash.remove(), 400)
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(hide, Math.max(0, 700 - performance.now()))))
+  } else splash?.remove()
+}
+
 // Anonim ziyaret sayacı (panel → Ziyaretler); yalnız canlı site ve mobil uygulamada
 if (isNativeApp || location.hostname.endsWith('enyakinoed.com.tr')) {
   fetch('/api/visit', {
