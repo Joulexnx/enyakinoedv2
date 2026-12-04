@@ -50,7 +50,7 @@ export const GUIDES: Guide[] = [
       'Ani kalp durmasında ilk dakikalar hayatidir. Kalp masajı, kalp yeniden çalışana ya da yardım gelene kadar beyne kan gitmesini sağlar. Eğitimin olmasa da yapabilirsin: hiçbir şey yapmamak en büyük hatadır.',
     minutes: 2,
     steps: [
-      { title: 'Güvenliği sağla, yanıtı kontrol et', text: 'Ortam güvenliyse kişinin omuzlarına hafifçe dokun ve yüksek sesle "İyi misiniz?" diye seslen. Yanıt vermiyor ve normal nefes almıyorsa (ya da yalnızca ara ara hırıltılı soluyorsa) kalbi durmuş olabilir.', art: 'check' },
+      { title: 'Güvenliği sağla, yanıtı kontrol et', text: 'Ortam güvenliyse kişinin omuzlarına hafifçe dokun ve yüksek sesle "İyi misiniz?" diye seslen. Yanıt yoksa ağzının içine bak, görünen bir cisim varsa çıkar; sonra baş-çene pozisyonu ver (başı geriye, çeneyi yukarı) ve en fazla 10 saniye normal nefes alıp almadığına bak. Normal nefes almıyorsa (ya da yalnızca ara ara hırıltılı soluyorsa) kalbi durmuş olabilir.', art: 'check' },
       { title: "112'yi ara, OED iste", text: "Telefonu hoparlöre al ve 112'yi ara. Yanında biri varsa en yakın OED'yi getirmesini söyle. Operatörün talimatlarını dinle; telefonu kapatma.", art: 'call' },
       { title: 'Ellerini göğsün ortasına koy', text: 'Kişiyi sert bir zemine sırt üstü yatır. Bir elinin topuğunu göğüs kemiğinin alt yarısına, göğsün tam ortasına koy; diğer elini üstüne koyup parmaklarını kenetle. Kollarını dirseklerden bükmeden dik tut.', art: 'hands' },
       { title: 'Sert ve hızlı bas: 5–6 cm, dakikada 100–120', text: 'Omuzların ellerinin tam üstünde olacak şekilde vücut ağırlığınla göğsü 5–6 cm aşağı it. Her basıdan sonra göğsün tamamen geri gelmesine izin ver. Ritim için En Yakın OED\'deki sesli kalp masajı rehberini aç.', art: 'push' },
@@ -90,7 +90,7 @@ export const GUIDES: Guide[] = [
     slug: 'bebek-ve-cocukta-kalp-masaji',
     title: 'Bebek ve çocukta kalp masajı nasıl yapılır?',
     seoTitle: 'Bebek ve Çocukta Kalp Masajı',
-    description: 'Bebekte (1 yaş altı) ve çocukta kalp masajı: 5 kurtarıcı nefes, iki parmakla ya da tek elle bası, 15 bası 2 nefes. Resimli, adım adım rehber.',
+    description: 'Bebekte (1 yaş altı) ve çocukta kalp masajı: 5 kurtarıcı nefes, iki başparmakla ya da tek elle bası, 15 bası 2 nefes. Resimli, adım adım rehber.',
     intro:
       'Çocuklarda kalp durması genellikle nefes yolu sorunlarından kaynaklanır; bu yüzden kurtarıcı nefes yetişkinlere göre daha önemlidir. Yine de emin değilsen hiç durmadan göğüs basısı yapmak, hiçbir şey yapmamaktan çok daha iyidir.',
     minutes: 3,
@@ -98,7 +98,7 @@ export const GUIDES: Guide[] = [
       { title: 'Yanıtı ve nefesi kontrol et', text: 'Bebekte ayak tabanına hafifçe dokun, çocukta omzuna dokun ve adıyla seslen. Sarsma. Yanıt yoksa önce ağzının içini kontrol et, görünen bir cisim varsa çıkar; sonra başını hafifçe geriye alıp çenesini kaldır ve 10 saniye boyunca normal nefes alıp almadığına bak.', art: 'infant-check' },
       { title: "112'yi hoparlörde ara", text: "Telefonu hoparlöre alıp 112'yi ara ve müdahaleye başla. Yalnızsan ve telefonu açık tutamıyorsan önce 1 dakika boyunca nefes ve bası uygula, sonra ara.", art: 'call' },
       { title: '5 kurtarıcı nefes ver', text: 'Bebekte başı düz (nötr) tut, ağzını ve burnunu birlikte ağzınla kapatıp göğsün kalktığını görecek kadar üfle. Çocukta başı hafif geriye al, burnunu kapatıp ağzından üfle. Her nefes yaklaşık 1 saniye sürsün.', art: 'infant-breath' },
-      { title: 'Bebekte iki parmakla bas', text: '1 yaşından küçük bebekte iki parmağını göğüs kemiğinin alt yarısına koy. Göğsü derinliğinin üçte biri kadar, yaklaşık 4 cm, dakikada 100–120 hızla bastır. İki başparmakla çevreleyerek de basabilirsin.', art: 'infant-fingers' },
+      { title: 'Bebekte iki başparmakla bas', text: '1 yaşından küçük bebekte göğsü iki elinle çevrele ve iki başparmağını yan yana göğüs kemiğinin alt yarısına koy. Göğsü derinliğinin üçte biri kadar, yaklaşık 4 cm, dakikada 100–120 hızla bastır. Ellerin göğsü çevreleyemiyorsa tek elinin topuğuyla bas.', art: 'infant-fingers' },
       { title: 'Çocukta tek ya da iki elle bas', text: '1 yaşından büyük çocukta bir elinin topuğunu göğsün ortasına koy; gerekirse iki el kullan. Göğsü yaklaşık 5 cm (derinliğin üçte biri) aşağı it ve tamamen geri gelmesine izin ver.', art: 'child-hand' },
       { title: '15 bası, 2 nefes', text: '15 bası ve 2 nefes şeklinde devam et. Nefes vermeyi bilmiyorsan ya da yapamıyorsan basılara ara vermeden devam et. OED gelirse hemen aç; varsa çocuk pedini kullan.', art: 'continue' },
     ],
@@ -121,7 +121,7 @@ export const GUIDES: Guide[] = [
       { title: 'Sırtına 5 sert vuruş', text: 'Konuşamıyor ya da nefes alamıyorsa yanına geç, bir elinle göğsünü destekleyip öne eğ. Diğer elinin topuğuyla iki kürek kemiğinin arasına 5 kez sert vur. Her vuruştan sonra cismin çıkıp çıkmadığına bak.', art: 'back-blows' },
       { title: '5 karın basısı (Heimlich)', text: 'Çıkmadıysa arkasına geç, kollarını beline dola. Bir elini yumruk yapıp göbeğin biraz üstüne, göğüs kemiğinin altına koy; diğer elinle yumruğunu kavra. Sert bir hareketle içeri ve yukarı doğru 5 kez çek.', art: 'thrust' },
       { title: 'Çıkana kadar dönüşümlü tekrarla', text: '5 sırt vuruşu ve 5 karın basısını cisim çıkana ya da kişi bilincini kaybedene kadar sırayla tekrarla. Karın basısı yapılan herkes sonradan mutlaka doktora görünmelidir.', art: 'thrust' },
-      { title: 'Bebekte: sırt vuruşu ve göğüs basısı', text: '1 yaş altı bebeği yüzüstü, başı gövdesinden aşağıda olacak şekilde kolunun üstüne yatır ve kürek kemiklerinin arasına 5 kez vur. Sonra sırt üstü çevirip iki parmakla göğsün ortasına 5 kez bastır. Bebekte karın basısı yapma.', art: 'infant-back' },
+      { title: 'Bebekte: sırt vuruşu ve göğüs basısı', text: '1 yaş altı bebeği yüzüstü, başı gövdesinden aşağıda olacak şekilde kolunun üstüne yatır ve kürek kemiklerinin arasına 5 kez vur. Sonra sırt üstü çevirip göğüs kemiğinin alt yarısına, kalp masajındaki gibi 5 kez bastır. Bebekte karın basısı yapma.', art: 'infant-back' },
       { title: "Bilincini kaybederse 112 ve kalp masajı", text: "Kişi bayılırsa dikkatlice yere yatır, 112'yi ara ve hemen kalp masajına başla. Her nefes vermeden önce ağzına bak; görünen bir cisim varsa çıkar, körlemesine parmak sokma.", art: 'collapse' },
     ],
     tips: [
