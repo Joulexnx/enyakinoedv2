@@ -30,9 +30,9 @@ METIN = {
         'ar': "إذا لم يتصل أحد بالإسعاف بعد، فاتصل الآن عبر مكبر الصوت أو اطلب من أحد أن يتصل. لا تتوقف عن الضغط.",
     },
     'bir_dakika': {
-        'tr': "Bir dakika oldu. Şok cihazı geldiyse hemen aç ve sesli talimatlarını izle. Pedleri yapıştırırken başka biri basmaya devam etsin.",
-        'en': "One minute. If the defibrillator has arrived, turn it on now and follow its voice prompts. Keep someone pushing while the pads go on.",
-        'ar': "مرّت دقيقة. إذا وصل جهاز الصدمات فشغّله الآن واتبع تعليماته الصوتية. ليواصل شخص آخر الضغط أثناء لصق الوسادتين.",
+        'tr': "Bir dakika oldu. Şok cihazı geldiyse kalp masajını bırak, cihazı aç ve pedleri çıplak göğse yapıştır. Cihazın sesli talimatlarını izle, analiz sırasında kimse dokunmasın.",
+        'en': "One minute. If the defibrillator has arrived, stop compressions, turn it on and attach the pads to the bare chest. Follow its voice prompts and don't touch the person during analysis.",
+        'ar': "مرّت دقيقة. إذا وصل جهاز الصدمات فأوقف الضغط، وشغّل الجهاز وألصق الوسادتين على الصدر العاري. اتبع تعليماته الصوتية ولا تلمس الشخص أثناء التحليل.",
     },
     'otuz': {
         'tr': "Otuz. Devam et.",
