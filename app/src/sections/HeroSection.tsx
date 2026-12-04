@@ -72,7 +72,7 @@ export function HeroSection({
               <span className="absolute inset-0 rounded-full bg-white animate-ping opacity-70" />
             </span>
             <span className="text-[1.3rem] sm:text-[1.45rem] font-extrabold tracking-[0.02em] leading-tight">{t("ACİL DURUM MODU")}</span>
-            <span className="text-sm font-medium opacity-90">{t("112 · en yakın OED · kalp masajı ritmi")}</span>
+            <span className="text-sm font-medium">{t("112 · en yakın OED · kalp masajı ritmi")}</span>
           </button>
 
           <div className="mt-4 flex flex-wrap gap-2.5">

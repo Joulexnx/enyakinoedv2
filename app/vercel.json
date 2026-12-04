@@ -1,7 +1,15 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/).*)",
+      "source": "/kurs-merkezi-yonetim",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cagri/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/oed/:slug",
       "destination": "/index.html"
     }
   ],

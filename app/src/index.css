@@ -39,6 +39,8 @@
     --accent-red: #D7263D;
     --accent-red-hover: #B3132A;
     --accent-red-light: #FDE8EA;
+    /* açık kırmızı zemin üstünde yazı (AA kontrast) */
+    --accent-red-text: #B3192D;
 
     --accent-green: #1F8A4C;
     --accent-green-hover: #176B3B;
@@ -98,6 +100,7 @@
     --accent-red: #FF4459;
     --accent-red-hover: #FF6B7C;
     --accent-red-light: rgba(255, 68, 89, 0.15);
+    --accent-red-text: #FF4459;
 
     --accent-green: #4CC584;
     --accent-green-hover: #6FD69D;

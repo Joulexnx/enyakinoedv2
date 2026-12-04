@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+﻿import { lazy, Suspense, useEffect, useState } from 'react';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useVolunteerTracking } from '@/hooks/useVolunteerTracking';
@@ -14,24 +14,35 @@ import { VolunteerSection } from '@/sections/VolunteerSection';
 import { AddOedSection } from '@/sections/AddOedSection';
 import { Footer } from '@/sections/Footer';
 
-import PrivacyPolicy from '@/pages/PrivacyPolicy';
-import DataDeletion from '@/pages/DataDeletion';
-import FirstAidCourses from '@/pages/FirstAidCourses';
-import CourseCenterManagement from '@/pages/CourseCenterManagement';
-import AdminPanel from '@/pages/AdminPanel';
-import CallResponse from '@/pages/CallResponse';
 import OedPage from '@/pages/OedPage';
 import { FaqSection } from '@/sections/FaqSection';
 import { LearnSection } from '@/sections/LearnSection';
 import { CityOedList } from '@/sections/CityOedList';
 import GuidePage from '@/pages/GuidePage';
-import QuizPage from '@/pages/QuizPage';
-import PressPage from '@/pages/PressPage';
-import { cityGroups, type CityGroup } from '@/lib/cities';
+import { cityGroups, districtGroups, type CityGroup } from '@/lib/cities';
+import { lang, stripLangPrefix, t } from '@/i18n';
+
+// Ana sayfa, OED sayfaları ve rehberler internetsiz de açılmalı: ana pakette kalır.
+// Diğer sayfalar ayrı dosyada; ilk açılışta indirilen JavaScript küçülür.
+const PrivacyPolicy = lazy(() => import('@/pages/PrivacyPolicy'));
+const DataDeletion = lazy(() => import('@/pages/DataDeletion'));
+const FirstAidCourses = lazy(() => import('@/pages/FirstAidCourses'));
+const CourseCenterManagement = lazy(() => import('@/pages/CourseCenterManagement'));
+const AdminPanel = lazy(() => import('@/pages/AdminPanel'));
+const CallResponse = lazy(() => import('@/pages/CallResponse'));
+const QuizPage = lazy(() => import('@/pages/QuizPage'));
+const PressPage = lazy(() => import('@/pages/PressPage'));
 
 import { MobileBottomNav } from '@/components/MobileBottomNav';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { EmergencyMode } from '@/components/EmergencyMode';
+
+/** Şehir/ilçe sayfası başlık seçenekleri (scripts/prerender.mjs ile aynı tutulmalı) */
+function cityTitles(name: string) {
+  if (lang === 'en') return [`${name} AED Locations – Nearest Defibrillator | En Yakın OED`, `${name} AED Locations | En Yakın OED`];
+  if (lang === 'ar') return [`أجهزة الصدمات (AED) في ${name} | En Yakın OED`];
+  return [`${name} OED Noktaları – En Yakın Şok Cihazı | En Yakın OED`, `${name} OED Noktaları – En Yakın Defibrilatör`, `${name} OED Noktaları | En Yakın OED`];
+}
 
 function HomePage({ city }: { city?: CityGroup }) {
   useVolunteerTracking();
@@ -39,8 +50,8 @@ function HomePage({ city }: { city?: CityGroup }) {
   useEffect(() => {
     if (!city) return;
     // scripts/prerender.mjs ile aynı: 60 karakteri geçmeyen ilk başlık
-    const options = [`${city.name} OED Noktaları – En Yakın Şok Cihazı | En Yakın OED`, `${city.name} OED Noktaları – En Yakın Defibrilatör`, `${city.name} OED Noktaları | En Yakın OED`];
-    document.title = options.find((o) => o.length <= 60) ?? options[2];
+    const options = cityTitles(city.name);
+    document.title = options.find((o) => o.length <= 60) ?? options[options.length - 1];
   }, [city]);
 
   const {
@@ -134,20 +145,23 @@ function HomePage({ city }: { city?: CityGroup }) {
 }
 
 export default function App() {
+  // "/en/..." ve "/ar/..." adresleri Türkçe adresle aynı sayfayı seçilen dilde açar
   const path =
-    window.location.pathname.replace(/\/+$/, '') || '/';
+    stripLangPrefix(window.location.pathname.replace(/\/+$/, '')).replace(/\/+$/, '') || '/';
 
   const callMatch = path.match(/^\/cagri\/([0-9a-f-]{36})$/i);
   const oedMatch = path.match(/^\/oed\/([^/]+)$/);
   const guideMatch = path.match(/^\/rehber(?:\/([a-z0-9-]+))?$/);
-  const citySlugMatch = path.match(/^\/oed-noktalari\/([a-z0-9-]+)$/)?.[1];
-  const city = citySlugMatch ? cityGroups().find((g) => g.slug === citySlugMatch) : undefined;
+  const cityMatch = path.match(/^\/oed-noktalari\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?$/);
+  const cityGroup = cityMatch ? cityGroups().find((g) => g.slug === cityMatch[1]) : undefined;
+  const city = cityGroup && cityMatch?.[2] ? districtGroups(cityGroup).find((d) => d.slug === `${cityGroup.slug}/${cityMatch[2]}`) : cityGroup;
 
   const isManagementPage =
     path === '/kurs-merkezi-yonetim' || path === '/panel' || Boolean(callMatch);
 
   return (
     <ThemeProvider>
+      <Suspense fallback={<p className="p-10 text-center text-[var(--text-muted)]">{t("Yükleniyor…")}</p>}>
 
       {path === '/gizlilik-politikasi' ? (
         <PrivacyPolicy />
@@ -182,6 +196,8 @@ export default function App() {
       ) : (
         <HomePage city={city} />
       )}
+
+      </Suspense>
 
       {!isManagementPage && <UpdateBanner />}
 
