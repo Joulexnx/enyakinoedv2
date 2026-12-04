@@ -629,7 +629,7 @@ export function MapSection({
             duration: 0.6,
             ease: [0.22, 1, 0.36, 1],
           }}
-                    className="relative z-0 isolate rounded-[22px] overflow-hidden border border-[var(--border)] bg-[var(--map-bg)] shadow-[0_18px_55px_rgba(15,23,42,0.10)] h-[390px] sm:h-[clamp(450px,52vw,620px)]"
+                    className="group relative z-0 isolate rounded-[22px] overflow-hidden border border-[var(--border)] bg-[var(--map-bg)] shadow-[0_18px_55px_rgba(15,23,42,0.10)] h-[390px] sm:h-[clamp(450px,52vw,620px)]"
           style={{
             height: 'clamp(390px, 52vw, 620px)',
           }}
@@ -864,7 +864,8 @@ export function MapSection({
                 })}
               </MapContainer>
 
-              <div className="pointer-events-none absolute left-4 top-4 z-[500]">
+              {/* Sağ üstte (sol üstte yakınlaştırma düğmeleri var); bir noktanın kartı açılınca gizlenir, ismin üstünü kapatmasın */}
+              <div className="pointer-events-none absolute right-4 top-4 z-[500] group-has-[.leaflet-popup]:hidden">
                 <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]/90 px-3 py-2 shadow-lg backdrop-blur-md">
                   <div className="flex items-center gap-2">
                     <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-50">
