@@ -282,29 +282,65 @@ function formatDistance(m: number) {
  * Kalp masajı ritim sayacı: Web Audio ile ileriye dönük zamanlama yapar,
  * böylece sekme yavaşlasa bile tıklar kaymaz. Ekranı açık tutmaya çalışır.
  */
-/** Sesli kalp masajı rehberi (tarayıcının Türkçe sesiyle). */
-function speak(text: string) {
+/**
+ * Sesli kalp masajı rehberi: önceden kaydedilmiş sesler (public/ses/<dil>/<kimlik>.mp3,
+ * scripts/sesli_rehber.py üretir). Tarayıcının konuşma motoru uygulama içinde (WebView)
+ * çalışmadığı için kayıtlar ritim tıklarıyla aynı AudioContext üzerinden çalınır.
+ */
+const VOICE_IDS = ['baslangic', 'otuz_ilk', 'altmis', 'doksan', 'bir_dakika', 'otuz', 'iki_dakika'] as const;
+type VoiceId = (typeof VOICE_IDS)[number];
+const voiceDir = `/ses/${speechLang.slice(0, 2)}/`;
+const voiceBuffers = new Map<VoiceId, AudioBuffer>();
+let voiceSource: AudioBufferSourceNode | null = null;
+let voiceEndsAt = 0;
+
+function loadVoices(ctx: AudioContext) {
+  return Promise.all(
+    VOICE_IDS.filter((id) => !voiceBuffers.has(id)).map(async (id) => {
+      try {
+        const r = await fetch(voiceDir + id + '.mp3');
+        voiceBuffers.set(id, await ctx.decodeAudioData(await r.arrayBuffer()));
+      } catch {
+        /* bu kayıt yüklenemedi; ritim yine çalışır */
+      }
+    }),
+  );
+}
+
+function stopVoice() {
   try {
-    const synth = window.speechSynthesis;
-    if (!synth) return;
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = speechLang;
-    u.rate = 1.05;
-    const tr = synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith(speechLang.slice(0, 2)));
-    if (tr) u.voice = tr;
-    synth.speak(u);
+    voiceSource?.stop();
   } catch {
-    /* ses desteklenmiyor */
+    /* zaten bitti */
   }
+  voiceSource = null;
+  voiceEndsAt = 0;
+}
+
+function playVoice(ctx: AudioContext, id: VoiceId) {
+  const buf = voiceBuffers.get(id);
+  if (!buf) return;
+  // Kısa "Otuz" uyarısı uzun bir talimatı yarıda kesmesin
+  if (id === 'otuz' && ctx.currentTime < voiceEndsAt) return;
+  stopVoice();
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const g = ctx.createGain();
+  g.gain.value = 1.6; // tıkların üstünde net duyulsun
+  src.connect(g).connect(ctx.destination);
+  src.start();
+  voiceSource = src;
+  voiceEndsAt = ctx.currentTime + buf.duration;
 }
 
 /** Kaçıncı basıda ne söyleneceği. ~110/dk: 110 bası ≈ 1 dk, 220 ≈ 2 dk. */
-function voiceLine(n: number): string | null {
-  if (n === 30) return t("Otuz. Eğitimliysen iki nefes ver, değilsen basmaya devam et.");
-  if (n === 110) return t("Bir dakika. OED geldiyse hemen aç, pedleri çıplak göğse yapıştır.");
-  if (n % 220 === 0) return t("İki dakika oldu. Yorulduysan yanındakiyle yer değiştir. OED geldiyse cihazın sesli talimatlarını izle.");
-  if (n % 30 === 0) return t("Otuz.");
+function voiceLine(n: number): VoiceId | null {
+  if (n % 220 === 0) return 'iki_dakika';
+  if (n === 110) return 'bir_dakika';
+  if (n === 30) return 'otuz_ilk';
+  if (n === 60) return 'altmis';
+  if (n === 90) return 'doksan';
+  if (n % 30 === 0) return 'otuz';
   return null;
 }
 
@@ -321,7 +357,8 @@ function useCprMetronome() {
   const setVoice = (v: boolean) => {
     voiceRef.current = v;
     setVoiceState(v);
-    if (!v) window.speechSynthesis?.cancel();
+    if (!v) stopVoice();
+    else if (ctxRef.current) void loadVoices(ctxRef.current);
     try {
       localStorage.setItem('cpr_voice', v ? 'on' : 'off');
     } catch {
@@ -353,7 +390,7 @@ function useCprMetronome() {
   const stop = useCallback(() => {
     runningRef.current = false;
     setRunning(false);
-    window.speechSynthesis?.cancel();
+    stopVoice();
     if (timerRef.current) window.clearInterval(timerRef.current);
     timerRef.current = null;
     wakeRef.current?.release().catch(() => {});
@@ -370,8 +407,12 @@ function useCprMetronome() {
     setCount(0);
     runningRef.current = true;
     setRunning(true);
+    if (voiceRef.current) {
+      await loadVoices(ctx);
+      if (!runningRef.current) return;
+      playVoice(ctx, 'baslangic');
+    }
     nextRef.current = ctx.currentTime + 0.05;
-    if (voiceRef.current) speak(t("Göğsün ortasına iki elinle, güçlü ve hızlı bas. Sesin ritmine uy."));
 
     const schedule = () => {
       while (nextRef.current < ctx.currentTime + 0.12) {
@@ -385,7 +426,7 @@ function useCprMetronome() {
           window.setTimeout(() => setBeat(false), 110);
           navigator.vibrate?.(35);
           const line = voiceRef.current ? voiceLine(n) : null;
-          if (line) speak(line);
+          if (line) playVoice(ctx, line);
         }, delay);
         nextRef.current += INTERVAL;
       }
