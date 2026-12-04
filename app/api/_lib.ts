@@ -16,6 +16,8 @@ export const NOTIFICATION_STYLE = {
   firefox_icon: `${SITE}/notification-icon.png`,
 };
 export const NOTIFICATION_BANNER = `${SITE}/notification-banner.png`;
+/** Panel duyuruları için genel görsel (acil durum yazısı yok). */
+export const ANNOUNCEMENT_BANNER = `${SITE}/duyuru-banner.png`;
 
 /**
  * Android bildirim kanalları (uygulama MainActivity'de oluşturur; eski sürümlerde yoksa OneSignal

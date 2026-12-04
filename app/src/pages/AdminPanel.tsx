@@ -696,7 +696,7 @@ function PushTab() {
           </div>
         </fieldset>
         <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
-          <input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} /> Büyük görsel ekle (En Yakın OED afişi)
+          <input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} /> Büyük görsel ekle (En Yakın OED duyuru afişi)
         </label>
         {msg && <p className={`text-sm font-semibold ${msg.ok ? 'text-green-600' : 'text-[var(--accent-red)]'}`} role="status">{msg.text}</p>}
         <button disabled={busy} className={`${btn} min-h-12 w-full bg-[var(--accent-red)] text-white hover:bg-[var(--accent-red-hover)] disabled:opacity-60`}>
@@ -718,7 +718,7 @@ function PushTab() {
               </div>
               <img src="/notification-icon.png" alt="" className="h-10 w-10 shrink-0 rounded-full" />
             </div>
-            {image && <img src="/notification-banner.png" alt="" className="mt-2 w-full rounded-lg" />}
+            {image && <img src="/duyuru-banner.png" alt="" className="mt-2 w-full rounded-lg" />}
           </div>
         </div>
         <div className={`${card} p-4`}>

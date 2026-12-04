@@ -1,5 +1,5 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
-import { CHANNEL, NOTIFICATION_BANNER, allow, checkCredentials, linkTo, sendPush, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
+import { CHANNEL, ANNOUNCEMENT_BANNER, allow, checkCredentials, linkTo, sendPush, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OED_STATUSES = ['Beklemede', 'Onaylandı', 'Reddedildi'];
@@ -75,7 +75,7 @@ export default async function handler(req: any, res: any) {
           headings: { tr: title, en: title },
           contents: { tr: body, en: body },
           ...linkTo(path),
-          ...(b.image ? { big_picture: NOTIFICATION_BANNER, chrome_web_image: NOTIFICATION_BANNER } : {}),
+          ...(b.image ? { big_picture: ANNOUNCEMENT_BANNER, chrome_web_image: ANNOUNCEMENT_BANNER } : {}),
           existing_android_channel_id: CHANNEL.news,
           ttl: 3 * 86400,
         });
