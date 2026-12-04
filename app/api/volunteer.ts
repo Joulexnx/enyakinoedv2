@@ -1,6 +1,6 @@
 // Gönüllü kaydı, konum güncelleme ve ayrılma. Veritabanına yalnızca bu sunucu kodu yazar.
 import { Buffer } from 'node:buffer';
-import { NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, inTurkey, notifyAdmins, onlyPost, readBody, rpc, sb, storageDelete, storageList, storageUpload } from './_lib.js';
+import { CHANNEL, allow, clientHash, inTurkey, linkTo, notifyAdmins, onesignalKey, onlyPost, readBody, rpc, sb, sendPush, storageDelete, storageList, storageUpload } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -81,27 +81,23 @@ export default async function handler(req: any, res: any) {
       if (!rows?.length) return res.status(403).json({ error: 'Kayıt doğrulanamadı.' });
       const playerId = rows[0].player_id;
       if (!playerId) return res.status(400).json({ error: 'Bu cihazda bildirim izni yok. Tarayıcı ayarlarından izin verip sayfayı yenileyin.' });
-      const key = (process.env.ONESIGNAL_REST_API_KEY || process.env.ONESIGNAL_API_KEY);
-      if (!key) return res.status(500).json({ error: 'Bildirim servisi yapılandırılmamış.' });
-      const r = await fetch('https://api.onesignal.com/notifications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Key ${key}` },
-        body: JSON.stringify({
-          app_id: ONESIGNAL_APP_ID,
-          target_channel: 'push',
-          include_subscription_ids: [playerId],
-          headings: { tr: 'Bildirimler hazır ✓', en: 'Notifications ready ✓' },
-          contents: { tr: 'Yakınında biri yardım istediğinde bu şekilde haber alacaksın. Teşekkürler, gönüllü!', en: 'You will be notified like this when someone nearby needs help.' },
-          web_url: 'https://www.enyakinoed.com.tr/',
-          ...NOTIFICATION_STYLE,
-        }),
+      if (!onesignalKey()) return res.status(500).json({ error: 'Bildirim servisi yapılandırılmamış.' });
+      // Acil çağrı kanalından gider: gönüllü gerçek çağrının sesini ve görünümünü önceden duyar
+      const { ok: rOk, out } = await sendPush({
+        include_subscription_ids: [playerId],
+        headings: { tr: '✅ Bildirimler hazır', en: '✅ Notifications ready' },
+        contents: {
+          tr: 'Yakınında biri kalp masajı ya da OED yardımı istediğinde bu sesle haber alacaksın. Teşekkürler, gönüllü!',
+          en: 'When someone nearby needs CPR or an AED, you will be alerted with this sound. Thank you, volunteer!',
+        },
+        ...linkTo('/'),
+        existing_android_channel_id: CHANNEL.emergency,
       });
-      const out: any = await r.json().catch(() => ({}));
       if (Array.isArray(out?.errors?.invalid_player_ids) && out.errors.invalid_player_ids.length) {
         await sb(`volunteers?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ player_id: null }) }).catch(() => {});
         return res.status(400).json({ error: 'Bu cihazın bildirim aboneliği geçersiz. Sayfayı yenileyip bildirim izni verin.' });
       }
-      if (!r.ok || out?.errors) {
+      if (!rOk || out?.errors) {
         console.error('Test bildirimi hatası:', JSON.stringify(out).slice(0, 300));
         return res.status(502).json({ error: 'Test bildirimi gönderilemedi.' });
       }

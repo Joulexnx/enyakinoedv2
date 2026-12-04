@@ -221,3 +221,28 @@ export async function getOneSignalSubscriptionId(): Promise<string | null> {
     return null
   }
 }
+
+/**
+ * Mobil uygulama açılışı: bildirimleri hazırlar, "kaynak=uygulama" etiketi ekler (paneldeki
+ * "Uygulama kullanıcıları" duyuruları buna göre gider) ve bildirim iznini yalnız ilk açılışta bir kez sorar.
+ */
+export function setupNativePush() {
+  if (!Capacitor.isNativePlatform()) return
+  initOneSignal()
+    .then(async () => {
+      await NativeOneSignal.User.addTag('kaynak', 'uygulama').catch(() => {})
+      let asked = false
+      try {
+        asked = localStorage.getItem('bildirim_izni_soruldu') === '1'
+        localStorage.setItem('bildirim_izni_soruldu', '1')
+      } catch {
+        /* yok say */
+      }
+      if (asked) return
+      // Açılış ekranı kapandıktan sonra sor
+      window.setTimeout(() => {
+        NativeOneSignal.Notifications.requestPermission(false).catch(() => {})
+      }, 2500)
+    })
+    .catch(() => {})
+}

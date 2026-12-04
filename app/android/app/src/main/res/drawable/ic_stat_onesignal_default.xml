@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim çubuğu simgesi (OneSignal bu adı otomatik kullanır): beyaz kalp, içinde şimşek boşluğu -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <group android:translateX="-10" android:translateY="-10">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M32,52S12,40 12,25.5C12,18.6 17.4,13 24,13c3.6,0 6.3,1.6 8,4 1.7,-2.4 4.4,-4 8,-4 6.6,0 12,5.6 12,12.5C52,40 32,52 32,52zM34,20l-8,14h6l-3,11 9,-15h-6z" />
+    </group>
+</vector>
