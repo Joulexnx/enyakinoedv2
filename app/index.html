@@ -50,6 +50,13 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   </head>
   <body>
+    <!-- Mobil uygulama açılışı: sistem açılışındaki logo kutusuyla aynı yerde, yazılı logo (sitede gizli) -->
+    <div id="acilis" style="display:none;position:fixed;inset:0;z-index:2147483647;background:#fff;transition:opacity .35s ease">
+      <img src="/acilis-logo.png" alt="" style="position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-90px 0 0 -115px" />
+    </div>
+    <script>
+      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.getElementById('acilis').style.display = 'block';
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
