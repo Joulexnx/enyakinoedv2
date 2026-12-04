@@ -55,7 +55,10 @@
       <img src="/acilis-logo.png" alt="" id="acilis-img" style="position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-114px 0 0 -114px;transform-origin:114px 114px;transform:scale(.37);transition:transform .45s cubic-bezier(.2,.8,.2,1)" />
     </div>
     <script>
-      if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+      // Yalnız uygulama ilk açılırken: menüden sayfa değişince (tam sayfa yüklemesi) tekrar gösterme
+      var acilisGoster = false;
+      try { acilisGoster = !sessionStorage.getItem('acilis'); sessionStorage.setItem('acilis', '1'); } catch (e) {}
+      if (acilisGoster && window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
         document.getElementById('acilis').style.display = 'block';
         // sistem açılışındaki (küçük) aynı logodan büyüyerek devam etsin
         requestAnimationFrame(function () { requestAnimationFrame(function () { document.getElementById('acilis-img').style.transform = 'none'; }); });
