@@ -177,7 +177,7 @@ export function MobileBottomNav({
         <div
           className="
             mx-2
-            mb-2
+            mb-[calc(8px+env(safe-area-inset-bottom))]
             pointer-events-auto
           "
         >
@@ -188,9 +188,8 @@ export function MobileBottomNav({
               rounded-2xl
               border
               border-[var(--border-subtle)]
-              bg-[var(--bg-card)]/95
-              backdrop-blur-xl
-              shadow-[0_-8px_30px_rgba(0,0,0,0.12)]
+              bg-[var(--bg-card)]
+              shadow-[0_8px_30px_rgba(0,0,0,0.28)]
             "
           >
             <div className="grid grid-cols-5 h-[72px] px-1">
@@ -267,7 +266,7 @@ export function MobileBottomNav({
                         ${
                           isActive
                             ? 'text-[var(--accent-red)]'
-                            : 'text-[var(--text-muted)]'
+                            : 'text-[var(--text-secondary)]'
                         }
                       `}
                     >
@@ -293,7 +292,7 @@ export function MobileBottomNav({
                         ${
                           isActive
                             ? 'text-[var(--accent-red)]'
-                            : 'text-[var(--text-muted)]'
+                            : 'text-[var(--text-secondary)]'
                         }
                       `}
                     >
@@ -303,22 +302,21 @@ export function MobileBottomNav({
                 );
               })}
             </div>
-
-            <div
-              className="
-                h-[env(safe-area-inset-bottom)]
-                bg-[var(--bg-card)]
-              "
-            />
           </div>
         </div>
       </nav>
+
+      {/* Telefonun kendi geri/ana ekran tuşlarının arkası (uçtan uca ekranda içerik oraya kaymasın) */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-[9998] h-[env(safe-area-inset-bottom)] bg-[var(--bg-primary)] sm:hidden"
+        aria-hidden="true"
+      />
 
       {/* MOBİL ALT GÜVENLİ ALAN */}
       <div
         className="
           sm:hidden
-          h-[104px]
+          h-[calc(104px+env(safe-area-inset-bottom))]
           w-full
           pointer-events-none
           bg-transparent
