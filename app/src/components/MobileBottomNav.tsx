@@ -230,19 +230,6 @@ export function MobileBottomNav({
                       <div
                         className="
                           absolute
-                          top-1.5
-                          w-12
-                          h-8
-                          rounded-xl
-                          bg-[var(--accent-red-light)]
-                        "
-                      />
-                    )}
-
-                    {isActive && (
-                      <div
-                        className="
-                          absolute
                           top-0.5
                           w-7
                           h-0.5
@@ -259,13 +246,14 @@ export function MobileBottomNav({
                         flex
                         items-center
                         justify-center
-                        w-7
-                        h-7
+                        w-12
+                        h-8
+                        rounded-full
                         transition-colors
                         duration-200
                         ${
                           isActive
-                            ? 'text-[var(--accent-red)]'
+                            ? 'bg-[var(--accent-red-light)] text-[var(--accent-red)]'
                             : 'text-[var(--text-secondary)]'
                         }
                       `}
