@@ -1,5 +1,5 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
-import { CHANNEL, NOTIFICATION_BANNER, allow, checkCredentials, linkTo, sendPush, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
+import { CHANNEL, ANNOUNCEMENT_BANNER, allow, checkCredentials, linkTo, sendPush, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OED_STATUSES = ['Beklemede', 'Onaylandı', 'Reddedildi'];
@@ -55,7 +55,7 @@ export default async function handler(req: any, res: any) {
         const title = String(b.title || '').trim().slice(0, 65);
         const body = String(b.body || '').trim().slice(0, 240);
         const path = String(b.path || '/').trim() || '/';
-        const target = b.target === 'all' ? 'all' : b.target === 'me' ? 'me' : 'app';
+        const target = ['all', 'me', 'volunteers', 'selected'].includes(b.target) ? String(b.target) : 'app';
         if (title.length < 3 || body.length < 3) return res.status(400).json({ error: 'Başlık ve mesaj yazın.' });
         if (!/^\/[\w\-./?=&%#]*$/.test(path)) return res.status(400).json({ error: "Bağlantı '/' ile başlayan bir site sayfası olmalı (ör. /rehber)." });
         if (!(await allow('panel-broadcast', 'panel', 10, 60))) return res.status(429).json({ error: 'Saatte en fazla 10 duyuru gönderilebilir.' });
@@ -63,6 +63,18 @@ export default async function handler(req: any, res: any) {
         if (target === 'me') {
           const ids = (await sb('admin_push_devices?select=subscription_id')).map((r: any) => r.subscription_id).filter(Boolean);
           if (!ids.length) return res.status(400).json({ error: 'Önce bu cihaza panel bildirimlerini açın.' });
+          audience = { include_subscription_ids: ids };
+        } else if (target === 'volunteers' || target === 'selected') {
+          // Gönüllüler: kayıtta tutulan bildirim kimliği (player_id) ile
+          let q = 'volunteers?select=player_id&player_id=not.is.null';
+          if (target === 'volunteers') q += '&approved=eq.true&is_active=eq.true';
+          else {
+            const sel = (Array.isArray(b.volunteerIds) ? b.volunteerIds : []).map(String).filter((x: string) => UUID.test(x)).slice(0, 500);
+            if (!sel.length) return res.status(400).json({ error: 'En az bir gönüllü seçin.' });
+            q += `&id=in.(${sel.join(',')})`;
+          }
+          const ids = [...new Set((await sb(q)).map((r: any) => r.player_id).filter(Boolean))];
+          if (!ids.length) return res.status(400).json({ error: 'Seçilen gönüllülerde bildirimi açık kimse yok.' });
           audience = { include_subscription_ids: ids };
         } else if (target === 'app') {
           // Uygulama açılırken "kaynak=uygulama" etiketi eklenir (src/lib/onesignal.ts)
@@ -75,7 +87,7 @@ export default async function handler(req: any, res: any) {
           headings: { tr: title, en: title },
           contents: { tr: body, en: body },
           ...linkTo(path),
-          ...(b.image ? { big_picture: NOTIFICATION_BANNER, chrome_web_image: NOTIFICATION_BANNER } : {}),
+          ...(b.image ? { big_picture: ANNOUNCEMENT_BANNER, chrome_web_image: ANNOUNCEMENT_BANNER } : {}),
           existing_android_channel_id: CHANNEL.news,
           ttl: 3 * 86400,
         });
