@@ -54,7 +54,7 @@ export const GUIDES: Guide[] = [
       { title: "112'yi ara, OED iste", text: "Telefonu hoparlöre al ve 112'yi ara. Yanında biri varsa en yakın OED'yi getirmesini söyle. Operatörün talimatlarını dinle; telefonu kapatma.", art: 'call' },
       { title: 'Ellerini göğsün ortasına koy', text: 'Kişiyi sert bir zemine sırt üstü yatır. Bir elinin topuğunu göğüs kemiğinin alt yarısına, göğsün tam ortasına koy; diğer elini üstüne koyup parmaklarını kenetle. Kollarını dirseklerden bükmeden dik tut.', art: 'hands' },
       { title: 'Sert ve hızlı bas: 5–6 cm, dakikada 100–120', text: 'Omuzların ellerinin tam üstünde olacak şekilde vücut ağırlığınla göğsü 5–6 cm aşağı it. Her basıdan sonra göğsün tamamen geri gelmesine izin ver. Ritim için En Yakın OED\'deki sesli kalp masajı rehberini aç.', art: 'push' },
-      { title: 'Eğitimliysen 30 bası, 2 nefes', text: 'İlk yardım eğitimin varsa 30 basıdan sonra başı geriye eğip çeneyi kaldır ve 2 kurtarıcı nefes ver. Emin değilsen nefes verme; basılara ara vermeden devam et.', art: 'breath' },
+      { title: 'Eğitimliysen 30 bası, 2 nefes', text: 'İlk yardım eğitimin varsa 30 basıdan sonra önce ağzın içini kontrol et; görünen bir cisim varsa çıkar (körlemesine parmak sokma). Sonra baş-çene pozisyonu ver: başı geriye eğip çeneyi kaldır ve 2 kurtarıcı nefes ver. Emin değilsen nefes verme; basılara ara vermeden devam et.', art: 'breath' },
       { title: 'OED gelince hemen kullan', text: 'OED gelir gelmez aç ve sesli talimatlarına uy. Cihaz analiz ederken ve şok verirken kimse kişiye dokunmasın. Şoktan hemen sonra basılara devam et.', art: 'aed-open' },
       { title: 'Yardım gelene kadar durma', text: 'Sağlık ekibi gelene, kişi uyanıp normal nefes almaya başlayana ya da yorulup devam edemeyecek hale gelene kadar sürdür. Yanında biri varsa her 2 dakikada bir yer değiştirin.', art: 'continue' },
     ],
@@ -95,7 +95,7 @@ export const GUIDES: Guide[] = [
       'Çocuklarda kalp durması genellikle nefes yolu sorunlarından kaynaklanır; bu yüzden kurtarıcı nefes yetişkinlere göre daha önemlidir. Yine de emin değilsen hiç durmadan göğüs basısı yapmak, hiçbir şey yapmamaktan çok daha iyidir.',
     minutes: 3,
     steps: [
-      { title: 'Yanıtı ve nefesi kontrol et', text: 'Bebekte ayak tabanına hafifçe dokun, çocukta omzuna dokun ve adıyla seslen. Sarsma. Yanıt yoksa başını hafifçe geriye alıp çenesini kaldır ve 10 saniye boyunca normal nefes alıp almadığına bak.', art: 'infant-check' },
+      { title: 'Yanıtı ve nefesi kontrol et', text: 'Bebekte ayak tabanına hafifçe dokun, çocukta omzuna dokun ve adıyla seslen. Sarsma. Yanıt yoksa önce ağzının içini kontrol et, görünen bir cisim varsa çıkar; sonra başını hafifçe geriye alıp çenesini kaldır ve 10 saniye boyunca normal nefes alıp almadığına bak.', art: 'infant-check' },
       { title: "112'yi hoparlörde ara", text: "Telefonu hoparlöre alıp 112'yi ara ve müdahaleye başla. Yalnızsan ve telefonu açık tutamıyorsan önce 1 dakika boyunca nefes ve bası uygula, sonra ara.", art: 'call' },
       { title: '5 kurtarıcı nefes ver', text: 'Bebekte başı düz (nötr) tut, ağzını ve burnunu birlikte ağzınla kapatıp göğsün kalktığını görecek kadar üfle. Çocukta başı hafif geriye al, burnunu kapatıp ağzından üfle. Her nefes yaklaşık 1 saniye sürsün.', art: 'infant-breath' },
       { title: 'Bebekte iki parmakla bas', text: '1 yaşından küçük bebekte iki parmağını göğüs kemiğinin alt yarısına koy. Göğsü derinliğinin üçte biri kadar, yaklaşık 4 cm, dakikada 100–120 hızla bastır. İki başparmakla çevreleyerek de basabilirsin.', art: 'infant-fingers' },
