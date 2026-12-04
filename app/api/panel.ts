@@ -1,5 +1,5 @@
 // Yönetim paneli sunucusu: giriş + OED önerileri + gönüllüler + acil çağrılar + kurs merkezleri.
-import { allow, checkCredentials, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
+import { CHANNEL, NOTIFICATION_BANNER, allow, checkCredentials, linkTo, sendPush, clearSession, clientHash, gas, hasSession, onlyPost, readBody, notifyAdmins, rpc, sb, setSession, storageDelete, storageList, storageSignedUrl } from './_lib.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OED_STATUSES = ['Beklemede', 'Onaylandı', 'Reddedildi'];
@@ -50,6 +50,52 @@ export default async function handler(req: any, res: any) {
         await sb(`admin_push_devices?subscription_id=eq.${id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } });
         return res.status(200).json({ ok: true });
       }
+      /* ---- Duyuru: yöneticinin yazdığı özel bildirim ---- */
+      case 'broadcast': {
+        const title = String(b.title || '').trim().slice(0, 65);
+        const body = String(b.body || '').trim().slice(0, 240);
+        const path = String(b.path || '/').trim() || '/';
+        const target = b.target === 'all' ? 'all' : b.target === 'me' ? 'me' : 'app';
+        if (title.length < 3 || body.length < 3) return res.status(400).json({ error: 'Başlık ve mesaj yazın.' });
+        if (!/^\/[\w\-./?=&%#]*$/.test(path)) return res.status(400).json({ error: "Bağlantı '/' ile başlayan bir site sayfası olmalı (ör. /rehber)." });
+        if (!(await allow('panel-broadcast', 'panel', 10, 60))) return res.status(429).json({ error: 'Saatte en fazla 10 duyuru gönderilebilir.' });
+        let audience: Record<string, unknown>;
+        if (target === 'me') {
+          const ids = (await sb('admin_push_devices?select=subscription_id')).map((r: any) => r.subscription_id).filter(Boolean);
+          if (!ids.length) return res.status(400).json({ error: 'Önce bu cihaza panel bildirimlerini açın.' });
+          audience = { include_subscription_ids: ids };
+        } else if (target === 'app') {
+          // Uygulama açılırken "kaynak=uygulama" etiketi eklenir (src/lib/onesignal.ts)
+          audience = { filters: [{ field: 'tag', key: 'kaynak', relation: '=', value: 'uygulama' }] };
+        } else {
+          audience = { included_segments: ['Total Subscriptions'] };
+        }
+        const { ok, out } = await sendPush({
+          ...audience,
+          headings: { tr: title, en: title },
+          contents: { tr: body, en: body },
+          ...linkTo(path),
+          ...(b.image ? { big_picture: NOTIFICATION_BANNER, chrome_web_image: NOTIFICATION_BANNER } : {}),
+          existing_android_channel_id: CHANNEL.news,
+          ttl: 3 * 86400,
+        });
+        const errs = out?.errors;
+        const noOne = Array.isArray(errs) && errs.some((m: string) => /not subscribed|no recipients|All included players/i.test(String(m)));
+        if (noOne) return res.status(200).json({ ok: true, recipients: 0 });
+        if (!ok || (errs && !(typeof errs === 'object' && !Array.isArray(errs) && Object.keys(errs).every((k) => k === 'invalid_player_ids')))) {
+          console.error('Duyuru hatası:', JSON.stringify(out).slice(0, 300));
+          return res.status(502).json({ error: 'Bildirim gönderilemedi: ' + JSON.stringify(errs || out).slice(0, 160) });
+        }
+        await sb('admin_broadcasts', {
+          method: 'POST',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ title, body, path, target, onesignal_id: out?.id || null, recipients: typeof out?.recipients === 'number' ? out.recipients : null }),
+        }).catch(() => {});
+        return res.status(200).json({ ok: true, recipients: typeof out?.recipients === 'number' ? out.recipients : null });
+      }
+      case 'broadcasts':
+        return res.status(200).json({ data: await sb('admin_broadcasts?select=*&order=created_at.desc&limit=30').catch(() => []) });
+
       case 'pushTest':
         await notifyAdmins({ title: 'Panel bildirimleri açık ✓', body: 'Acil çağrı, yeni gönüllü, OED önerisi ve kurs başvurusu geldiğinde buradan haber alacaksın.', url: '/panel' });
         return res.status(200).json({ ok: true });
@@ -82,6 +128,25 @@ export default async function handler(req: any, res: any) {
         }
         if (!Object.keys(patch).length) return res.status(400).json({ error: 'Değişiklik yok.' });
         await sb(`volunteers?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(patch) });
+        // Gönüllüye haber ver: kayıt onaylandı / sertifika doğrulandı
+        const msg =
+          patch.approved === true
+            ? { tr: ['🙌 Gönüllü kaydın onaylandı', 'Artık yakınında biri kalp masajı ya da OED yardımı istediğinde haber alacaksın. Teşekkürler!'] }
+            : patch.cert_status === 'verified'
+              ? { tr: ['🎓 Sertifikan doğrulandı', 'İlk yardım sertifikan onaylandı; gönüllü kartında artık rozetin görünüyor.'] }
+              : null;
+        if (msg) {
+          const v = (await sb(`volunteers?select=player_id&id=eq.${b.id}&limit=1`).catch(() => []))?.[0];
+          if (v?.player_id) {
+            await sendPush({
+              include_subscription_ids: [v.player_id],
+              headings: { tr: msg.tr[0], en: msg.tr[0] },
+              contents: { tr: msg.tr[1], en: msg.tr[1] },
+              ...linkTo('/'),
+              existing_android_channel_id: CHANNEL.info,
+            }).catch((e) => console.error('onay bildirimi gönderilemedi:', e?.message));
+          }
+        }
         return res.status(200).json({ ok: true });
       }
 

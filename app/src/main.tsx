@@ -6,6 +6,7 @@ import '@fontsource/inter/700.css'
 import './index.css'
 import App from './App.tsx'
 import { installBackButton, installNativeFetchShim, isNativeApp } from './lib/native'
+import { setupNativePush } from './lib/onesignal'
 
 installNativeFetchShim()
 installBackButton()
@@ -27,6 +28,9 @@ createRoot(document.getElementById('root')!).render(
     requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(hide, Math.max(0, 700 - performance.now()))))
   } else splash?.remove()
 }
+
+// Mobil uygulamada bildirimler (ilk açılışta izin sorulur)
+setupNativePush()
 
 // Anonim ziyaret sayacı (panel → Ziyaretler); yalnız canlı site ve mobil uygulamada
 if (isNativeApp || location.hostname.endsWith('enyakinoed.com.tr')) {

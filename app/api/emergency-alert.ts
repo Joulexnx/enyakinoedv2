@@ -1,12 +1,19 @@
 // Acil durumda yakındaki ONAYLI gönüllülere bildirim gönderir.
 // Gönüllü konumları ve kimlikleri asla tarayıcıya dönmez; yalnızca kaç kişiye gittiği döner.
-import { NOTIFICATION_BANNER, NOTIFICATION_STYLE, ONESIGNAL_APP_ID, allow, clientHash, distanceM, inTurkey, notifyAdmins, onlyPost, readBody, sb } from './_lib.js';
+import { CHANNEL, NOTIFICATION_BANNER, allow, clientHash, distanceM, inTurkey, notifyAdmins, onesignalKey, onlyPost, readBody, sb, sendPush } from './_lib.js';
 
 declare const process: { env: Record<string, string | undefined> };
 
 const RADII = [500, 1000]; // metre; en fazla 1 km. 500 m'de 3 kişi yoksa 1 km'ye genişler
 const MIN_TARGET = 3;
 const MAX_TARGET = 25;
+const WALK_MPS = 1.4; // yürüme hızı
+
+/** Bildirimde gösterilecek mesafe: 50 m (1 km üstünde 100 m) adımlarla, en az 50 m. */
+function roundDistance(d: number) {
+  const step = d >= 1000 ? 100 : 50;
+  return Math.max(50, Math.round(d / step) * step);
+}
 
 export default async function handler(req: any, res: any) {
   if (!onlyPost(req, res)) return;
@@ -16,8 +23,7 @@ export default async function handler(req: any, res: any) {
   if (b.confirmed112 !== true) return res.status(400).json({ error: "Önce 112'yi aradığınızı onaylayın." });
   if (!inTurkey(lat, lng)) return res.status(400).json({ error: 'Konum alınamadı.' });
 
-  const restKey = (process.env.ONESIGNAL_REST_API_KEY || process.env.ONESIGNAL_API_KEY);
-  if (!restKey) return res.status(500).json({ error: 'Bildirim servisi yapılandırılmamış.' });
+  if (!onesignalKey()) return res.status(500).json({ error: 'Bildirim servisi yapılandırılmamış.' });
 
   const hash = clientHash(req);
   try {
@@ -66,37 +72,57 @@ export default async function handler(req: any, res: any) {
 
     if (targets.length) {
       const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
-      const r = await fetch('https://api.onesignal.com/notifications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Key ${restKey}` },
-        body: JSON.stringify({
-          app_id: ONESIGNAL_APP_ID,
-          target_channel: 'push',
-          include_subscription_ids: targets.map((t) => t.id),
-          headings: { tr: '🚨 Yakınında acil durum', en: '🚨 Emergency near you' },
-          contents: {
-            tr: `Yaklaşık ${radius >= 1000 ? radius / 1000 + ' km' : radius + ' m'} içinde kalp masajı / OED yardımı gerekiyor. Gelebiliyorsan "Geliyorum"a dokun.`,
-            en: "CPR / AED help is needed near you. Tap \"I'm coming\" if you can help.",
-          },
-          // web_url: yalnız tarayıcı aboneleri; mobil uygulama data.url ile kendi içinde açar (url tarayıcıya atardı)
-          web_url: callUrl,
-          ...NOTIFICATION_STYLE,
-          chrome_web_image: NOTIFICATION_BANNER,
-          big_picture: NOTIFICATION_BANNER,
-          web_buttons: [
-            { id: 'geliyorum', text: '✋ Geliyorum', url: `${callUrl}?yanit=geliyorum` },
-            { id: 'yol', text: '🧭 Yol tarifi', url: mapsUrl },
-          ],
-          buttons: [{ id: 'geliyorum', text: 'Geliyorum' }, { id: 'yol', text: 'Yol tarifi' }],
-          require_interaction: true,
-          data: { latitude: lat, longitude: lng, type: 'emergency', callId: call.id, url: callUrl, mapsUrl },
-          priority: 10,
-          ttl: 900,
+      // Her gönüllüye kendi mesafesi yazsın: yakın mesafeler aynı bildirimde toplanır (en fazla birkaç istek)
+      const groups = new Map<number, string[]>();
+      for (const t of targets) {
+        const key = roundDistance(t.d);
+        groups.set(key, [...(groups.get(key) || []), t.id]);
+      }
+      const invalid: string[] = [];
+      let sent = 0;
+      const results = await Promise.all(
+        [...groups].map(([dist, ids]) => {
+          const mins = Math.max(1, Math.round(dist / WALK_MPS / 60));
+          const distTr = dist >= 1000 ? `${(dist / 1000).toFixed(1).replace('.', ',')} km` : `${dist} m`;
+          const distEn = dist >= 1000 ? `${(dist / 1000).toFixed(1)} km` : `${dist} m`;
+          return sendPush({
+            include_subscription_ids: ids,
+            headings: { tr: `🚨 ${distTr} uzağında acil durum`, en: `🚨 Emergency ${distEn} from you` },
+            contents: {
+              tr: `Biri kalp masajı ve OED yardımı bekliyor · yürüyerek yaklaşık ${mins} dk. Yanında OED varsa getir. Gelebiliyorsan "Geliyorum"a dokun.`,
+              en: `Someone needs CPR and an AED · about ${mins} min on foot. Bring an AED if you have one. Tap "I'm coming" if you can help.`,
+            },
+            // web_url: yalnız tarayıcı aboneleri; mobil uygulama data.url ile kendi içinde açar (url tarayıcıya atardı)
+            web_url: callUrl,
+            chrome_web_image: NOTIFICATION_BANNER,
+            big_picture: NOTIFICATION_BANNER,
+            web_buttons: [
+              { id: 'geliyorum', text: '✋ Geliyorum', url: `${callUrl}?yanit=geliyorum` },
+              { id: 'yol', text: '🧭 Yol tarifi', url: mapsUrl },
+            ],
+            buttons: [{ id: 'geliyorum', text: '✋ Geliyorum' }, { id: 'yol', text: '🧭 Yol tarifi' }],
+            require_interaction: true,
+            data: { latitude: lat, longitude: lng, type: 'emergency', callId: call.id, url: callUrl, mapsUrl },
+            existing_android_channel_id: CHANNEL.emergency,
+            android_visibility: 1,
+            priority: 10,
+            ttl: 900,
+          }).then((x) => ({ ...x, ids }));
         }),
-      });
-      const out: any = await r.json().catch(() => ({}));
-      onesignalId = out?.id || null;
-      const invalid: string[] = Array.isArray(out?.errors?.invalid_player_ids) ? out.errors.invalid_player_ids : [];
+      );
+      for (const { ok, out, ids } of results) {
+        onesignalId = onesignalId || out?.id || null;
+        const bad: string[] = Array.isArray(out?.errors?.invalid_player_ids) ? out.errors.invalid_player_ids : [];
+        invalid.push(...bad);
+        const otherErrors = out?.errors && !Array.isArray(out.errors) ? Object.keys(out.errors).filter((k) => k !== 'invalid_player_ids') : out?.errors;
+        const noneSubscribed = Array.isArray(out?.errors) && out.errors.some((m: string) => /not subscribed/i.test(String(m)));
+        if (noneSubscribed) continue;
+        if (!ok || (Array.isArray(otherErrors) ? otherErrors.length : otherErrors)) {
+          error = error || JSON.stringify(out?.errors || out).slice(0, 300);
+          continue;
+        }
+        sent += ids.filter((id) => !bad.includes(id)).length;
+      }
       if (invalid.length) {
         // Geçersiz/eskimiş abonelikleri temizle; kalanlara bildirim yine gitti
         await sb(`volunteers?player_id=in.(${invalid.map((x) => `"${x}"`).join(',')})`, {
@@ -104,14 +130,10 @@ export default async function handler(req: any, res: any) {
           headers: { Prefer: 'return=minimal' },
           body: JSON.stringify({ player_id: null }),
         }).catch(() => {});
-        targets = targets.filter((t) => !invalid.includes(t.id));
       }
-      const otherErrors = out?.errors && !Array.isArray(out.errors) ? Object.keys(out.errors).filter((k) => k !== 'invalid_player_ids') : out?.errors;
-      const noneSubscribed = Array.isArray(out?.errors) && out.errors.some((m: string) => /not subscribed/i.test(String(m)));
-      if (noneSubscribed) targets = [];
-      if (!noneSubscribed && (!r.ok || (Array.isArray(otherErrors) ? otherErrors.length : otherErrors))) {
-        error = JSON.stringify(out?.errors || out).slice(0, 300);
-      }
+      // Bir grup gittiyse çağrı başarılı sayılır
+      if (sent > 0) error = null;
+      targets = targets.filter((t) => !invalid.includes(t.id)).slice(0, sent);
     }
 
     await sb(`emergency_calls?id=eq.${call.id}`, {

@@ -165,25 +165,6 @@ export const DICT: Record<string, [string, string]> = {
   ],
   "{n} gönüllü gelemeyeceğini bildirdi.": ["{n} volunteers said they can't come.", "أبلغ {n} متطوعين بأنهم لا يستطيعون الحضور."],
 
-  // Sesli rehber
-  "Göğsün ortasına iki elinle, güçlü ve hızlı bas. Sesin ritmine uy.": [
-    "Place both hands on the centre of the chest. Push hard and fast. Follow the beat.",
-    "ضع يديك على منتصف الصدر. اضغط بقوة وسرعة. اتبع الإيقاع.",
-  ],
-  "Otuz. Eğitimliysen iki nefes ver, değilsen basmaya devam et.": [
-    "Thirty. If you are trained, give two breaths. If not, keep pushing.",
-    "ثلاثون. إذا كنت مدرّباً فأعطِ نفَسين، وإلا فواصل الضغط.",
-  ],
-  "Bir dakika. OED geldiyse hemen aç, pedleri çıplak göğse yapıştır.": [
-    "One minute. If the AED has arrived, turn it on and attach the pads to the bare chest.",
-    "دقيقة واحدة. إذا وصل الجهاز فشغّله وألصق الوسادتين على الصدر العاري.",
-  ],
-  "İki dakika oldu. Yorulduysan yanındakiyle yer değiştir. OED geldiyse cihazın sesli talimatlarını izle.": [
-    "Two minutes. If you are tired, swap with someone. If the AED is here, follow its voice prompts.",
-    "مرّت دقيقتان. إذا تعبت فبدّل مع شخص آخر. إذا وصل الجهاز فاتبع تعليماته الصوتية.",
-  ],
-  "Otuz.": ["Thirty.", "ثلاثون."],
-
   // ---------- TYD rehberi ----------
   "Temel Yaşam Desteği (TYD)": ["Basic Life Support (BLS)", "دعم الحياة الأساسي"],
   "Biri yere yığıldığında: 8 adım": ["When someone collapses: 8 steps", "عندما يسقط شخص: 8 خطوات"],

@@ -17,6 +17,34 @@ export const NOTIFICATION_STYLE = {
 };
 export const NOTIFICATION_BANNER = `${SITE}/notification-banner.png`;
 
+/**
+ * Android bildirim kanalları (uygulama MainActivity'de oluşturur; eski sürümlerde yoksa OneSignal
+ * varsayılan kanala düşer). Kullanıcı her kanalı telefon ayarlarından ayrı açıp kapatabilir.
+ */
+export const CHANNEL = { emergency: 'acil_cagri', news: 'duyurular', info: 'bilgilendirme' } as const;
+
+export function onesignalKey(): string | undefined {
+  return process.env.ONESIGNAL_REST_API_KEY || process.env.ONESIGNAL_API_KEY;
+}
+
+/** OneSignal'e bildirim gönderir; yanıtı (id, errors, recipients) döner. */
+export async function sendPush(payload: Record<string, unknown>): Promise<{ ok: boolean; out: any }> {
+  const key = onesignalKey();
+  if (!key) throw new Error('Bildirim servisi yapılandırılmamış.');
+  const r = await fetch('https://api.onesignal.com/notifications', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Key ${key}` },
+    body: JSON.stringify({ app_id: ONESIGNAL_APP_ID, target_channel: 'push', ...NOTIFICATION_STYLE, ...payload }),
+  });
+  return { ok: r.ok, out: await r.json().catch(() => ({})) };
+}
+
+/** Site içi bir yolu bildirime bağlar: tarayıcıda web_url, uygulamada data.url ile kendi içinde açılır. */
+export function linkTo(path: string) {
+  const url = `${SITE}${path.startsWith('/') ? path : '/' + path}`;
+  return { web_url: url, data: { url } };
+}
+
 function serviceKey(): string {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY tanımlı değil');
@@ -236,25 +264,17 @@ export function hasSession(req: any): boolean {
  */
 export async function notifyAdmins(n: { title: string; body: string; url?: string }) {
   try {
-    const key = process.env.ONESIGNAL_REST_API_KEY || process.env.ONESIGNAL_API_KEY;
-    if (!key) return;
+    if (!onesignalKey()) return;
     const rows = (await sb('admin_push_devices?select=subscription_id')) as { subscription_id: string }[];
     const ids = rows.map((r) => r.subscription_id).filter(Boolean);
     if (!ids.length) return;
-    const r = await fetch('https://api.onesignal.com/notifications', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Key ${key}` },
-      body: JSON.stringify({
-        app_id: ONESIGNAL_APP_ID,
-        target_channel: 'push',
-        include_subscription_ids: ids,
-        headings: { tr: n.title, en: n.title },
-        contents: { tr: n.body, en: n.body },
-        url: `${SITE}${n.url || '/panel'}`,
-        ...NOTIFICATION_STYLE,
-      }),
+    const { out } = await sendPush({
+      include_subscription_ids: ids,
+      headings: { tr: n.title, en: n.title },
+      contents: { tr: n.body, en: n.body },
+      ...linkTo(n.url || '/panel'),
+      existing_android_channel_id: CHANNEL.info,
     });
-    const out: any = await r.json().catch(() => ({}));
     const invalid: string[] = Array.isArray(out?.errors?.invalid_player_ids) ? out.errors.invalid_player_ids : [];
     if (invalid.length) {
       await sb(`admin_push_devices?subscription_id=in.(${invalid.map((x) => `"${x}"`).join(',')})`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).catch(() => {});

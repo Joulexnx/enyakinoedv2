@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock, Trash2, BellRing, BellOff } from 'lucide-react';
+import { Loader2, LogOut, RefreshCw, MapPin, Check, X, ExternalLink, Lock, Trash2, BellRing, BellOff, Send } from 'lucide-react';
 import { getOneSignalSubscriptionId, requestOneSignalPermission } from '@/lib/onesignal';
 
-type Tab = 'visits' | 'oed' | 'volunteers' | 'calls' | 'courses';
+type Tab = 'visits' | 'oed' | 'volunteers' | 'calls' | 'courses' | 'push';
 type Row = Record<string, any>;
 
 async function api(action: string, body: Record<string, unknown> = {}) {
@@ -615,14 +615,138 @@ function VisitsTab() {
   );
 }
 
-const TABS: [Tab, string][] = [['visits', 'Ziyaretler'], ['oed', 'OED önerileri'], ['volunteers', 'Gönüllüler'], ['calls', 'Acil çağrılar'], ['courses', 'Kurs merkezleri']];
+/* ---------------- Özel bildirim (duyuru) ---------------- */
+
+const LINKS: [string, string][] = [
+  ['/', 'Ana sayfa'],
+  ['/rehber', 'İlk yardım rehberleri'],
+  ['/rehber/kalp-masaji-nasil-yapilir', 'Kalp masajı rehberi'],
+  ['/ilk-yardim-testi', 'İlk yardım testi'],
+  ['/ilk-yardim-kurslari', 'İlk yardım kursları'],
+];
+const TARGETS: [string, string, string][] = [
+  ['app', 'Uygulama kullanıcıları', 'Mobil uygulamada bildirim izni veren herkes'],
+  ['all', 'Herkes', 'Uygulama + sitede bildirim izni veren gönüllüler'],
+  ['me', 'Sadece bana (deneme)', 'Panel bildirimleri açık olan kendi cihazların'],
+];
+
+function PushTab() {
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [path, setPath] = useState('/');
+  const [target, setTarget] = useState('me');
+  const [image, setImage] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [hist, setHist] = useState<Row[]>([]);
+  const loadHist = useCallback(() => { api('broadcasts').then((r) => setHist(r.data || [])).catch(() => {}); }, []);
+  useEffect(() => { loadHist(); }, [loadHist]);
+
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const label = TARGETS.find((t) => t[0] === target)?.[1];
+    if (target !== 'me' && !window.confirm(`"${title}" bildirimi şu kitleye gönderilecek: ${label}. Geri alınamaz. Gönderilsin mi?`)) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await api('broadcast', { title, body, path, target, image });
+      setMsg({ ok: true, text: r.recipients === 0 ? 'Gönderildi ama bu kitlede bildirim izni veren kimse yok.' : `Gönderildi${typeof r.recipients === 'number' ? ` · ${r.recipients} cihaz` : ''}.` });
+      if (target !== 'me') { setTitle(''); setBody(''); }
+      loadHist();
+    } catch (x) {
+      setMsg({ ok: false, text: x instanceof Error ? x.message : 'Gönderilemedi.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
+      <form onSubmit={send} className={`${card} p-5 space-y-4`}>
+        <div>
+          <h2 className="text-lg font-extrabold text-[var(--text-primary)]">Özel bildirim gönder</h2>
+          <p className="text-sm text-[var(--text-muted)]">Duyuru, yeni özellik, hatırlatma… Telefonlarda "Duyurular" kanalından gelir; kullanıcı bu kanalı acil çağrılardan ayrı kapatabilir.</p>
+        </div>
+        <label className="block text-sm font-semibold text-[var(--text-primary)]">
+          Başlık <span className="font-normal text-[var(--text-muted)]">({title.length}/65)</span>
+          <input className={`${input} mt-1.5`} value={title} maxLength={65} onChange={(e) => setTitle(e.target.value)} placeholder="Ör. Yeni: sesli kalp masajı rehberi" required />
+        </label>
+        <label className="block text-sm font-semibold text-[var(--text-primary)]">
+          Mesaj <span className="font-normal text-[var(--text-muted)]">({body.length}/240)</span>
+          <textarea className={`${input} mt-1.5 min-h-24`} value={body} maxLength={240} onChange={(e) => setBody(e.target.value)} placeholder="Ör. Acil durum modunda kalp masajı artık sesli komutlarla adım adım anlatılıyor." required />
+        </label>
+        <label className="block text-sm font-semibold text-[var(--text-primary)]">
+          Dokununca açılacak sayfa
+          <select className={`${input} mt-1.5`} value={LINKS.some((l) => l[0] === path) ? path : 'ozel'} onChange={(e) => setPath(e.target.value === 'ozel' ? '/oed/' : e.target.value)}>
+            {LINKS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            <option value="ozel">Başka bir sayfa…</option>
+          </select>
+          {!LINKS.some((l) => l[0] === path) && <input className={`${input} mt-2`} value={path} onChange={(e) => setPath(e.target.value)} placeholder="/rehber/heimlich-manevrasi" />}
+        </label>
+        <fieldset>
+          <legend className="text-sm font-semibold text-[var(--text-primary)]">Kime</legend>
+          <div className="mt-1.5 grid gap-2 sm:grid-cols-3">
+            {TARGETS.map(([v, l, d]) => (
+              <label key={v} className={`cursor-pointer rounded-xl border p-3 text-sm ${target === v ? 'border-[var(--accent-red)] bg-[var(--accent-red-light)]' : 'border-[var(--border-subtle)]'}`}>
+                <input type="radio" name="target" value={v} checked={target === v} onChange={() => setTarget(v)} className="sr-only" />
+                <span className="block font-bold text-[var(--text-primary)]">{l}</span>
+                <span className="block text-xs text-[var(--text-muted)]">{d}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="flex items-center gap-2 text-sm text-[var(--text-primary)]">
+          <input type="checkbox" checked={image} onChange={(e) => setImage(e.target.checked)} /> Büyük görsel ekle (En Yakın OED afişi)
+        </label>
+        {msg && <p className={`text-sm font-semibold ${msg.ok ? 'text-green-600' : 'text-[var(--accent-red)]'}`} role="status">{msg.text}</p>}
+        <button disabled={busy} className={`${btn} min-h-12 w-full bg-[var(--accent-red)] text-white hover:bg-[var(--accent-red-hover)] disabled:opacity-60`}>
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} {target === 'me' ? 'Kendime deneme gönder' : 'Bildirimi gönder'}
+        </button>
+      </form>
+
+      <div className="space-y-4">
+        <div className={`${card} p-4`}>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">Önizleme</p>
+          <div className="rounded-2xl bg-[#1f1b1c] p-3 text-white shadow-lg">
+            <div className="flex items-center gap-2 text-[11px] text-white/60">
+              <img src="/icon.svg" alt="" className="h-4 w-4 rounded" /> En Yakın OED · şimdi
+            </div>
+            <div className="mt-1.5 flex gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-bold">{title || 'Bildirim başlığı'}</p>
+                <p className="text-[13px] leading-snug text-white/80 line-clamp-3">{body || 'Mesajın burada görünür.'}</p>
+              </div>
+              <img src="/notification-icon.png" alt="" className="h-10 w-10 shrink-0 rounded-full" />
+            </div>
+            {image && <img src="/notification-banner.png" alt="" className="mt-2 w-full rounded-lg" />}
+          </div>
+        </div>
+        <div className={`${card} p-4`}>
+          <p className="mb-2 font-bold text-[var(--text-primary)]">Son gönderilenler</p>
+          {hist.length === 0 ? <p className="text-sm text-[var(--text-muted)]">Henüz duyuru yok.</p> : (
+            <ul className="space-y-2">
+              {hist.map((h) => (
+                <li key={h.id} className="border-t border-[var(--border-subtle)] pt-2 text-sm first:border-0 first:pt-0">
+                  <p className="font-semibold text-[var(--text-primary)]">{h.title}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{fmtDate(h.created_at)} · {TARGETS.find((t) => t[0] === h.target)?.[1] || h.target}{typeof h.recipients === 'number' ? ` · ${h.recipients} cihaz` : ''}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const TABS: [Tab, string][] = [['visits', 'Ziyaretler'], ['oed', 'OED önerileri'], ['volunteers', 'Gönüllüler'], ['calls', 'Acil çağrılar'], ['courses', 'Kurs merkezleri'], ['push', 'Bildirim gönder']];
 
 export default function AdminPanel() {
   const [auth, setAuth] = useState<'checking' | 'in' | 'out'>('checking');
   const [tab, setTab] = useState<Tab>(() => {
     // Bildirimden gelindiyse ilgili sekme (ör. /panel?sekme=calls)
     const q = new URLSearchParams(window.location.search).get('sekme');
-    return (['visits', 'oed', 'volunteers', 'calls', 'courses'] as Tab[]).includes(q as Tab) ? (q as Tab) : 'oed';
+    return (['visits', 'oed', 'volunteers', 'calls', 'courses', 'push'] as Tab[]).includes(q as Tab) ? (q as Tab) : 'oed';
   });
 
   useEffect(() => {
@@ -663,6 +787,7 @@ export default function AdminPanel() {
         {tab === 'volunteers' && <VolunteersTab />}
         {tab === 'calls' && <CallsTab />}
         {tab === 'courses' && <CoursesTab />}
+        {tab === 'push' && <PushTab />}
       </main>
     </div>
   );
