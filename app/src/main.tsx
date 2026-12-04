@@ -3,6 +3,8 @@ import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
 import '@fontsource/inter/700.css'
+// Harita stilleri pakette: ayrı bir CDN isteği sayfanın ilk çizimini geciktirmesin
+import 'leaflet/dist/leaflet.css'
 import './index.css'
 import App from './App.tsx'
 import { installBackButton, installNativeFetchShim, isNativeApp } from './lib/native'

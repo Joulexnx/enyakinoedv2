@@ -1,0 +1,17 @@
+# En Yakın OED
+
+> Türkiye'de ani kalp durmasında en yakın OED'yi (otomatik eksternal defibrilatör, AED, şok cihazı) bulan ücretsiz web uygulaması. Türkçe, İngilizce ve Arapça. Acil durumda önce 112 aranmalıdır.
+
+## Sayfalar
+
+- [En yakın OED haritası](https://www.enyakinoed.com.tr/): konuma göre en yakın OED, yürüme süresi ve yol tarifi
+- [İlk yardım rehberleri](https://www.enyakinoed.com.tr/rehber): kalp masajı, OED kullanımı, bebek ve çocukta kalp masajı, Heimlich manevrası
+- [İlk yardım testi](https://www.enyakinoed.com.tr/ilk-yardim-testi)
+- [İlk yardım kursları](https://www.enyakinoed.com.tr/ilk-yardim-kurslari)
+- [Basın kiti](https://www.enyakinoed.com.tr/basin)
+- [English](https://www.enyakinoed.com.tr/en) · [العربية](https://www.enyakinoed.com.tr/ar)
+
+## Notlar
+
+- Tüm OED, il ve ilçe sayfaları site haritasında: https://www.enyakinoed.com.tr/sitemap.xml
+- İlk yardım içerikleri bilgilendirme amaçlıdır, ilk yardım eğitiminin yerini tutmaz.

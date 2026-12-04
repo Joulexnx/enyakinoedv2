@@ -51,9 +51,9 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
           </div>
 
           <div>
-            <h4 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
               {oed.name}
-            </h4>
+            </h3>
 
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
               {oed.address}
@@ -106,6 +106,7 @@ export function OEDLocationCard({ oed, index }: OEDCardProps) {
         </button>
         <a
           href={oedPath(oed)}
+          aria-label={`${oed.name}: ${t("Sayfası / QR")}`}
           className="flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:underline"
         >
           <QrCode className="w-3.5 h-3.5" />

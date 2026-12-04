@@ -7,7 +7,15 @@ export const LANGS: { code: Lang; label: string; short: string }[] = [
   { code: 'ar', label: 'العربية', short: 'AR' },
 ];
 
+/** Adres dili: "/en/..." ve "/ar/..." sayfaları (arama motorları için ayrı dil adresleri). Adresteki dil kayıtlı tercihten önce gelir. */
+const URL_LANG = /^\/(en|ar)(?=\/|$)/;
+export const urlLang: Lang | null =
+  typeof location !== 'undefined' ? ((location.pathname.match(URL_LANG)?.[1] as Lang | undefined) ?? null) : null;
+/** Dil öneki atılmış adres: "/en/oed-noktalari/ankara" → "/oed-noktalari/ankara" */
+export const stripLangPrefix = (path: string) => path.replace(URL_LANG, '') || '/';
+
 function detect(): Lang {
+  if (urlLang) return urlLang;
   try {
     const saved = localStorage.getItem('lang') as Lang | null;
     if (saved === 'tr' || saved === 'en' || saved === 'ar') return saved;
@@ -49,6 +57,12 @@ export function setLang(next: Lang) {
     localStorage.setItem('lang', next);
   } catch {
     /* yok say */
+  }
+  // Dil adresindeyken (/en, /ar) aynı sayfanın seçilen dildeki adresine geç; yoksa yeniden yükle
+  if (urlLang) {
+    const base = stripLangPrefix(location.pathname);
+    location.href = (next === 'tr' ? '' : `/${next}`) + (next !== 'tr' && base === '/' ? '' : base) + location.search + location.hash;
+    return;
   }
   window.location.reload();
 }

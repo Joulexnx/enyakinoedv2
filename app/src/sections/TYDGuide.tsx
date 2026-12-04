@@ -112,7 +112,7 @@ export function TYDGuide({ onOpenEmergency }: TYDGuideProps) {
           ))}
         </ol>
 
-        <p className="mt-4 rounded-2xl bg-[var(--accent-red-light)] px-5 py-4 text-sm font-semibold text-[var(--accent-red)]">
+        <p className="mt-4 rounded-2xl bg-[var(--accent-red-light)] px-5 py-4 text-sm font-semibold text-[var(--accent-red-text)]">
           {t("Unutmayın: 30 bası + 2 nefes döngüsünü profesyonel yardım gelene kadar sürdürün. Nefes vermekten çekiniyorsanız yalnızca kalp masajı yapmak da hayat kurtarır.")}
         </p>
       </div>
