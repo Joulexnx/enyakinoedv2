@@ -235,6 +235,12 @@ function normalizeCourses(value: unknown): string[] {
     .filter(Boolean);
 }
 
+/** Google Drive küçük resim adresini istenen genişlikte ister (büyük dosya telefonda yüklenmeyebiliyor). */
+function sized(url: string, width: number): string {
+  const m = url.match(/drive\.google\.com\/(?:thumbnail\?id=|file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/);
+  return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w${width}` : url;
+}
+
 function normalizeGallery(value: unknown): string[] {
   if (Array.isArray(value)) {
     return value
@@ -620,7 +626,8 @@ function CourseCenterCard({
             <div className="w-12 h-12 rounded-2xl bg-[var(--accent-red-light)] text-[var(--accent-red)] flex items-center justify-center flex-shrink-0 overflow-hidden">
               {isPremium && center.logo ? (
                 <img
-                  src={center.logo}
+                  src={sized(center.logo, 256)}
+                  referrerPolicy="no-referrer"
                   alt={`${center.name} logosu`}
                   className="w-full h-full object-contain"
                   loading="lazy"
@@ -685,7 +692,8 @@ function CourseCenterCard({
                   aria-label="Galeriyi büyüt"
                 >
                   <img
-                    src={galleryImages[activeImageIndex]}
+                    src={sized(galleryImages[activeImageIndex], 1000)}
+                    referrerPolicy="no-referrer"
                     alt={`${center.name} fotoğrafı ${activeImageIndex + 1}`}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover/gallery:scale-[1.02]"
                     loading="lazy"
@@ -755,7 +763,8 @@ function CourseCenterCard({
                       aria-label={`${index + 1}. görseli göster`}
                     >
                       <img
-                        src={imageUrl}
+                        src={sized(imageUrl, 240)}
+                        referrerPolicy="no-referrer"
                         alt=""
                         className="w-full h-full object-cover"
                         loading="lazy"
@@ -874,7 +883,7 @@ function CourseCenterCard({
 
       {isLightboxOpen && hasGallery && (
         <div
-          className="fixed inset-0 z-[200] bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-[10000] bg-black/90 backdrop-blur-md flex items-center justify-center p-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-[calc(12px+env(safe-area-inset-top))] sm:p-6"
           role="dialog"
           aria-modal="true"
           aria-label={`${center.name} fotoğraf galerisi`}
@@ -901,7 +910,8 @@ function CourseCenterCard({
 
             <div className="relative w-full flex-1 min-h-0 flex items-center justify-center">
               <img
-                src={galleryImages[activeImageIndex]}
+                src={sized(galleryImages[activeImageIndex], 1600)}
+                referrerPolicy="no-referrer"
                 alt={`${center.name} fotoğrafı ${activeImageIndex + 1}`}
                 className="max-w-full max-h-[78vh] object-contain rounded-2xl select-none"
               />
@@ -945,7 +955,8 @@ function CourseCenterCard({
                       aria-label={`${index + 1}. görseli aç`}
                     >
                       <img
-                        src={imageUrl}
+                        src={sized(imageUrl, 240)}
+                        referrerPolicy="no-referrer"
                         alt=""
                         className="w-full h-full object-cover"
                       />
@@ -1208,7 +1219,7 @@ function ListingApplicationModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
+      className="fixed inset-0 z-[10000] flex items-center justify-center p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="listing-modal-title"

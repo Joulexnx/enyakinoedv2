@@ -2,6 +2,7 @@ import { t } from '@/i18n';
 import { useEffect, useState } from 'react';
 import { Download, Copy, Check, Instagram, Mail } from 'lucide-react';
 import { HeaderBar } from '@/sections/HeaderBar';
+import { isNativeApp, SITE_ORIGIN } from '@/lib/native';
 import { OED_LOCATIONS } from '@/data/oed-locations';
 import { PRESS_TEXT } from '@/data/press';
 
@@ -80,7 +81,8 @@ export default function PressPage() {
             {[
               ['/icon.svg', 'en-yakin-oed-logo.svg', t("Logo (SVG, vektörel)")],
               ['/logo-512.png', 'en-yakin-oed-logo.png', t("Logo (PNG, 512 px)")],
-              ['/og-image.png', 'en-yakin-oed-kapak.png', t("Kapak görseli (1200×630)")],
+              // Kapak görseli uygulama paketinde yok (paket küçük kalsın): uygulamada siteden yüklenir
+              [isNativeApp ? `${SITE_ORIGIN}/og-image.png` : '/og-image.png', 'en-yakin-oed-kapak.png', t("Kapak görseli (1200×630)")],
             ].map(([src, name, label]) => (
               <a key={src} href={src} download={name} className={`${card} group flex flex-col items-center gap-3 p-5 hover:border-[var(--accent-red)]`}>
                 <img src={src} alt={label} className="h-24 max-w-full object-contain" loading="lazy" />
