@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "check": "tsc -b",
     "format": "prettier --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "android:sync": "npx cap sync android && node scripts/android-trim.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",

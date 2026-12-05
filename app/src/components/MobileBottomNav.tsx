@@ -1,5 +1,5 @@
 import { t } from '@/i18n';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   Home,
@@ -51,6 +51,38 @@ export function MobileBottomNav({
 }: MobileBottomNavProps) {
   const [currentItem, setCurrentItem] =
     useState(activeItem);
+
+  // Kaydırınca ekrandaki bölüme göre vurgula (bölümler bu sayfada varsa)
+  useEffect(() => {
+    if (activeItem !== 'home') return;
+    const sections: [string, string][] = [
+      ['map', 'oed-map'],
+      ['devices', 'nearby-oed'],
+      ['info', 'information'],
+    ];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      let current = 'home';
+      for (const [id, el] of sections) {
+        const node = document.getElementById(el);
+        if (node && node.getBoundingClientRect().top <= line) current = id;
+      }
+      setCurrentItem((prev) => (prev === current ? prev : current));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [activeItem]);
 
   const handleNavigation = (action: string) => {
     if (action === 'home') {
@@ -300,17 +332,8 @@ export function MobileBottomNav({
         aria-hidden="true"
       />
 
-      {/* MOBİL ALT GÜVENLİ ALAN */}
-      <div
-        className="
-          sm:hidden
-          h-[calc(104px+env(safe-area-inset-bottom))]
-          w-full
-          pointer-events-none
-          bg-transparent
-        "
-        aria-hidden="true"
-      />
+      {/* Sayfa sonu: içerik alt menünün arkasında kalmasın (menü 72px + 8px kenar + 12px pay) */}
+      <div className="sm:hidden h-[calc(92px+env(safe-area-inset-bottom))]" aria-hidden="true" />
     </>
   );
 }

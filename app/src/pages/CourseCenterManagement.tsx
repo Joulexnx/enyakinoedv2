@@ -73,36 +73,52 @@ function getManagementKey() {
   return params.get('key')?.trim() || '';
 }
 
-function fileToBase64(
-  file: File
+/**
+ * Görseli yüklemeden önce otomatik küçültür: uzun kenar en fazla `maxSide` px,
+ * gözle fark edilmeyen kalitede (JPEG %86; saydam PNG'ler WebP olarak saydamlığı korur).
+ * Zaten küçükse dosyaya dokunmaz.
+ */
+async function fileToBase64(
+  file: File,
+  maxSide = 1600
 ): Promise<UploadFile> {
-  return new Promise(
-    (resolve, reject) => {
-      const reader =
-        new FileReader();
+  const readAsDataUrl = (blob: Blob) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(new Error('Dosya okunamadı.'));
+      reader.readAsDataURL(blob);
+    });
 
-      reader.onload = () => {
-        resolve({
-          name: file.name,
-          mimeType:
-            file.type || 'image/jpeg',
-          data: String(
-            reader.result
-          ),
-        });
-      };
-
-      reader.onerror = () => {
-        reject(
-          new Error(
-            'Dosya okunamadı.'
-          )
-        );
-      };
-
-      reader.readAsDataURL(file);
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size <= 400 * 1024) {
+      bitmap.close();
+      return { name: file.name, mimeType: file.type || 'image/jpeg', data: await readAsDataUrl(file) };
     }
-  );
+    const w = Math.round(bitmap.width * scale);
+    const h = Math.round(bitmap.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close();
+    const keepAlpha = file.type === 'image/png' || file.type === 'image/webp';
+    const type = keepAlpha ? 'image/webp' : 'image/jpeg';
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, type, keepAlpha ? 0.9 : 0.86));
+    if (!blob || blob.size >= file.size) {
+      return { name: file.name, mimeType: file.type || 'image/jpeg', data: await readAsDataUrl(file) };
+    }
+    const base = file.name.replace(/\.[^.]+$/, '');
+    return { name: `${base}.${keepAlpha ? 'webp' : 'jpg'}`, mimeType: type, data: await readAsDataUrl(blob) };
+  } catch {
+    // Tarayıcı küçültemezse dosyayı olduğu gibi gönder
+    return { name: file.name, mimeType: file.type || 'image/jpeg', data: await readAsDataUrl(file) };
+  }
 }
 
 function normalizeGallery(
@@ -462,10 +478,10 @@ export default function CourseCenterManagement() {
 
     if (
       file.size >
-      2 * 1024 * 1024
+      15 * 1024 * 1024
     ) {
       setError(
-        'Logo dosyası en fazla 2 MB olabilir.'
+        'Logo dosyası en fazla 15 MB olabilir.'
       );
 
       return;
@@ -473,7 +489,7 @@ export default function CourseCenterManagement() {
 
     try {
       const upload =
-        await fileToBase64(file);
+        await fileToBase64(file, 512);
 
       setLogoUpload(upload);
       setRemoveLogo(false);
@@ -551,10 +567,10 @@ export default function CourseCenterManagement() {
 
         if (
           file.size >
-          4 * 1024 * 1024
+          15 * 1024 * 1024
         ) {
           throw new Error(
-            `${file.name} 4 MB sınırını aşıyor.`
+            `${file.name} 15 MB sınırını aşıyor.`
           );
         }
 
@@ -563,8 +579,8 @@ export default function CourseCenterManagement() {
 
       const uploads =
         await Promise.all(
-          validFiles.map(
-            fileToBase64
+          validFiles.map((f) =>
+            fileToBase64(f, 1600)
           )
         );
 
@@ -1440,8 +1456,8 @@ export default function CourseCenterManagement() {
                 <p className="mt-3 text-xs leading-5 text-[var(--text-secondary)]">
                   JPG, PNG veya WEBP
                   <br />
-                  Maksimum dosya boyutu:
-                  2 MB
+                  Büyük fotoğraflar otomatik
+                  küçültülür.
                 </p>
 
               </div>
@@ -1628,7 +1644,7 @@ export default function CourseCenterManagement() {
 
               <p className="text-xs leading-5 text-[var(--text-secondary)]">
                 JPG, PNG veya WEBP kullanın.
-                Her görsel maksimum 4 MB olabilir.
+                Büyük fotoğraflar kalite bozulmadan otomatik küçültülür.
                 Toplamda en fazla {MAX_GALLERY}{' '}
                 görsel ekleyebilirsiniz.
               </p>
