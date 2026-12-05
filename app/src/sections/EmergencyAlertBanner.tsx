@@ -2,9 +2,11 @@ import { t } from '@/i18n';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { isNativeApp } from '@/lib/native';
 
 export function EmergencyAlertBanner() {
-  const [visible, setVisible] = useState(true);
+  // Mobil uygulamada gösterme: sabit şerit içeriğin üstüne biniyordu (112 düğmesi zaten üst çubukta)
+  const [visible, setVisible] = useState(!isNativeApp);
 
   return (
     <AnimatePresence>
