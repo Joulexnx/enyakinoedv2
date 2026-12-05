@@ -81,7 +81,7 @@ function HomePage({ city }: { city?: CityGroup }) {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)] pb-24 sm:pb-0">
+    <div className="min-h-screen bg-[var(--bg-primary)]">
 
       <HeaderBar />
 
